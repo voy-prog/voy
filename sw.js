@@ -1,7 +1,7 @@
-/* v2612032 · VOY™ 서비스워커 — 앱 설치 + 새 글 알림(웹 푸시) + 아이콘 배지
+/* v2612061 · VOY™ 서비스워커 — 앱 설치 + 새 글 알림(웹 푸시) + 아이콘 배지
    데이터는 캐시하지 않고 항상 최신으로 불러옵니다. */
 const META = 'voy-meta';
-const SW_VER = '2612032';
+const SW_VER = '2612061';
 async function getCount() { const c = await caches.open(META); const r = await c.match('/__badge'); return r ? +(await r.text()) || 0 : 0; }
 async function getMode() { try { const c = await caches.open(META); const r = await c.match('/__mode'); return r ? await r.text() : 'sound'; } catch (e) { return 'sound'; } }   // 'quiet' = 소리·진동 없이
 async function setCount(n) { const c = await caches.open(META); await c.put('/__badge', new Response(String(n))); }
@@ -26,7 +26,16 @@ async function markRead(id) {
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
+/* PDF 보기 모듈(pdf.js, 버전 고정·변하지 않는 파일)은 한 번 받으면 기기에 보관 → Digital Hub 자료를 인터넷 없이도 보여주기 */
+const PDFJS_PREFIX = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
 self.addEventListener('fetch', e => {
+  if (e.request.method === 'GET' && e.request.url.startsWith(PDFJS_PREFIX)) {
+    e.respondWith(caches.open('voy-pdfjs-3.11.174').then(async c => {
+      const hit = await c.match(e.request.url); if (hit) return hit;
+      const r = await fetch(e.request); if (r.ok && r.type === 'cors') c.put(e.request.url, r.clone()); return r;
+    }));
+    return;
+  }
   if (e.request.mode !== 'navigate') return;
   e.respondWith(fetch(e.request).catch(() => new Response(
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width"><div style="font-family:sans-serif;padding:48px 24px;text-align:center"><h3>오프라인 상태입니다</h3><p>인터넷 연결을 확인한 뒤 다시 열어주세요.</p></div>',
