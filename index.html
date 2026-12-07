@@ -444,6 +444,14 @@ body{min-height:100vh}
 .pdf-hit span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pdf-hit b{color:#e03131;font-size:11px;margin-right:3px}
 .pdf-hit mark,.excerpt mark{background:#ffe066;color:#111;border-radius:2px;padding:0 1px}
 .search-hint{font-size:12px;color:var(--text2);background:var(--surface);border:1px dashed var(--border);border-radius:10px;padding:7px 11px;margin:-4px 0 10px;line-height:1.5}.search-hint[hidden]{display:none}.search-hint small{color:var(--muted)}
+.ps-page{position:relative;flex:none;margin:auto;line-height:0;transform-origin:center}.pshow .ps-stage .ps-ink{position:absolute;left:0;top:0;margin:0;background:transparent;box-shadow:none;pointer-events:none;touch-action:none}
+.pshow.drawing .ps-ink{pointer-events:auto;cursor:crosshair}.pshow.drawing .ps-pen{background:#ffd43b;color:#111}
+.ps-tools{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:99px;background:rgba(30,30,30,.92);box-shadow:0 6px 24px rgba(0,0,0,.5);z-index:3;max-width:calc(100% - 16px)}
+.ps-tools[hidden]{display:none}.ps-tools button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:16px;display:grid;place-items:center;cursor:pointer;flex:none}
+.ps-tools button.on{background:#fff}.ps-tools .pt-cmt{width:auto;padding:0 12px;border-radius:99px;display:flex;gap:4px;background:#2f9e44;font-size:13px;font-weight:700}.ps-tools .pt-cmt[hidden]{display:none}
+.ps-tools .pt-done{width:auto;padding:0 14px;border-radius:99px;background:#ffd43b;color:#111;font-size:13px;font-weight:800}.ps-tools .busy{opacity:.5;pointer-events:none}
+@media(max-width:699px){.ps-tools{gap:4px;padding:6px 7px}.ps-tools button{width:33px;height:33px;font-size:14px}.ps-tools .pt-cmt{padding:0 9px;font-size:12px}.ps-tools .pt-done{padding:0 10px;font-size:12px}.ps-tools .sw{width:18px}}
+.ps-tools .sw,.ied .sw{display:block;width:22px;height:var(--h,6px);max-height:18px;border-radius:2px;background:var(--c)}
 .pshow{position:fixed;inset:0;z-index:420;background:#111;display:flex;flex-direction:column;color:#fff;user-select:none}
 .ps-top{display:flex;align-items:center;gap:4px;padding:8px 8px calc(6px);padding-top:max(8px,env(safe-area-inset-top));background:rgba(0,0,0,.55)}
 .ps-t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;margin:0 6px}
@@ -530,6 +538,25 @@ body:has(.policy) .theme-fab{display:none}
 .attach-extra{margin:-4px 0 12px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}
 .thumb{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--surface2)}
+.thumb.ed{cursor:pointer}.th-ed{position:absolute;left:4px;bottom:4px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:99px;pointer-events:none}
+.th-hint{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--text2)}
+.ied{position:fixed;inset:0;z-index:430;background:#141414;color:#fff;display:flex;flex-direction:column;user-select:none}
+.ied-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#000}.ied-top b{font-size:15px}
+.ied-tb{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}.ied-tb.ok{background:#2f9e44}
+.ied-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;overflow:hidden}
+.ied-wrap{position:relative;line-height:0}.ied-cv{display:block;touch-action:none}.ied-cv.drawable{cursor:crosshair}
+.ied-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}.ied-crop[hidden]{display:none}
+.ied-crop i{position:absolute;width:26px;height:26px;border:4px solid #ffd43b;touch-action:none}
+.ied-crop i[data-h=nw]{left:-5px;top:-5px;border-right:0;border-bottom:0;cursor:nwse-resize}.ied-crop i[data-h=ne]{right:-5px;top:-5px;border-left:0;border-bottom:0;cursor:nesw-resize}
+.ied-crop i[data-h=sw]{left:-5px;bottom:-5px;border-right:0;border-top:0;cursor:nesw-resize}.ied-crop i[data-h=se]{right:-5px;bottom:-5px;border-left:0;border-top:0;cursor:nwse-resize}
+.ied-sub{padding:8px 12px 4px;background:#1d1d1d;text-align:center}.ied-sub p{margin:6px 0 2px;font-size:12px;color:#bbb}
+.ied-opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ied-opts button{min-width:44px;height:40px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:13px;font-weight:700;padding:0 10px}
+.ied-opts button.on{border-color:#ffd43b;background:rgba(255,212,59,.15)}.ied-opts button.ok{background:#2f9e44}
+.ied-opts .mz{display:flex;gap:6px;align-items:center}.ied-opts .mz i{display:block;width:26px;height:var(--h);background:repeating-linear-gradient(90deg,#888 0 5px,#555 5px 10px);border-radius:2px}
+.ied-bar{display:flex;justify-content:center;padding:6px 4px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#000}
+.ied-bar button{flex:1;max-width:130px;border:0;background:none;color:#ccc;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;cursor:pointer;font-size:11px}
+.ied-bar button b{font-size:19px;line-height:1.1}.ied-bar button.on{color:#ffd43b;background:rgba(255,255,255,.08)}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb button,.pdf-chip button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center}
 .w-warn{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;padding:11px 13px;border:1px solid #f0a35e;border-radius:12px;background:rgba(240,125,26,.08);color:#d9480f;font-size:12.5px;font-weight:600;line-height:1.5;word-break:keep-all}.w-warn svg{flex:none;margin-top:1px}[data-theme=dark] .w-warn{color:#ffb35c;border-color:#c46a1f;background:rgba(240,125,26,.1)}
@@ -1188,14 +1215,18 @@ async function checkUpload(file, allow) {   // allow: 허용할 MIME 목록 → 
 /* ── 익명 보호: 업로드 파일에 숨은 개인 정보 지우기 ── */
 function rndId() { try { return crypto.randomUUID(); } catch (e) { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); } }
 /* 원본 사진을 같은 크기로 다시 그려 저장 → 촬영 위치(GPS)·기기·촬영자 등 EXIF 정보가 모두 빠짐 (방향은 화면에 보이는 그대로) */
+/* PDF 한 번 업로드 용량: 회원 10MB · 관리자 20MB (폰에서 여는 속도·월 전송량 고려) */
+function pdfLimitMB() { try { if (typeof S !== 'undefined' && S && S.me) return isAdminRole(S.me.role) ? 20 : 10; } catch (e) {} return 20; }
+function pdfTooBig() { return `PDF는 ${pdfLimitMB()}MB 이하만 첨부할 수 있어요 — PowerPoint에서 '파일 → 내보내기 → PDF/XPS 만들기'를 누르고 '최소 크기'로 저장하면 크게 줄어요`; }
 function cleanOriginal(file) {
   return new Promise((resolve, reject) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
-      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const sc = Math.min(1, 2560 / Math.max(img.naturalWidth, img.naturalHeight));   // 원본도 긴 변 2,560px 까지 (폰 사진 5~10MB → 1MB 안팎)
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
       const png = file.type === 'image/png', ctx = c.getContext('2d');
       if (!png) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
-      ctx.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       c.toBlob(b => b ? resolve(new File([b], png ? 'photo.png' : 'photo.jpg', { type: png ? 'image/png' : 'image/jpeg' })) : reject(new Error('이미지 변환 실패')), png ? 'image/png' : 'image/jpeg', 0.92);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 읽을 수 없어요')); };
@@ -1825,8 +1856,8 @@ const API = {
   async _put(file, kind) {
     if (kind === 'pdf') {
       if (!/\.pdf$/i.test(file.name)) throw new Error('PDF 파일만 첨부할 수 있어요');   // 실제 내용은 checkUpload 에서 다시 확인
-      if (file.size > 20 * 1048576) throw new Error('PDF는 20MB 이하만 첨부할 수 있어요');
-      if (LOCAL && file.size > 1.5 * 1048576) throw new Error('데모 모드에서는 PDF 1.5MB까지만 첨부됩니다 (Supabase 연결 시 20MB)');
+      if (file.size > pdfLimitMB() * 1048576) throw new Error(pdfTooBig());
+      if (LOCAL && file.size > 1.5 * 1048576) throw new Error(`데모 모드에서는 PDF 1.5MB까지만 첨부됩니다 (Supabase 연결 시 ${pdfLimitMB()}MB)`);
     }
     const mime = await checkUpload(file, kind === 'pdf' ? ['application/pdf'] : ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
     if (LOCAL) return { url: await fileToDataURL(file), name: file.name, size: file.size };
@@ -3522,12 +3553,44 @@ async function openPdfShow(o) {   // o: { url | blob, name, title, pid, fromBox 
   const el = document.createElement('div'); el.className = 'pshow';
   el.innerHTML = `<div class="ps-top"><button class="ps-b" data-ps="x" aria-label="닫기">${I('x', 22)}</button><b class="ps-t">${esc(o.title || o.name || 'PDF')}</b>
       <span class="ps-n">…</span><button class="ps-b" data-ps="zo" aria-label="축소">－</button><button class="ps-b" data-ps="zi" aria-label="확대">＋</button>
-      <button class="ps-b" data-ps="fs" aria-label="전체 화면">⛶</button><button class="ps-b" data-ps="dl" aria-label="다운로드">⬇</button>${o.fromBox ? '' : '<button class="ps-b" data-ps="keep" aria-label="Digital Hub에 담기">📦</button>'}</div>
-    <div class="ps-stage"><div class="ps-load">불러오는 중…</div><canvas hidden></canvas></div>
+      <button class="ps-b ps-pen" data-ps="pen" aria-label="형광펜으로 표시" title="형광펜으로 표시">🖍</button><button class="ps-b" data-ps="fs" aria-label="전체 화면">⛶</button><button class="ps-b" data-ps="dl" aria-label="다운로드">⬇</button>${o.fromBox ? '' : '<button class="ps-b" data-ps="keep" aria-label="Digital Hub에 담기">📦</button>'}</div>
+    <div class="ps-stage"><div class="ps-load">불러오는 중…</div><div class="ps-page"><canvas class="ps-cv" hidden></canvas><canvas class="ps-ink"></canvas></div></div>
+    <div class="ps-tools" hidden>${DRAW_TOOLS.map(t => `<button data-pt="${t.k}" title="${t.l}"><i class="sw" style="--c:${t.c.replace(/,\.\d+\)/, ',1)')};--h:${Math.max(3, Math.round(t.w * 220))}px"></i></button>`).join('')}
+      <button data-ps="iundo" title="되돌리기">↩</button><button data-ps="iclear" title="이 장 지우기">🧽</button>
+      ${typeof window.__addCommentImage === 'function' && o.pid && location.hash === '#/post/' + o.pid ? `<button data-ps="icmt" class="pt-cmt" hidden title="이 장으로 의견 달기">${I('msg', 18)}<span>의견</span></button>` : ''}
+      <button data-ps="pen" class="pt-done">완료</button></div>
     <button class="ps-nav prev" data-ps="prev" aria-label="이전 장">‹</button><button class="ps-nav next" data-ps="next" aria-label="다음 장">›</button>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
-  const stage = el.querySelector('.ps-stage'), cv = el.querySelector('canvas'), nEl = el.querySelector('.ps-n'), ld = el.querySelector('.ps-load');
+  const stage = el.querySelector('.ps-stage'), cv = el.querySelector('.ps-cv'), nEl = el.querySelector('.ps-n'), ld = el.querySelector('.ps-load');
+  const pageEl = el.querySelector('.ps-page'), ink = el.querySelector('.ps-ink'), ictx = ink.getContext('2d'), tools = el.querySelector('.ps-tools');
   let doc = null, blob = o.blob || null, page = 1, zoom = 1, task = null, lock = null, closed = false;
+  /* 🖍 형광펜: 장마다 따로 기억 (화면 위에만 그림 · PDF 파일은 그대로) */
+  let drawing = false, itool = 'hy', icur = null; const inks = {};
+  const ipaint = () => { ictx.clearRect(0, 0, ink.width, ink.height); (inks[page] || []).concat(icur ? [icur] : []).forEach(s => inkStroke(ictx, s, ink.width, ink.height));
+    const cb = tools.querySelector('.pt-cmt'); if (cb) cb.hidden = !(inks[page] || []).length; };
+  const ifit = () => { ink.style.width = cv.style.width; ink.style.height = cv.style.height; ink.width = cv.width; ink.height = cv.height; ipaint(); };
+  const setTool = k => { itool = k; tools.querySelectorAll('[data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === k)); };
+  setTool('hy');
+  const ipos = e => { const r = ink.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  ink.addEventListener('pointerdown', e => { if (!drawing) return; e.preventDefault(); ink.setPointerCapture(e.pointerId); icur = { k: itool, pts: [ipos(e)] }; ipaint(); });
+  ink.addEventListener('pointermove', e => { if (!icur) return; const q = ipos(e);
+    if (inkIsLine(icur.k)) { const [x0, y0] = icur.pts[0], r = ink.getBoundingClientRect(), dx = Math.abs(q[0] - x0) * r.width, dy = Math.abs(q[1] - y0) * r.height; icur.pts = [icur.pts[0], dx >= dy ? [q[0], y0] : [x0, q[1]]]; }
+    else icur.pts.push(q); ipaint(); });
+  const iend = () => { if (!icur) return; (inks[page] = inks[page] || []).push(icur); icur = null; ipaint(); };
+  ink.addEventListener('pointerup', iend); ink.addEventListener('pointercancel', iend);
+  tools.addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (b) setTool(b.dataset.pt); });
+  const icomment = async b => {   // 지금 장 + 형광펜 → 그림 한 장 → 댓글 사진으로
+    b.classList.add('busy');
+    try {
+      const pg = await doc.getPage(page), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: Math.min(3, 1600 / Math.max(v1.width, v1.height)) });
+      const o2 = document.createElement('canvas'); o2.width = Math.floor(vp.width); o2.height = Math.floor(vp.height);
+      const c = o2.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, o2.width, o2.height);
+      await pg.render({ canvasContext: c, viewport: vp }).promise;
+      (inks[page] || []).forEach(s => inkStroke(c, s, o2.width, o2.height));
+      const bl = await new Promise((res, rej) => o2.toBlob(x => x ? res(x) : rej(new Error('그림 저장 실패')), 'image/jpeg', .9));
+      const f = new File([bl], `VOY_PDF_${page}쪽.jpg`, { type: 'image/jpeg' }); close(); window.__addCommentImage(f);
+    } catch (er) { b.classList.remove('busy'); toast('그림을 만들지 못했어요. 잠시 후 다시 시도해 주세요', 'err'); }
+  };
   try { lock = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) {}   // 보여주는 동안 화면이 꺼지지 않게
   const close = () => { if (closed) return; closed = true; try { task && task.cancel(); } catch (e) {} try { doc && doc.destroy(); } catch (e) {} try { lock && lock.release(); } catch (e) {}
     try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} el.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); };
@@ -3542,16 +3605,20 @@ async function openPdfShow(o) {   // o: { url | blob, name, title, pid, fromBox 
     task = pg.render({ canvasContext: off.getContext('2d'), viewport: vp });
     try { await task.promise; } catch (e) { return; }   // 넘기는 중 취소됨
     cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
-    cv.style.width = (vp.width / dpr) + 'px'; cv.style.height = (vp.height / dpr) + 'px'; cv.hidden = false; ld.hidden = true;
+    cv.style.width = (vp.width / dpr) + 'px'; cv.style.height = (vp.height / dpr) + 'px'; cv.hidden = false; ld.hidden = true; ifit();
     stage.classList.toggle('zoomed', zoom > 1); if (zoom === 1) stage.scrollTo(0, 0);
   };
   const goTo = n => { if (!doc) return; n = Math.max(1, Math.min(doc.numPages, n)); if (n === page) return; page = n; zoom = 1; render(); };
   const setZoom = z => { zoom = Math.max(1, Math.min(4, z)); render(); };
-  const key = e => { if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goTo(page + 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(page - 1); } else if (e.key === 'Escape' && !document.fullscreenElement) close(); };
+  const key = e => { if (drawing && (e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); (inks[page] || []).pop(); return ipaint(); }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goTo(page + 1); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(page - 1); } else if (e.key === 'Escape' && !document.fullscreenElement) close(); };
   document.addEventListener('keydown', key);
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-ps]'); if (!b) return; const k = b.dataset.ps;
     if (k === 'x') close(); else if (k === 'prev') goTo(page - 1); else if (k === 'next') goTo(page + 1);
+    else if (k === 'pen') { drawing = !drawing; el.classList.toggle('drawing', drawing); tools.hidden = !drawing; if (drawing && !inks.tip) { inks.tip = 1; toast('펜으로 그으면 표시돼요 · 넘기기는 ‹ › 버튼 · 다 쓰면 [완료]'); } }
+    else if (k === 'iundo') { (inks[page] || []).pop(); ipaint(); } else if (k === 'iclear') { inks[page] = []; ipaint(); }
+    else if (k === 'icmt') icomment(b);
     else if (k === 'zi') setZoom(zoom + .5); else if (k === 'zo') setZoom(zoom - .5);
     else if (k === 'fs') { try { document.fullscreenElement ? await document.exitFullscreen() : await el.requestFullscreen(); setTimeout(render, 250); } catch (er) { toast('이 기기에서는 전체 화면을 지원하지 않아요'); } }
     else if (k === 'dl') { if (blob) { saveBlob(blob, o.name); toast('PDF를 저장했어요'); } else pdfDownload(b, o.url, o.name); }
@@ -3559,17 +3626,18 @@ async function openPdfShow(o) {   // o: { url | blob, name, title, pid, fromBox 
   });
   /* 손가락: 밀어서 넘기기 · 두 손가락 확대 · 두 번 탭 확대/원래대로 */
   let sx = 0, sy = 0, st = 0, pinch = 0, pz = 1, lastTap = 0;
-  stage.addEventListener('touchstart', e => { if (e.touches.length === 2) { pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pz = zoom; }
+  stage.addEventListener('touchstart', e => { if (drawing) return; if (e.touches.length === 2) { pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pz = zoom; }
     else { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); } }, { passive: true });
-  stage.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-    cv.style.transform = `scale(${Math.max(1 / pz, Math.min(4 / pz, d / pinch))})`; } }, { passive: true });
+  stage.addEventListener('touchmove', e => { if (drawing) return; if (e.touches.length === 2 && pinch) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    pageEl.style.transform = `scale(${Math.max(1 / pz, Math.min(4 / pz, d / pinch))})`; } }, { passive: true });
   stage.addEventListener('touchend', e => {
-    if (pinch) { if (e.touches.length < 2) { const sc = parseFloat((cv.style.transform.match(/scale\(([\d.]+)/) || [])[1] || 1); cv.style.transform = ''; pinch = 0; setZoom(pz * sc); } return; }
+    if (drawing) return;
+    if (pinch) { if (e.touches.length < 2) { const sc = parseFloat((pageEl.style.transform.match(/scale\(([\d.]+)/) || [])[1] || 1); pageEl.style.transform = ''; pinch = 0; setZoom(pz * sc); } return; }
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
     if (zoom === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 700) { goTo(page + (dx < 0 ? 1 : -1)); return; }
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && dt < 300) { if (Date.now() - lastTap < 320) { lastTap = 0; setZoom(zoom > 1 ? 1 : 2); } else lastTap = Date.now(); }
   });
-  stage.addEventListener('dblclick', () => setZoom(zoom > 1 ? 1 : 2));
+  stage.addEventListener('dblclick', () => { if (!drawing) setZoom(zoom > 1 ? 1 : 2); });
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => !closed && render(), 200); });
   try {
     if (!blob) blob = await pdfBytes(o.url);
@@ -3587,6 +3655,137 @@ async function downloadImage(btn, orig, name) {
     toast('원본 이미지를 저장했어요');
   } catch (e) { window.open(orig, '_blank'); toast('새 창에서 길게 누르거나 우클릭해 저장해 주세요'); }
   btn && btn.classList.remove('busy');
+}
+/* ===== 공용 그리기: 형광펜·펜 선 / 모자이크(가로·세로 직선으로 가리기) — 좌표는 0~1 비율 ===== */
+function inkStroke(c, s, W, H) {
+  const t = DRAW_TOOLS.find(x => x.k === s.k); if (!t || !s.pts.length) return;
+  c.save(); c.lineJoin = 'round'; c.lineCap = t.cap; c.strokeStyle = t.c; c.lineWidth = t.w * Math.min(W, H);
+  c.beginPath(); s.pts.forEach(([x, y], i) => i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H));
+  if (s.pts.length === 1) c.lineTo(s.pts[0][0] * W + .5, s.pts[0][1] * H);
+  c.stroke(); c.restore();
+}
+const MOSAIC_TOOLS = [{ k: 'm1', l: '모자이크 (보통)', w: .045 }, { k: 'm2', l: '모자이크 (굵게)', w: .09 }];
+function inkMosaic(c, s, W, H) {   // 그은 직선을 따라 띠 모양으로 큼직한 픽셀로 뭉갬 → 글자를 읽을 수 없게
+  if (s.pts.length < 2) return;
+  const w = MOSAIC_TOOLS.find(m => m.k === s.k).w * Math.min(W, H), [[x0, y0], [x1, y1]] = s.pts;
+  let rx = Math.min(x0, x1) * W, ry = Math.min(y0, y1) * H, rw = Math.abs(x1 - x0) * W, rh = Math.abs(y1 - y0) * H;
+  if (rw >= rh) { ry -= w / 2; rh = w; rx -= w * .15; rw += w * .3; } else { rx -= w / 2; rw = w; ry -= w * .15; rh += w * .3; }
+  rx = Math.max(0, Math.floor(rx)); ry = Math.max(0, Math.floor(ry)); rw = Math.min(W - rx, Math.ceil(rw)); rh = Math.min(H - ry, Math.ceil(rh));
+  if (rw < 2 || rh < 2) return;
+  const b = Math.max(5, w / 3), sw = Math.max(1, Math.round(rw / b)), sh = Math.max(1, Math.round(rh / b));
+  const t = document.createElement('canvas'); t.width = sw; t.height = sh;
+  const tc = t.getContext('2d'); tc.drawImage(c.canvas, rx, ry, rw, rh, 0, 0, sw, sh);
+  c.save(); c.imageSmoothingEnabled = false; c.drawImage(t, 0, 0, sw, sh, rx, ry, rw, rh); c.restore();
+}
+function inkOp(c, s, W, H) { (/^m/.test(s.k) ? inkMosaic : inkStroke)(c, s, W, H); }
+const inkIsLine = k => /^m/.test(k) || !!(DRAW_TOOLS.find(t => t.k === k) || {}).line;
+
+/* ===== 사진 편집 (글쓰기에서 올리기 전): ✂️ 자르기·회전 / 🖍 형광펜 / ▦ 모자이크 =====
+   · 결과 사진에 직접 새겨짐 (원본 다운로드 사진도 편집본) → 모자이크로 가린 정보는 되살릴 수 없음
+   · 긴 변 2,560px 로 맞춤 · 완료하면 File, 취소하면 null */
+function openImageEditor(src) {
+  return new Promise(async resolve => {
+    const img = new Image(); let ou = null;
+    if (src instanceof Blob) { ou = URL.createObjectURL(src); img.src = ou; } else { img.crossOrigin = 'anonymous'; img.src = src; }
+    try { await img.decode(); } catch (e) { if (ou) URL.revokeObjectURL(ou); toast('사진을 열 수 없어요', 'err'); return resolve(null); }
+    let base = document.createElement('canvas');
+    { const sc = Math.min(1, 2560 / Math.max(img.naturalWidth, img.naturalHeight)); base.width = Math.round(img.naturalWidth * sc); base.height = Math.round(img.naturalHeight * sc);
+      const bc = base.getContext('2d'); bc.fillStyle = '#fff'; bc.fillRect(0, 0, base.width, base.height); bc.drawImage(img, 0, 0, base.width, base.height); }
+    if (ou) URL.revokeObjectURL(ou);
+    let ops = [], hist = [], cur = null, mode = 'pen', tool = 'hy', mtool = 'm1', ratio = 0, crop = null, changed = false;
+    const el = document.createElement('div'); el.className = 'ied';
+    el.innerHTML = `<div class="ied-top"><button class="ied-tb" data-e="cancel">취소</button><b>사진 편집</b><button class="ied-tb ok" data-e="done">완료</button></div>
+      <div class="ied-stage"><div class="ied-wrap"><canvas class="ied-cv"></canvas><div class="ied-crop" hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+      <div class="ied-sub"></div>
+      <div class="ied-bar">
+        <button data-m="crop"><b>✂️</b><span>자르기·회전</span></button><button data-m="pen"><b>🖍</b><span>형광펜</span></button><button data-m="mosaic"><b>▦</b><span>모자이크</span></button>
+        <button data-e="undo"><b>↩</b><span>되돌리기</span></button><button data-e="clear"><b>🧽</b><span>선 지우기</span></button></div>`;
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    const stage = el.querySelector('.ied-stage'), wrap = el.querySelector('.ied-wrap'), cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), cb = el.querySelector('.ied-crop'), sub = el.querySelector('.ied-sub');
+    const fin = v => { el.remove(); document.body.style.overflow = ''; window.removeEventListener('resize', fit); document.removeEventListener('keydown', key); resolve(v); };
+    function fit() {
+      const W = stage.clientWidth - 16, H = stage.clientHeight - 16, sc = Math.min(W / base.width, H / base.height), d = Math.min(window.devicePixelRatio || 1, 2.5);
+      const cw = Math.max(1, Math.floor(base.width * sc)), ch = Math.max(1, Math.floor(base.height * sc));
+      wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px'; cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+      cv.width = Math.round(cw * d); cv.height = Math.round(ch * d); paint(); placeCrop();
+    }
+    function paint() { ctx.drawImage(base, 0, 0, cv.width, cv.height); ops.concat(cur ? [cur] : []).forEach(o => inkOp(ctx, o, cv.width, cv.height)); }
+    const bake = () => {   // 지금까지 그린 선을 사진에 새김 (자르기·회전 전에)
+      if (!ops.length) return base; const o = document.createElement('canvas'); o.width = base.width; o.height = base.height;
+      const c = o.getContext('2d'); c.drawImage(base, 0, 0); ops.forEach(op => inkOp(c, op, o.width, o.height)); return o; };
+    const pushHist = () => { hist.push({ base, ops: ops.slice() }); if (hist.length > 8) hist.shift(); };
+    /* --- 보조 메뉴 --- */
+    const sw = t => `<i class="sw" style="--c:${t.c.replace(/,\.\d+\)/, ',1)')};--h:${Math.max(3, Math.round(t.w * 220))}px"></i>`;
+    function drawSub() {
+      el.querySelectorAll('.ied-bar [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+      cb.hidden = mode !== 'crop'; cv.classList.toggle('drawable', mode !== 'crop');
+      if (mode === 'pen') sub.innerHTML = `<div class="ied-opts">${DRAW_TOOLS.map(t => `<button data-t="${t.k}" class="${tool === t.k ? 'on' : ''}" title="${t.l}">${sw(t)}</button>`).join('')}</div><p>노랑·빨강은 가로·세로 직선 · 초록은 자유롭게 · 빨간 펜은 가늘게</p>`;
+      else if (mode === 'mosaic') sub.innerHTML = `<div class="ied-opts">${MOSAIC_TOOLS.map(m => `<button data-mt="${m.k}" class="mz ${mtool === m.k ? 'on' : ''}"><i style="--h:${m.k === 'm1' ? 9 : 16}px"></i>${m.k === 'm1' ? '보통' : '굵게'}</button>`).join('')}</div><p>가릴 글자 위로 <b>가로·세로 직선</b>으로 그어 주세요 · 올린 뒤에는 되살릴 수 없어요</p>`;
+      else sub.innerHTML = `<div class="ied-opts">${[[0, '자유'], [1, '1:1'], [4 / 3, '4:3'], [3 / 4, '3:4'], [16 / 9, '16:9']].map(([r, l]) => `<button data-r="${r}" class="txt ${ratio === r ? 'on' : ''}">${l}</button>`).join('')}<button data-e="rot" class="txt">⟳ 회전</button><button data-e="apply" class="txt ok">자르기 적용</button></div><p>모서리를 끌어 남길 부분을 정한 뒤 [자르기 적용]</p>`;
+    }
+    /* --- 자르기 영역 (0~1 비율) --- */
+    const setRatio = r => { ratio = r; if (!r) { crop = { x: 0, y: 0, w: 1, h: 1 }; return; }
+      const bw = base.width, bh = base.height; let w = bw, h = bw / r; if (h > bh) { h = bh; w = bh * r; }
+      crop = { x: (1 - w / bw) / 2, y: (1 - h / bh) / 2, w: w / bw, h: h / bh }; };
+    function placeCrop() { if (!crop) return; Object.assign(cb.style, { left: crop.x * 100 + '%', top: crop.y * 100 + '%', width: crop.w * 100 + '%', height: crop.h * 100 + '%' }); }
+    let cdrag = null;
+    cb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cb.setPointerCapture(e.pointerId); cdrag = { h: e.target.dataset.h || 'move', x: e.clientX, y: e.clientY, c: { ...crop } }; });
+    cb.addEventListener('pointermove', e => {
+      if (!cdrag) return; const r = wrap.getBoundingClientRect(), dx = (e.clientX - cdrag.x) / r.width, dy = (e.clientY - cdrag.y) / r.height, o = cdrag.c, m = .05;
+      let { x, y, w, h } = o;
+      if (cdrag.h === 'move') { x = Math.min(1 - w, Math.max(0, o.x + dx)); y = Math.min(1 - h, Math.max(0, o.y + dy)); }
+      else {
+        const L = cdrag.h.includes('w'), T = cdrag.h.includes('n');
+        let x2 = o.x + o.w, y2 = o.y + o.h;
+        if (L) x = Math.min(x2 - m, Math.max(0, o.x + dx)); else x2 = Math.max(o.x + m, Math.min(1, x2 + dx));
+        if (T) y = Math.min(y2 - m, Math.max(0, o.y + dy)); else y2 = Math.max(o.y + m, Math.min(1, y2 + dy));
+        w = x2 - x; h = y2 - y;
+        if (ratio) {   // 비율 고정: 가로 길이에 맞춰 세로를 정하고, 넘치면 세로 기준으로
+          const k = base.width / base.height / ratio; h = w * k;
+          if (T) { y = y2 - h; if (y < 0) { y = 0; h = y2; w = h / k; if (L) x = x2 - w; } }
+          else if (y + h > 1) { h = 1 - y; w = h / k; if (L) x = x2 - w; }
+        }
+      }
+      crop = { x, y, w, h }; placeCrop();
+    });
+    const cend = () => { cdrag = null; }; cb.addEventListener('pointerup', cend); cb.addEventListener('pointercancel', cend);
+    /* --- 그리기 --- */
+    const pos = e => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+    cv.addEventListener('pointerdown', e => { if (mode === 'crop') return; e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = { k: mode === 'mosaic' ? mtool : tool, pts: [pos(e)] }; paint(); });
+    cv.addEventListener('pointermove', e => {
+      if (!cur) return; const q = pos(e);
+      if (inkIsLine(cur.k)) { const [x0, y0] = cur.pts[0], r = cv.getBoundingClientRect(), dx = Math.abs(q[0] - x0) * r.width, dy = Math.abs(q[1] - y0) * r.height; cur.pts = [cur.pts[0], dx >= dy ? [q[0], y0] : [x0, q[1]]]; }
+      else cur.pts.push(q);
+      paint();
+    });
+    const dend = () => { if (!cur) return; if (cur.pts.length > 1 || !/^m/.test(cur.k)) { ops.push(cur); changed = true; } cur = null; paint(); };
+    cv.addEventListener('pointerup', dend); cv.addEventListener('pointercancel', dend);
+    /* --- 버튼 --- */
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.m) { mode = b.dataset.m; if (mode === 'crop' && !crop) setRatio(ratio); drawSub(); placeCrop(); return; }
+      if (b.dataset.t) { tool = b.dataset.t; return drawSub(); }
+      if (b.dataset.mt) { mtool = b.dataset.mt; return drawSub(); }
+      if (b.dataset.r !== undefined) { setRatio(+b.dataset.r); drawSub(); return placeCrop(); }
+      const k = b.dataset.e;
+      if (k === 'cancel') return fin(null);
+      if (k === 'undo') { if (ops.length) ops.pop(); else if (hist.length) { const h = hist.pop(); base = h.base; ops = h.ops; crop = null; if (mode === 'crop') setRatio(ratio); fit(); } paint(); return; }
+      if (k === 'clear') { ops = []; paint(); return; }
+      if (k === 'rot') { pushHist(); const src = bake(), o = document.createElement('canvas'); o.width = src.height; o.height = src.width;
+        const c = o.getContext('2d'); c.translate(o.width, 0); c.rotate(Math.PI / 2); c.drawImage(src, 0, 0); base = o; ops = []; changed = true; setRatio(ratio); fit(); return; }
+      if (k === 'apply') { if (!crop || (crop.w > .995 && crop.h > .995)) return toast('모서리를 끌어 남길 부분을 정해 주세요');
+        pushHist(); const src = bake(), sx = Math.round(crop.x * src.width), sy = Math.round(crop.y * src.height), w = Math.max(1, Math.round(crop.w * src.width)), h = Math.max(1, Math.round(crop.h * src.height));
+        const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(src, sx, sy, w, h, 0, 0, w, h);
+        base = o; ops = []; changed = true; ratio = 0; crop = null; mode = 'pen'; drawSub(); fit(); toast('잘랐어요 — 되돌리기로 취소할 수 있어요'); return; }
+      if (k === 'done') {
+        if (!changed && !ops.length) return fin(null);
+        const out = bake(); out.toBlob(bl => fin(bl ? new File([bl], 'photo.jpg', { type: 'image/jpeg' }) : null), 'image/jpeg', .9);
+      }
+    });
+    const key = e => { if (e.key === 'Escape') fin(null); if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); el.querySelector('[data-e="undo"]').click(); } };
+    document.addEventListener('keydown', key); window.addEventListener('resize', fit);
+    drawSub(); requestAnimationFrame(fit);
+  });
 }
 /* 이미지 크게 보기 + 형광펜·펜으로 표시 → [이 그림으로 댓글 달기] */
 const DRAW_TOOLS = [   // line: 가로·세로 직선 형광펜 / free: 자유롭게
@@ -3729,9 +3928,9 @@ async function viewWrite(editId) {
     </div>
     <button class="attach" data-act="w-link"><div class="ai">${I('link', 20)}</div><div><b>링크 첨부</b><small>외부 링크를 첨부할 수 있어요</small></div></button>
     <div class="attach-extra" id="wlinkbox"></div>
-    <button class="attach" data-act="w-img"><div class="ai">${I('image', 20)}</div><div><b>사진 첨부 (최대 2장)</b><small>현장 자료 이미지를 첨부할 수 있어요 · 자동 압축</small></div></button>
+    <button class="attach" data-act="w-img"><div class="ai">${I('image', 20)}</div><div><b>사진 첨부 (최대 2장)</b><small>올린 뒤 사진을 누르면 자르기 · 형광펜 · 모자이크(가리기)</small></div></button>
     <div class="attach-extra thumbs" id="wthumbs"></div>
-    <button class="attach" data-act="w-pdf"><div class="ai">${I('file', 20)}</div><div><b>PDF 첨부 (최대 20MB)</b><small>PDF 자료를 첨부할 수 있어요</small></div></button>
+    <button class="attach" data-act="w-pdf"><div class="ai">${I('file', 20)}</div><div><b>PDF 첨부 (최대 ${pdfLimitMB()}MB)</b><small>용량이 크면 PowerPoint '내보내기 → PDF'에서 '최소 크기'로 저장해 주세요</small></div></button>
     <div class="attach-extra" id="wpdf"></div>
     <button class="btn primary w-submit" data-act="submit-post" id="wsubmit">${W.id ? '수정 완료' : '등록'}</button>
     <input type="file" id="fimg" accept="image/*" multiple hidden><input type="file" id="fpdf" accept="application/pdf,.pdf" hidden>
@@ -3745,7 +3944,7 @@ async function viewWrite(editId) {
   };
   document.getElementById('fpdf').onchange = e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    if (f.size > 20 * 1048576) return toast('PDF는 20MB 이하만 첨부할 수 있어요', 'err');
+    if (f.size > pdfLimitMB() * 1048576) return toast(pdfTooBig(), 'err');
     W.pdf = { file: f, name: f.name, size: f.size }; renderWriteParts();
   };
 }
@@ -3774,7 +3973,8 @@ function renderWriteParts() {
       if (t && (!lt.value.trim() || W.linkTitleAuto === lt.value)) { lt.value = t; W.linkTitle = t; W.linkTitleAuto = t; } };
     lt.oninput = () => { W.linkTitle = lt.value; };
   }
-  document.getElementById('wthumbs').innerHTML = W.images.map((im, i) => `<div class="thumb"><img src="${esc(im.url)}" alt=""><button data-act="w-rmimg" data-i="${i}" aria-label="삭제">${I('x', 14)}</button></div>`).join('');
+  document.getElementById('wthumbs').innerHTML = W.images.map((im, i) => `<div class="thumb ed" data-act="w-edimg" data-i="${i}" title="사진 편집"><img src="${esc(im.url)}" alt=""><span class="th-ed">✏️ 편집</span><button data-act="w-rmimg" data-i="${i}" aria-label="삭제">${I('x', 14)}</button></div>`).join('')
+    + (W.images.length ? '<p class="th-hint">사진을 누르면 <b>자르기·회전 · 형광펜 · 모자이크</b>(병원명·이름 가리기)를 할 수 있어요</p>' : '');
   document.getElementById('wpdf').innerHTML = W.pdf ? `<div class="pdf-chip">${I('file', 18)} ${esc(W.pdf.name)} <span class="muted">${fmtSize(W.pdf.size)}</span><button data-act="w-rmpdf" aria-label="삭제">${I('x', 14)}</button></div>` : '';
 }
 async function submitPost(btn) {
@@ -4654,6 +4854,10 @@ document.addEventListener('click', async e => {
     case 'w-img': if (S.write.images.length >= 2) toast('사진은 최대 2장까지 첨부할 수 있어요'); else document.getElementById('fimg').click(); break;
     case 'w-pdf': document.getElementById('fpdf').click(); break;
     case 'w-rmimg': e.stopPropagation(); S.write.images.splice(+t.dataset.i, 1); renderWriteParts(); break;
+    case 'w-edimg': { const W = S.write, i = +t.dataset.i, im = W && W.images[i]; if (!im) break;
+      const f = await openImageEditor(im.file || im.orig || im.url); if (!f || S.write !== W || W.images[i] !== im) break;
+      if (im.file && /^blob:/.test(im.url)) URL.revokeObjectURL(im.url);
+      W.images[i] = { file: f, url: URL.createObjectURL(f), name: 'photo.jpg' }; renderWriteParts(); toast('편집한 사진으로 바꿨어요'); break; }
     case 'w-rmpdf': e.stopPropagation(); S.write.pdf = null; renderWriteParts(); break;
     case 'submit-post': submitPost(t); break;
     case 'nick': nickModal(); break;
