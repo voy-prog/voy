@@ -4608,6 +4608,7 @@ function pdDate(x) {   // 12-07 (올해) / 2025-12-07 (지난해)
   const d = new Date(x); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0');
   return (d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '-') + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
+function pdTime(x) { const d = new Date(x); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }   // 23:05
 /* 알림을 켠 직후: 이 기기에 이름 붙이기 (건너뛰어도 됨 — 나중에 [연결된 알림 기기 보기]의 ✏️로) */
 function askPushLabel(endpoint) {
   if (LOCAL || !endpoint) return;
@@ -4638,7 +4639,7 @@ async function pushDevices() {
       : `<p class="hint" style="margin:0 0 10px">알림은 아래 기기로 모두 보내져요. 지운 앱이나 안 쓰는 브라우저가 남아 있으면 <b>[끊기]</b>를 눌러 주세요.</p>
         <div class="pd-list">${list.map((d, i) => `<div class="pd-row" data-i="${i}"><div class="pd-info"><b>${esc(d.label || uaName(d.ua))}</b>${d.endpoint === mine ? ' <span class="pd-me">이 기기</span>' : ''}
             <button type="button" class="pd-edit" data-ren="${i}" aria-label="기기 이름 붙이기" title="기기 이름 붙이기">✏️</button>
-            <small>${d.label ? esc(uaName(d.ua)) + ' · ' : ''}${d.last_used_at ? '마지막 사용 ' + pdDate(d.last_used_at) : pdDate(d.created_at) + ' 연결'}</small></div>
+            <small>${d.label ? esc(uaName(d.ua)) + ' · ' : ''}${d.last_used_at ? '마지막 사용 ' + pdDate(d.last_used_at) + ' ' + pdTime(d.last_used_at) : pdDate(d.created_at) + ' 연결'}</small></div>
           <button type="button" class="btn sm" data-ep="${esc(d.endpoint)}">끊기</button></div>`).join('')}</div>`;
     box.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {   // ✏️ → 그 자리에서 이름 입력
       const d = list[+b.dataset.ren], info = b.closest('.pd-info');
