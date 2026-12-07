@@ -375,8 +375,10 @@ body{min-height:100vh}
 .toolbar{display:flex;gap:8px;margin-bottom:10px}
 .search{flex:1;position:relative}
 .search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.search input{padding-left:38px;border-radius:99px;background:var(--surface)}
-@media(max-width:699px){.search input{padding-left:34px;padding-right:8px}.search input::placeholder{font-size:var(--phf,12.5px);letter-spacing:-.3px}}   /* 모바일: 안내 문구가 잘리지 않게 (입력 글자는 16px 그대로 → 아이폰 확대 방지) */
+.search input{padding-left:18px;padding-right:44px;border-radius:99px;background:var(--surface)}
+.search-go{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:var(--surface2);color:var(--accent);display:grid;place-items:center;cursor:pointer}
+.search-go:hover{background:var(--accent);color:var(--accent-ink,#fff)}
+@media(max-width:699px){.search input{padding-left:14px;padding-right:38px}.search-go{width:30px;height:30px;right:4px}.search input::placeholder{font-size:var(--phf,12.5px);letter-spacing:-.3px}}   /* 모바일: 안내 문구가 잘리지 않게 (입력 글자는 16px 그대로 → 아이폰 확대 방지) */
 .toolbar select{width:auto;border-radius:99px;background-color:var(--surface);font-size:13px;font-weight:600;padding-left:14px}
 .icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--muted);flex-shrink:0}
 .icon-btn.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
@@ -3310,7 +3312,7 @@ function viewFeed() {
     ${pushPromptHTML()}
     ${researchBannerHTML()}
     <div class="toolbar">
-      <div class="search">${I('search', 17)}<input id="fq" placeholder="제목·내용·PDF내용 검색" value="${esc(f.q)}" enterkeyhint="search"></div>
+      <div class="search"><input id="fq" placeholder="제목·내용·PDF내용 검색" value="${esc(f.q)}" enterkeyhint="search"><button type="button" class="search-go" id="fqGo" aria-label="검색" title="검색">${I('search', 17)}</button></div>
       <select id="fmonth" aria-label="기간"><option value="">전체</option>${months.map(m => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${+m.slice(2)}월</option>`).join('')}</select>
       <button class="icon-btn ${f.showPinned ? 'on' : ''}" data-act="toggle-pin" title="공지 보기/접기">${I('pin', 18)}</button>
     </div>
@@ -3328,6 +3330,9 @@ function viewFeed() {
   const q = document.getElementById('fq'), qh = document.getElementById('fqHint'); let t;
   q.addEventListener('focus', () => qh.hidden = false); q.addEventListener('blur', () => { if (!q.value.trim()) qh.hidden = true; });
   q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { f.q = q.value.trim(); loadFeed(true); }, 350); });
+  const goNow = () => { clearTimeout(t); q.blur(); setTimeout(() => { f.q = q.value.trim(); loadFeed(true); }, 0); };   // 🔍 버튼·Enter: 바로 검색 (한글 입력 중인 글자까지 확정)
+  document.getElementById('fqGo').onclick = goNow;
+  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); goNow(); } });
   document.getElementById('fmonth').onchange = e => { f.month = e.target.value; loadFeed(true); };
   loadFeed(true); loadReviewBanner();
 }
