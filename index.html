@@ -422,7 +422,8 @@ body{min-height:100vh}
 .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px}
 .no{background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .winner .no{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
-.nick{font-weight:800;font-size:15px}.card .meta{flex-wrap:nowrap;min-width:0}.card .meta>*{flex:none}.card .meta .nick{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}   /* 글번호·닉네임 한 줄 (긴 기존 닉네임은 … 처리) */
+.nick{font-weight:800;font-size:15px}.card .meta.dmeta{flex-wrap:wrap;row-gap:5px}.card .meta.dmeta .nick{overflow:visible;text-overflow:clip;white-space:nowrap;font-size:14.5px}.card .meta.dmeta .spacer{flex:1 1 0}   /* 글 보기: 첫 글자 동그라미 없이 닉네임 전체 (좁으면 날짜가 다음 줄로) */
+@media(max-width:699px){.card .meta.dmeta .nick{font-size:13.5px}.card .meta.dmeta .no{font-size:11px;padding:1px 7px}}.card .meta{flex-wrap:nowrap;min-width:0}.card .meta>*{flex:none}.card .meta .nick{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}   /* 글번호·닉네임 한 줄 (긴 기존 닉네임은 … 처리) */
 .dept{color:var(--muted)}
 /* 소속·지역: admin 화면에서만, 닉네임 옆 작은 글씨 */
 .dept-sa{display:inline-flex;align-items:center;margin-left:6px;font-size:11.5px;font-weight:600;line-height:1;color:var(--point);white-space:nowrap;letter-spacing:-.01em;opacity:.95}
@@ -3392,7 +3393,7 @@ async function viewPost(id) {
     <article class="card ${p.is_pinned ? 'pinned' : ''} ${win ? 'winner' : ''}">
       ${p.is_pinned ? `<div class="badge-row pin">${I('pin', 15)} 공지</div>` : ''}
       ${win ? `<div class="badge-row win">${I('gift', 15)} <span class="win-t"><span>🎉 ${+p.month_key.slice(2)}월 이벤트 당첨!</span> <span>${win.rank}번째 히든 보이스 주인공!</span></span></div>` : ''}
-      <div class="meta"><div class="avatar xs" style="background:${avColor(p.author_nickname)}">${esc((p.author_nickname || '?')[0])}</div>
+      <div class="meta dmeta">
         ${postNo(p) ? `<span class="no">${postNo(p)}</span>` : ''}<b class="nick">${esc(p.author_nickname || '탈퇴회원')}</b>${p.author_role === 'archive' ? '<span class="arch-b">📦 이전 VOY</span>' : ''}${deptHTML(p)}
         <span class="spacer"></span><span class="muted" style="font-size:12px">${fmtDate(p.created_at, p.author_role !== 'archive')}</span></div>
       <h2 class="title">${esc(p.title)}</h2>
