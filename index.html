@@ -3516,7 +3516,7 @@ function imgOrient(im) {
 function pdfAttHTML(p) {
   const d = `data-url="${esc(p.pdf.url)}" data-name="${esc(p.pdf.name)}" data-size="${+p.pdf.size || 0}" data-pid="${p.id}" data-title="${esc(p.title || '')}"`;
   return `<div class="att-pdf"><div class="ap-name">${I('file', 17)}<span>${esc(p.pdf.name)}</span>${p.pdf.size ? `<small>${fmtSize(p.pdf.size)}</small>` : ''}</div>
-    <div class="ap-acts"><button class="ap-b show" data-act="pdf-show" ${d}>▶ 보여주기</button><button class="ap-b" data-act="pdf-dl" ${d}>⬇ 다운로드</button><button class="ap-b" data-act="pdf-keep" ${d}>📦 자료함</button></div></div>`;
+    <div class="ap-acts"><button class="ap-b show" data-act="pdf-show" ${d}>▶ Viewer</button><button class="ap-b" data-act="pdf-dl" ${d}>⬇ 다운로드</button><button class="ap-b" data-act="pdf-keep" ${d}>📦 자료함</button></div></div>`;
 }
 const PDFBUF = {};   // 방금 받은 PDF 바이트 (보여주기·다운로드·자료함에서 다시 받지 않도록, 최근 3개)
 async function pdfBytes(url) {
@@ -3554,7 +3554,7 @@ async function boxOpenPdf(x, dl) {   // Digital Hub의 PDF: 이 기기에 저장
   if (!b) { toast(x.pid ? '이 기기에 파일이 없어요 — 원글에서 다시 담아 주세요' : '이 기기에 파일이 없어요', 'err'); if (x.pid) go('#/post/' + x.pid); return; }
   if (dl) { saveBlob(b, x.name); toast('PDF를 저장했어요'); } else openPdfShow({ blob: b, name: x.name, title: x.title, pid: x.pid, fromBox: true });
 }
-/* ▶ 보여주기 모드 — 화면 가득 한 장씩 (넘기기: 밀기·좌우 터치·방향키 / 확대: 두 번 탭·두 손가락·＋－) */
+/* ▶ Viewer 모드 — 화면 가득 한 장씩 (넘기기: 밀기·좌우 터치·방향키 / 확대: 두 번 탭·두 손가락·＋－) */
 async function openPdfShow(o) {   // o: { url | blob, name, title, pid, fromBox }
   const el = document.createElement('div'); el.className = 'pshow';
   el.innerHTML = `<div class="ps-top"><button class="ps-b" data-ps="x" aria-label="닫기">${I('x', 22)}</button><b class="ps-t">${esc(o.title || o.name || 'PDF')}</b>
@@ -4925,7 +4925,7 @@ document.addEventListener('click', async e => {
     case 'box-open': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (!x) break; if (x.type === 'pdf') { boxOpenPdf(x); break; } if (x.type === 'memo') { S.boxOpen = S.boxOpen === x.id ? null : x.id; boxList(); } else window.open(x.url, '_blank', 'noopener'); break; }
     case 'box-more': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (!x) break;
       openModal(`<div class="modal-head"><h3 style="display:flex;align-items:center;gap:8px"><i class="bxi lg">${(BOX_T[x.type] || BOX_T.web)[0]}</i>${esc(x.title)}</h3><button class="icon-x" data-close>${I('x')}</button></div>
-        <div class="bx-acts">${x.type === 'pdf' ? `<button class="btn" data-close data-act="box-pdf" data-id="${x.id}">▶ 보여주기</button><button class="btn" data-close data-act="box-pdf" data-dl="1" data-id="${x.id}">⬇ 다운로드</button>${x.pid ? `<button class="btn" data-close data-act="go" data-to="#/post/${x.pid}">원글 보기</button>` : ''}<button class="btn" data-close data-act="box-rename" data-id="${x.id}">제목 수정</button><button class="btn danger" data-close data-act="box-del" data-id="${x.id}">삭제</button></div>
+        <div class="bx-acts">${x.type === 'pdf' ? `<button class="btn" data-close data-act="box-pdf" data-id="${x.id}">▶ Viewer</button><button class="btn" data-close data-act="box-pdf" data-dl="1" data-id="${x.id}">⬇ 다운로드</button>${x.pid ? `<button class="btn" data-close data-act="go" data-to="#/post/${x.pid}">원글 보기</button>` : ''}<button class="btn" data-close data-act="box-rename" data-id="${x.id}">제목 수정</button><button class="btn danger" data-close data-act="box-del" data-id="${x.id}">삭제</button></div>
         <div class="modal-body" style="padding-top:8px"><p class="bx-view">📄 ${esc(x.name || '')} · ${fmtSize(x.size || 0)}<br><small class="muted">이 기기에만 저장된 파일이에요 (백업 파일에는 들어가지 않아요)</small></p></div>` : `${x.type !== 'memo' ? `<button class="btn" data-close data-act="box-go" data-id="${x.id}">열기</button>` : ''}<button class="btn" data-close data-act="box-copy" data-id="${x.id}">${x.type === 'memo' ? '내용 복사' : '복사'}</button>${x.type === 'memo' ? `<button class="btn" data-close data-act="box-copyall" data-id="${x.id}">전체 복사</button>` : ''}<button class="btn" data-close data-act="box-edit" data-id="${x.id}">수정</button><button class="btn danger" data-close data-act="box-del" data-id="${x.id}">삭제</button></div>
         <div class="modal-body" style="padding-top:8px"><p class="bx-view">${x.type === 'memo' ? linkify(x.text || '') : esc(x.url)}</p><div id="bxViewImgs"></div></div>`}`);
       if ((x.imgs || []).length) boxImgsHTML(x.imgs, 'bx-imgs big').then(h => { const el = document.getElementById('bxViewImgs'); if (el) el.innerHTML = h; }); break; }
