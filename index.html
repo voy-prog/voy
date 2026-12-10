@@ -886,6 +886,8 @@ body:has(.policy) .theme-fab{display:none}
 .celebrate .big{font-size:46px}
 .celebrate b{display:block;font-size:24px;color:var(--accent);margin:8px 0;word-break:break-all}
 .blocked{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px;font-weight:600}
+.share-tst{display:flex;align-items:center;gap:12px;pointer-events:auto;white-space:nowrap;max-width:92vw}.share-tst span{white-space:nowrap}.share-tst button{flex:none;white-space:nowrap;background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-weight:800;font-size:13px;cursor:pointer}
+.bx-flash{animation:bxfl 2.2s ease}@keyframes bxfl{0%,60%{box-shadow:0 0 0 3px var(--accent);border-radius:10px}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 </head>
 <body>
@@ -3180,11 +3182,42 @@ function boxForm(item, pre) {
 (function shareCatch() { try { const sp = new URLSearchParams(location.search); if (!sp.has('share')) return;
   sessionStorage.setItem('voy_share', JSON.stringify({ title: sp.get('title') || '', text: sp.get('text') || '', url: sp.get('url') || '' }));
   history.replaceState(null, '', location.pathname + '#/me'); } catch (e) {} })();
-function shareTake() {
+function shareTake() {   // 공유받은 내용 → 저장 창 없이 Digital Hub에 바로 저장 (유튜브·인스타·웹페이지·메모 자동 구분)
   let p = null; try { p = JSON.parse(sessionStorage.getItem('voy_share') || 'null'); sessionStorage.removeItem('voy_share'); } catch (e) {} if (!p) return false;
-  const url = boxUrlIn(p.url) || boxUrlIn(p.text), rest = (p.text || '').replace(url, '').trim();
-  const pre = url ? { url, title: (p.title || rest).slice(0, 60) } : { text: p.text || p.title, title: (p.title || '').slice(0, 60) };
-  if (location.hash !== '#/me') go('#/me'); setTimeout(() => boxForm(null, pre), 300); return true;
+  const url = boxUrlIn(p.url) || boxUrlIn(p.text);
+  const rest = String(p.text || '').replace(url, '').replace(/\s+/g, ' ').trim(), ttl = String(p.title || '').replace(/\s+/g, ' ').trim();
+  const d = MY.load(); let x;
+  if (url) {
+    const type = boxGuess(url), key = u => u.replace(/^https?:\/\/(www\.|m\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+    const same = d.box.find(y => y.url && key(y.url) === key(url) && (type !== 'yt' || y.url === url || key(url).length > 12));
+    if (same) { if (location.hash !== '#/me') go('#/me'); setTimeout(() => { toast('이미 Digital Hub에 있는 링크예요'); boxFlash(same.id); }, 350); return true; }
+    let host = ''; try { host = new URL(url).hostname.replace(/^(www|m)\./, ''); } catch (e) {}
+    const title = (ttl && !/^https?:/i.test(ttl) ? ttl : rest && !/^https?:/i.test(rest) ? rest : type === 'yt' ? '유튜브 영상' : type === 'ig' ? '인스타그램 게시물' : host || '웹페이지').slice(0, 60);
+    x = { id: myId(), at: Date.now(), type, title, url, text: '', imgs: [] };
+    if (type === 'yt' && /^(유튜브 영상)$/.test(title)) ytTitle(url).then(tt => { if (!tt) return; const dd = MY.load(), it = dd.box.find(y => y.id === x.id); if (it && it.title === '유튜브 영상') { it.title = tt.slice(0, 60); MY.save(); if (document.getElementById('myBox')) boxRender(); } });
+  } else {
+    const text = (String(p.text || '').trim() || ttl).slice(0, 3000); if (!text) return false;
+    x = { id: myId(), at: Date.now(), type: 'memo', title: (ttl || text.split('\n')[0]).slice(0, 60), url: '', text, imgs: [] };
+  }
+  d.box.push(x); MY.save();
+  if (location.hash !== '#/me') go('#/me');
+  setTimeout(() => { if (document.getElementById('myBox')) boxRender(); boxFlash(x.id); shareSaved(x); }, 350);
+  return true;
+}
+async function ytTitle(url) {   // 유튜브 제목 가져오기 (실패하면 그냥 '유튜브 영상'으로 둠)
+  try { const c = new AbortController(); setTimeout(() => c.abort(), 4000);
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url), { signal: c.signal }); if (!r.ok) return '';
+    const j = await r.json(); return String(j.title || '').trim(); } catch (e) { return ''; }
+}
+function boxFlash(id) {   // 방금 저장한(또는 이미 있던) 항목을 잠깐 강조
+  setTimeout(() => { const el = document.querySelector(`#myBox [data-id="${CSS.escape(id)}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('bx-flash'); setTimeout(() => el.classList.remove('bx-flash'), 2200); }, 150);
+}
+function shareSaved(x) {   // "Digital Hub에 저장했어요 · [수정]" 알림
+  let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  const t = document.createElement('div'); t.className = 'toast share-tst';
+  t.innerHTML = `<span>📦 Digital Hub 저장 · ${esc((BOX_T[x.type] || [0, ''])[1])}</span><button type="button">수정</button>`;
+  t.querySelector('button').onclick = () => { t.remove(); const it = MY.load().box.find(y => y.id === x.id); if (it) boxForm(it); };
+  el.appendChild(t); setTimeout(() => t.classList.add('out'), 5200); setTimeout(() => t.remove(), 5600);
 }
 /* ---------- 💾 백업·복원 ---------- */
 function bakRender() {
