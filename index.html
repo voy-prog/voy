@@ -4880,7 +4880,7 @@ async function renderAuth() {
       <div class="id-wrap"><input id="aid" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디" required><span class="id-suffix" id="aidSuf">@${COMPANY_DOMAIN}</span></div>
       <p class="hint">회사 이메일에서 <b>@${COMPANY_DOMAIN} 앞부분</b>만 입력하세요.</p>
       <div id="pwBlock" ${ms ? 'hidden' : ''}>
-        <label class="lbl">비밀번호</label><span class="pw-wrap"><input id="apw" type="password" autocomplete="current-password" ${ms ? '' : 'required'} data-eye="1"><button type="button" class="pw-eye" id="apwEye" tabindex="-1" aria-label="비밀번호 보기" title="비밀번호 보기">${I('eye', 19)}</button></span>
+        <label class="lbl">비밀번호</label><span class="pw-wrap"><input id="apw" type="password" autocomplete="off" readonly data-lpignore="true" ${ms ? '' : 'required'} data-eye="1"><button type="button" class="pw-eye" id="apwEye" tabindex="-1" aria-label="비밀번호 보기" title="비밀번호 보기">${I('eye', 19)}</button></span>
         <p class="hint">처음 로그인하는 경우 초기 비밀번호는 <b>사번</b>입니다.<br>(사번은 사번 숫자 전체 <b>8자리</b>입니다.)</p>
       </div>
       <div class="err-msg" id="aerr"></div>
@@ -4898,6 +4898,12 @@ async function renderAuth() {
   const am = document.getElementById('authMode'); if (am) am.onclick = () => { S.pwLogin = !S.pwLogin; renderAuth(); };
   const ae = document.getElementById('apwEye'), ap = document.getElementById('apw');
   ae.onclick = () => { const show = ap.type === 'password'; ap.type = show ? 'text' : 'password'; ae.innerHTML = I(show ? 'eyeoff' : 'eye', 19); ae.title = show ? '비밀번호 숨기기' : '비밀번호 보기'; ap.focus(); };
+  /* 비밀번호는 기억된 값이 자동으로 채워지지 않게: 처음엔 잠가 두었다가 사용자가 칸을 누르면 입력 가능 · 이미 채워진 값도 비움 */
+  (() => { const pw = document.getElementById('apw'); if (!pw) return;
+    const open = () => { pw.removeAttribute('readonly'); };
+    pw.addEventListener('focus', open); pw.addEventListener('pointerdown', open); pw.addEventListener('keydown', open);
+    const wipe = () => { if (pw.hasAttribute('readonly')) pw.value = ''; };
+    [0, 300, 900, 1800].forEach(ms => setTimeout(wipe, ms)); })();
   document.getElementById('authform').onsubmit = async e => {
     e.preventDefault(); const btn = document.getElementById('asub'), err = document.getElementById('aerr'); err.textContent = '';
     if (ms) { try { busy(btn, true); await API.signInMicrosoft(aid.value); } catch (er) { err.textContent = friendly(er); busy(btn, false); } return; }   // Microsoft 화면으로 이동
