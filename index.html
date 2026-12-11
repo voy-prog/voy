@@ -896,6 +896,8 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes chipblink{0%,62%{background:#FF2D3A}63%,100%{background:#FF7A84}}
 .chips.fchips .chip.active .chip-un{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){.chips.fchips .chip .chip-un{animation:none}}
+.room-sw .rs-off .rs-un{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin-left:3px;border-radius:99px;background:#FF2D3A;color:#fff;font-size:10.5px;font-weight:800;line-height:1;vertical-align:2px;animation:chipblink 1.1s steps(1,end) infinite,qlpulse 1.1s ease-out infinite}
+.room-sw .rs-off:has(.rs-un){opacity:1}
 </style>
 </head>
 <body>
@@ -1668,11 +1670,11 @@ const API = {
     }
     return out;
   },
-  async boardsOf(ids) {   // 글번호들 → {글번호: 카테고리} (볼 수 있는 글만)
+  async boardsOf(ids) {   // 글번호들 → {글번호: {카테고리, 커뮤니티}} (볼 수 있는 글만)
     ids = (ids || []).filter(Boolean).slice(0, 200); if (!ids.length) return {};
-    if (LOCAL) { const o = {}; Local.db.posts.filter(p => ids.includes(p.id)).forEach(p => o[p.id] = p.board_id); return o; }
-    const { data, error } = await sb.from('posts').select('id,board_id').in('id', ids); if (error) throw error;
-    const o = {}; (data || []).forEach(p => o[p.id] = p.board_id); return o;
+    if (LOCAL) { const o = {}; Local.db.posts.filter(p => ids.includes(p.id)).forEach(p => o[p.id] = { board_id: p.board_id, org: orgOf(p) }); return o; }
+    const { data, error } = await sb.from('posts').select('id,board_id,org').in('id', ids); if (error) throw error;
+    const o = {}; (data || []).forEach(p => o[p.id] = { board_id: p.board_id, org: p.org || 'etc' }); return o;
   },
   async getPost(id) {
     id = +id;
@@ -2817,7 +2819,7 @@ function browserGuideHTML(o = {}) {
   else if (e.android && !chrome) warn = `지금은 ${e.samsung ? '삼성 인터넷' : '다른 브라우저'}이에요. 알림이 잘 오도록 <b>Chrome</b>으로 열어서 설치해 주세요.`;
   else if (!e.mob && !chrome && !edge) warn = 'PC는 <b>Chrome</b>(또는 Edge)에서 설치해 주세요.';
   return `<div class="br-guide${o.inner ? ' inner' : ''}">
-    <div class="bg-head">${o.other ? '<span class="bg-l">다른 기기에 설치할 때는</span>' : ''}<span class="bg-l">${o.other ? '' : '⚠ 꼭 '}<span class="bg-nw"><span class="bg-br">Chrome</span> 또는 <span class="bg-br sf">Safari</span>에서</span></span><span class="bg-l">${o.other ? '열어 설치해 주세요' : '열어 설치하세요'}</span></div>
+    <div class="bg-head"><span class="bg-l">${o.other ? '' : '⚠ 꼭 '}<span class="bg-nw"><span class="bg-br">Chrome</span> 또는 <span class="bg-br sf">Safari</span>에서</span></span><span class="bg-l">${o.other ? '페이지를 열고 웹앱을 설치해 주세요' : '열어 설치하세요'}</span></div>
     ${o.other ? '' : `<div class="bg-sub">삼성 인터넷·네이버·카카오톡 등으로 설치하면<br><b>알림이 오지 않아요</b></div>`}
     <div class="bg-grid">
       <div class="bg-dev"><span class="bg-ic">💻</span><b>PC</b><span class="bg-br">Chrome</span></div>
@@ -2825,7 +2827,7 @@ function browserGuideHTML(o = {}) {
       <div class="bg-dev"><span class="bg-ic">🍎</span><b>아이폰</b><span class="bg-br sf">Safari</span></div>
     </div>
     <div class="bg-ios">🍎 아이폰은 Safari에서 <b>공유 ⬆ → 홈 화면에 추가</b></div>
-    ${o.other ? '<div class="bg-push">🔔 <b>웹앱(VOY™ 아이콘)으로 설치해야</b> 새 글·공지 <b>알림</b>을 받을 수 있어요</div>' : ''}
+    ${o.other ? '<div class="bg-push">🔔 <b>웹앱(VOY™ 아이콘)으로 설치하면</b> 새 글·공지 <b>알림</b>을 받을 수 있어요</div>' : ''}
     ${warn ? `<p class="bg-warn">⚠ ${warn}</p>` : ''}
   </div>`;
 }
@@ -2955,7 +2957,7 @@ function roomSwitchHTML() {
   const cur = API.room;
   return `<div class="room-sw" role="tablist" aria-label="커뮤니티 선택">${['etc', 'otc'].map(o => o === cur
     ? `<b class="rs-on" role="tab" aria-selected="true">${ORG_NAME[o]}</b>`
-    : `<button class="rs-off" role="tab" data-act="room" data-org="${o}" title="${ORG_NAME[o]} 커뮤니티로 이동">${ORG_NAME[o]}</button>`).join('')}</div>`;
+    : `<button class="rs-off" role="tab" data-act="room" data-org="${o}" title="${ORG_NAME[o]} 커뮤니티로 이동">${ORG_NAME[o]}${Unread.roomBadge(o)}</button>`).join('')}</div>`;
 }
 async function switchRoom(org) {
   if (org === API.room) return;
@@ -3004,19 +3006,27 @@ function hlText(t, q) { const e = esc(t || ''); q = String(q || '').trim(); if (
 const Unread = {
   ids: new Set(),
   dot: '<span class="unread-dot" title="안 읽은 새 글" aria-label="안 읽은 새 글"></span>',
-  board: {},   // 글번호 → 카테고리(게시판)
+  board: {}, org: {},   // 글번호 → 카테고리(게시판) · 커뮤니티(etc/otc)
+  roomBadge(o) {   // 다른 커뮤니티(ETC↔OTC)에 안 읽은 글이 있으면 전환 버튼에 숫자
+    let n = 0; this.ids.forEach(id => { if (this.org[id] === o) n++; });
+    return n && o !== API.room ? `<span class="rs-un" title="${ORG_NAME[o]}에 안 읽은 글 ${n}개">${n > 99 ? '99+' : n}</span>` : ''; },
   has(id) { return this.ids.has(String(id)); },
   drop(id) { if (!this.ids.delete(String(id))) return; document.querySelectorAll(`.card.is-unread[data-id="${id}"]`).forEach(el => { el.classList.remove('is-unread'); el.querySelector('.unread-dot')?.remove(); }); this.paintChips(); },
-  count(bid) { let n = 0; this.ids.forEach(id => { const b = this.board[id]; if (b === undefined) return; if (!bid || b === bid) n++; }); return n; },
+  count(bid) {   // 지금 보는 커뮤니티(ETC/OTC)의 카테고리에 있는 글만 셈 → 전체 = 아래 칩 숫자의 합
+    const vis = new Set((S.boards || []).map(b => b.id)); let n = 0;
+    this.ids.forEach(id => { const b = this.board[id]; if (!b || !vis.has(b)) return; if (!bid || b === bid) n++; }); return n; },
   badge(bid) { const n = this.count(bid); return n ? `<span class="chip-un" title="안 읽은 글 ${n}개">${n > 99 ? '99+' : n}</span>` : ''; },
   paintChips() {   // 카테고리 칩마다 안 읽은 글 수 (전체 칩 = 모두)
+    document.querySelectorAll('.room-sw .rs-off[data-org]').forEach(el => { el.querySelector('.rs-un')?.remove(); const h = this.roomBadge(el.dataset.org); if (h) el.insertAdjacentHTML('beforeend', h); });
     document.querySelectorAll('.chips.fchips .chip[data-act="board"]').forEach(el => { el.querySelector('.chip-un')?.remove(); const h = this.badge(el.dataset.id || ''); if (h) el.insertAdjacentHTML('beforeend', h); });
   },
   async resolve() {   // 안 읽은 글이 어느 카테고리인지 (이미 받은 목록 → 없으면 서버에 번호만 물어봄)
     const known = [...((S.feed && S.feed.items) || []), ...((S.feed && S.feed.pinned) || [])];
-    known.forEach(p => { if (this.ids.has(String(p.id))) this.board[String(p.id)] = p.board_id; });
+    known.forEach(p => { if (this.ids.has(String(p.id))) { this.board[String(p.id)] = p.board_id; this.org[String(p.id)] = p.org || API.room; } });
     const miss = [...this.ids].filter(id => this.board[id] === undefined);
-    if (miss.length) { try { const m = await API.boardsOf(miss.map(Number)); Object.keys(m).forEach(k => this.board[k] = m[k]); miss.forEach(k => { if (this.board[k] === undefined) this.board[k] = null; }); } catch (e) {} }
+    if (miss.length) { try { const m = await API.boardsOf(miss.map(Number)); Object.keys(m).forEach(k => { this.board[k] = m[k].board_id; this.org[k] = m[k].org; });
+      miss.forEach(k => { if (this.board[k] === undefined) { this.board[k] = null; Badge.read(k); } });   // 지워졌거나 볼 수 없는 글 → 안 읽은 목록·아이콘 숫자에서 정리
+    } catch (e) {} }
   },
   async load() {
     try { if (!('caches' in window)) return; const r = await (await caches.open('voy-meta')).match('/__unread'); const u = r ? JSON.parse(await r.text()) : {}, lim = Date.now() - 7 * 864e5;
