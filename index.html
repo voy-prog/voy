@@ -170,6 +170,14 @@ body{min-height:100vh}
 @media(max-width:979px){html[data-view=post] .ql-strip{display:none}}
 /* 모바일 글쓰기: 첫 화면에 게시판·제목·내용 입력칸이 모두 보이도록 촘촘하게 */
 @media(max-width:979px){html[data-view=write] .ql-strip,html[data-view=edit] .ql-strip{display:none}}
+@media(max-width:600px){   /* 모바일 글 보기: 뒤로·수정·삭제 줄을 낮게 → 글이 첫 화면에서 더 위로 */
+  .page.detail{padding-top:6px}
+  .page.detail .subbar{margin:0 0 8px;gap:8px}
+  .page.detail .subbar .back{width:32px;height:32px}
+  .page.detail .subbar .back svg{width:18px;height:18px}
+  .page.detail .own-act .btn.sm{padding:5px 10px;font-size:12.5px;min-height:0;line-height:1.2}
+  .page.detail .own-act .btn.sm svg{width:13px;height:13px}
+}
 @media(max-width:600px){
   .page.write{padding-top:8px}
   .page.write .subbar{margin:0 0 8px;gap:8px}
