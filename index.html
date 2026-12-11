@@ -892,6 +892,10 @@ body:has(.policy) .theme-fab{display:none}
 .card.is-unread{position:relative}
 .card .unread-dot{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#FF2D3A;border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);animation:qlblink 1.1s steps(1,end) infinite,qlpulse 1.1s ease-out infinite;z-index:2;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.card .unread-dot{animation:none}}
+.chips.fchips .chip .chip-un{display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;padding:0 .35em;margin-left:2px;border-radius:99px;background:#FF2D3A;color:#fff;font-size:.82em;font-weight:800;line-height:1;font-style:normal;animation:chipblink 1.1s steps(1,end) infinite,qlpulse 1.1s ease-out infinite}
+@keyframes chipblink{0%,62%{background:#FF2D3A}63%,100%{background:#FF7A84}}
+.chips.fchips .chip.active .chip-un{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){.chips.fchips .chip .chip-un{animation:none}}
 </style>
 </head>
 <body>
@@ -1663,6 +1667,12 @@ const API = {
       const rows = must(await qy); out = out.concat(rows); if (rows.length < 1000) break; from += 1000;
     }
     return out;
+  },
+  async boardsOf(ids) {   // 글번호들 → {글번호: 카테고리} (볼 수 있는 글만)
+    ids = (ids || []).filter(Boolean).slice(0, 200); if (!ids.length) return {};
+    if (LOCAL) { const o = {}; Local.db.posts.filter(p => ids.includes(p.id)).forEach(p => o[p.id] = p.board_id); return o; }
+    const { data, error } = await sb.from('posts').select('id,board_id').in('id', ids); if (error) throw error;
+    const o = {}; (data || []).forEach(p => o[p.id] = p.board_id); return o;
   },
   async getPost(id) {
     id = +id;
@@ -2994,12 +3004,24 @@ function hlText(t, q) { const e = esc(t || ''); q = String(q || '').trim(); if (
 const Unread = {
   ids: new Set(),
   dot: '<span class="unread-dot" title="안 읽은 새 글" aria-label="안 읽은 새 글"></span>',
+  board: {},   // 글번호 → 카테고리(게시판)
   has(id) { return this.ids.has(String(id)); },
-  drop(id) { if (!this.ids.delete(String(id))) return; document.querySelectorAll(`.card.is-unread[data-id="${id}"]`).forEach(el => { el.classList.remove('is-unread'); el.querySelector('.unread-dot')?.remove(); }); },
+  drop(id) { if (!this.ids.delete(String(id))) return; document.querySelectorAll(`.card.is-unread[data-id="${id}"]`).forEach(el => { el.classList.remove('is-unread'); el.querySelector('.unread-dot')?.remove(); }); this.paintChips(); },
+  count(bid) { let n = 0; this.ids.forEach(id => { const b = this.board[id]; if (b === undefined) return; if (!bid || b === bid) n++; }); return n; },
+  badge(bid) { const n = this.count(bid); return n ? `<span class="chip-un" title="안 읽은 글 ${n}개">${n > 99 ? '99+' : n}</span>` : ''; },
+  paintChips() {   // 카테고리 칩마다 안 읽은 글 수 (전체 칩 = 모두)
+    document.querySelectorAll('.chips.fchips .chip[data-act="board"]').forEach(el => { el.querySelector('.chip-un')?.remove(); const h = this.badge(el.dataset.id || ''); if (h) el.insertAdjacentHTML('beforeend', h); });
+  },
+  async resolve() {   // 안 읽은 글이 어느 카테고리인지 (이미 받은 목록 → 없으면 서버에 번호만 물어봄)
+    const known = [...((S.feed && S.feed.items) || []), ...((S.feed && S.feed.pinned) || [])];
+    known.forEach(p => { if (this.ids.has(String(p.id))) this.board[String(p.id)] = p.board_id; });
+    const miss = [...this.ids].filter(id => this.board[id] === undefined);
+    if (miss.length) { try { const m = await API.boardsOf(miss.map(Number)); Object.keys(m).forEach(k => this.board[k] = m[k]); miss.forEach(k => { if (this.board[k] === undefined) this.board[k] = null; }); } catch (e) {} }
+  },
   async load() {
     try { if (!('caches' in window)) return; const r = await (await caches.open('voy-meta')).match('/__unread'); const u = r ? JSON.parse(await r.text()) : {}, lim = Date.now() - 7 * 864e5;
       this.ids = new Set(Object.keys(u).filter(k => u[k] >= lim)); } catch (e) { return; }
-    this.paint();
+    this.paint(); if (S.me) await this.resolve(); this.paintChips();
   },
   paint() {   // 이미 그려진 목록에도 바로 반영
     document.querySelectorAll('article.card[data-act="open"][data-id]').forEach(el => {
@@ -3366,6 +3388,7 @@ function fitChips() {
 function viewFeed() {
   const f = S.feed, me = S.me, cur = S.hidden.current;
   API.touchFeed(f.board ? boardOf(f.board).name : '전체');   // 마지막으로 본 피드 종류 기록
+  setTimeout(() => Unread.load(), 0);   // 카테고리 칩의 안 읽은 글 수 · 카드 빨간 점 새로 반영
   const months = recentMonths(12);
   shell(`<div class="page">
     ${cur && cur.active ? `<div class="event-banner"><div class="gi">${I('gift', 17)}</div><div>
@@ -3378,14 +3401,14 @@ function viewFeed() {
       <select id="fmonth" aria-label="기간"><option value="">전체</option>${months.map(m => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${+m.slice(2)}월</option>`).join('')}</select>
       <button class="icon-btn ${f.showPinned ? 'on' : ''}" data-act="toggle-pin" title="공지 보기/접기">${I('pin', 18)}</button>
     </div>
-    <div class="chips fchips"><button class="chip all ${!f.board ? 'active' : ''}" data-act="board" data-id="">전체</button>
+    <div class="chips fchips"><button class="chip all ${!f.board ? 'active' : ''}" data-act="board" data-id="">전체${Unread.badge('')}</button>
       ${(() => { const arch = b => /^arch_/.test(b.id) || /VOY ver\.1/.test(b.name);   // 순서: 일반 게시판 → VOY ver.1(이전 글) → 영업기획팀(공지)
         /* 줄 배치: ① 전체·성공디테일·My MR Tool ② 오늘 그리고 지금...·건의&제안 ③ VOY ver.1·영업기획팀 */
         const normal = S.boards.filter(b => !b.admin_only && !arch(b)), list = [...normal, ...S.boards.filter(arch), ...S.boards.filter(b => b.admin_only && !arch(b))];
         const ig = normal.findIndex(b => /건의/.test(b.name)), brM = ig >= 0 ? ig : 3;   // 모바일 2줄: '건의&제안'부터 둘째 줄
         const io = normal.findIndex(b => /오늘/.test(b.name)), brs = [io >= 0 ? io : 2, normal.length].filter(x => x > 0 && x < list.length);
         return list
-          .map((b, i, all) => (brs.includes(i) ? '<i class="chip-br"></i>' : '') + (i === brM ? '<i class="chip-br-m"></i>' : '') + `<button class="chip ${b.admin_only && !arch(b) ? 'notice' : ''} ${f.board === b.id ? 'active' : ''}" style="--c:${b.color}" data-act="board" data-id="${b.id}">${b.admin_only && !arch(b) ? I('pin', 13) + ' ' : ''}${esc(b.name)}</button>`).join(''); })()}</div>
+          .map((b, i, all) => (brs.includes(i) ? '<i class="chip-br"></i>' : '') + (i === brM ? '<i class="chip-br-m"></i>' : '') + `<button class="chip ${b.admin_only && !arch(b) ? 'notice' : ''} ${f.board === b.id ? 'active' : ''}" style="--c:${b.color}" data-act="board" data-id="${b.id}">${b.admin_only && !arch(b) ? I('pin', 13) + ' ' : ''}${esc(b.name)}${Unread.badge(b.id)}</button>`).join(''); })()}</div>
     <div class="search-hint" id="fqHint" ${f.q ? '' : 'hidden'}>💡 제목·내용·닉네임은 물론 <b>첨부 PDF 안의 글자</b>까지 찾아요 <small>(PDF는 2글자 이상 · 스캔·사진으로 만든 PDF는 글자가 없어 제외)</small></div>
     <div id="pinned"></div><div id="list"><div class="loading">불러오는 중…</div></div><div id="more"></div>
   </div>`, 'feed');
