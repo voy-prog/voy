@@ -888,6 +888,10 @@ body:has(.policy) .theme-fab{display:none}
 .blocked{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px;font-weight:600}
 .share-tst{display:flex;align-items:center;gap:12px;pointer-events:auto;white-space:nowrap;max-width:92vw}.share-tst span{white-space:nowrap}.share-tst button{flex:none;white-space:nowrap;background:rgba(255,255,255,.18);color:inherit;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font-weight:800;font-size:13px;cursor:pointer}
 .bx-flash{animation:bxfl 2.2s ease}@keyframes bxfl{0%,60%{box-shadow:0 0 0 3px var(--accent);border-radius:10px}100%{box-shadow:0 0 0 0 transparent}}
+.br-guide .bg-push{word-break:keep-all;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.7);border:1px dashed currentColor;font-size:13px;line-height:1.45;text-align:center;color:var(--text)}
+.card.is-unread{position:relative}
+.card .unread-dot{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#FF2D3A;border:3px solid var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);animation:qlblink 1.1s steps(1,end) infinite,qlpulse 1.1s ease-out infinite;z-index:2;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.card .unread-dot{animation:none}}
 </style>
 </head>
 <body>
@@ -2811,6 +2815,7 @@ function browserGuideHTML(o = {}) {
       <div class="bg-dev"><span class="bg-ic">🍎</span><b>아이폰</b><span class="bg-br sf">Safari</span></div>
     </div>
     <div class="bg-ios">🍎 아이폰은 Safari에서 <b>공유 ⬆ → 홈 화면에 추가</b></div>
+    ${o.other ? '<div class="bg-push">🔔 <b>웹앱(VOY™ 아이콘)으로 설치해야</b> 새 글·공지 <b>알림</b>을 받을 수 있어요</div>' : ''}
     ${warn ? `<p class="bg-warn">⚠ ${warn}</p>` : ''}
   </div>`;
 }
@@ -2985,10 +2990,34 @@ function deptHTML(x) {
 /* 검색어 강조 (글자는 먼저 안전하게 바꾼 뒤 <mark>) */
 function hlText(t, q) { const e = esc(t || ''); q = String(q || '').trim(); if (!q) return e;
   const eq = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return e.replace(new RegExp(eq, 'gi'), m => `<mark>${m}</mark>`); }
+/* 안 읽은 새 글 = 알림으로 받았지만 아직 열지 않은 글 (아이콘 숫자와 같은 목록, 7일 보관) → 글 목록에 깜빡이는 빨간 점 */
+const Unread = {
+  ids: new Set(),
+  dot: '<span class="unread-dot" title="안 읽은 새 글" aria-label="안 읽은 새 글"></span>',
+  has(id) { return this.ids.has(String(id)); },
+  drop(id) { if (!this.ids.delete(String(id))) return; document.querySelectorAll(`.card.is-unread[data-id="${id}"]`).forEach(el => { el.classList.remove('is-unread'); el.querySelector('.unread-dot')?.remove(); }); },
+  async load() {
+    try { if (!('caches' in window)) return; const r = await (await caches.open('voy-meta')).match('/__unread'); const u = r ? JSON.parse(await r.text()) : {}, lim = Date.now() - 7 * 864e5;
+      this.ids = new Set(Object.keys(u).filter(k => u[k] >= lim)); } catch (e) { return; }
+    this.paint();
+  },
+  paint() {   // 이미 그려진 목록에도 바로 반영
+    document.querySelectorAll('article.card[data-act="open"][data-id]').forEach(el => {
+      const on = this.has(el.dataset.id), dot = el.querySelector(':scope > .unread-dot');
+      el.classList.toggle('is-unread', on);
+      if (on && !dot) el.insertAdjacentHTML('afterbegin', this.dot); else if (!on && dot) dot.remove();
+    });
+  }
+};
+Unread.load();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Unread.load(); });
+setInterval(() => { if (document.visibilityState === 'visible') Unread.load(); }, 60000);
+navigator.serviceWorker?.addEventListener?.('message', e => { if (e.data && /push|new-post|badge/i.test(e.data.type || '')) Unread.load(); });
 function cardHTML(p) {
   const b = boardOf(p.board_id), win = S.winMap[p.id];
   const host = p.link_url ? (() => { try { return new URL(p.link_url).host; } catch (e) { return p.link_url; } })() : '';
-  return `<article class="card ${p.is_pinned ? 'pinned' : ''} ${win ? 'winner' : ''}" data-act="open" data-id="${p.id}">
+  const un = Unread.has(p.id);
+  return `<article class="card ${p.is_pinned ? 'pinned' : ''} ${win ? 'winner' : ''}${un ? ' is-unread' : ''}" data-act="open" data-id="${p.id}">${un ? Unread.dot : ''}
     ${p.is_pinned ? `<div class="badge-row pin">${I('pin', 15)} 공지</div>` : ''}
     ${win ? `<div class="badge-row win">${I('gift', 15)} <span class="win-t"><span>🎉 ${+p.month_key.slice(2)}월 이벤트 당첨!</span> <span>${win.rank}번째 히든 보이스 주인공!</span></span></div>` : ''}
     <div class="post-head">
@@ -4733,7 +4762,7 @@ const Badge = {
     swPost({ type: 'sync', keep: this.surveys.length });
   },
   read(id) {   // 글을 열어 읽음 → 그 글의 알림·숫자만 빠짐
-    if (!id) return;
+    if (!id) return; Unread.drop(id);
     swPost({ type: 'read-post', id: String(id) });
     (async () => { try { const r = await navigator.serviceWorker?.getRegistration?.(); if (r && r.getNotifications) (await r.getNotifications({ tag: 'voy-post-' + id })).forEach(n => n.close()); } catch (e) {} })();
   },
@@ -4812,7 +4841,7 @@ async function renderAuth() {
   const ms = MS_LOGIN && !S.pwLogin;   // Microsoft 로그인 모드 (전환 기간에는 '기존 비밀번호로 로그인'으로 바꿀 수 있음)
   root.innerHTML = `<div class="auth"><div class="auth-card">
     <div class="auth-hero"><img class="hero-ic" src="icons/voy-512.png?v=4" alt="VOY™ Voice of YUHAN"><p>현장의 목소리를 거침없이<br>YH의 영업 참고서 <b>"VOY"</b> - 익명 커뮤니티</p></div>
-    <div id="instSlot" style="margin:-2px 0 10px">${installCardHTML()}</div>
+    ${isStandalone() ? '' : `<div id="instSlot" style="margin:-2px 0 10px">${installCardHTML()}</div>`}
     <form class="box" id="authform" autocomplete="on">
       <label class="lbl" style="margin-top:0">ID (회사 이메일)</label>
       <div class="id-wrap"><input id="aid" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="아이디" required><span class="id-suffix" id="aidSuf">@${COMPANY_DOMAIN}</span></div>
@@ -4827,6 +4856,7 @@ async function renderAuth() {
       ${MS_LOGIN ? `<p style="text-align:center;margin:4px 0 0"><button type="button" class="land-admin" id="authMode">${ms ? '기존 비밀번호로 로그인' : '회사 계정(Microsoft)으로 로그인'}</button></p>` : ''}
       <p class="ver-tag" title="v261207.1109" style="margin-top:10px">ⓒ 2026 YUHAN Sales Strategic Planning Team.<br>All rights reserved.</p>
     </form>
+    ${isStandalone() ? `<div id="instSlot" style="margin:12px 0 0">${installCardHTML()}</div>` : ''}
     ${LOCAL ? `<p class="demo-flag" style="margin-top:14px">데모 모드 · Supabase 연결 전 미리보기입니다.<br>admin <b>admin / admin1234</b> · ETC 회원 <b>demo</b> · OTC 회원 <b>otc1</b> · 총괄자 <b>cross</b> · <b>e_admin</b> · <b>o_admin</b> (비밀번호 모두 demo1234)</p>` : ''}
   </div></div>`;
   Inst.auto();
