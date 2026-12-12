@@ -689,6 +689,19 @@ body:has(.policy) .theme-fab{display:none}
 .td-dn em.sun{color:#e03131}.td-dn em.sat{color:#1c7ed6}.td-day.sel .td-dn em,.td-day.ok .td-dn em{color:inherit}.td-day.sel .td-m,.td-day.ok .td-m{color:#fff;opacity:.85}
 .td-day.fut{background:transparent;border:1.5px dashed var(--border)}.td-day i{position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
 .td-day.sel{background:var(--accent)!important;color:var(--accent-ink,#fff)!important;border-color:var(--accent)}
+.dd-empty{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:12px;border:1.5px dashed var(--border);font-size:13px;margin-bottom:10px;color:var(--text2)}
+.dd-box{border-radius:14px;background:var(--surface2);padding:9px 10px 6px;margin-bottom:12px}.dd-hd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;font-size:13px}.dd-add{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:var(--accent);padding:3px 8px;border-radius:999px;border:1px solid currentColor}
+.dd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.dd-it{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;background:var(--surface);border:1px solid var(--border)}
+.dd-n{flex:none;min-width:58px;text-align:center;font-weight:900;font-size:14px;letter-spacing:.3px;padding:4px 7px;border-radius:8px;font-variant-numeric:tabular-nums;color:#fff;background:#4c6ef5;display:inline-block}
+.dd-t{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.dd-dt{flex:none;font-size:11.5px;color:var(--muted)}
+.dd-n.warm,.warm .dd-n{background:#f76707}.dd-n.hot,.hot .dd-n{background:#e03131}.dd-n.day,.day .dd-n{background:#e03131;animation:ddpulse 1.2s ease-in-out infinite}.dd-n.past,.past .dd-n{background:#adb5bd}
+.dd-it.hot{border-color:#ffc9c9}.dd-it.day{border-color:#e03131;background:color-mix(in srgb,#e03131 7%,var(--surface))}.dd-it.past{opacity:.6}.dd-it.past .dd-t{text-decoration:line-through}
+@keyframes ddpulse{50%{box-shadow:0 0 0 5px rgba(224,49,49,.22)}}
+.dd-more{all:unset;cursor:pointer;display:block;width:100%;text-align:center;font-size:12px;color:var(--muted);padding:6px 0 2px}
+.dd-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dd-prev{margin:12px 0 6px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;min-height:28px}.danger-t{color:#e03131!important}
+.dd-feed{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:9px;padding:7px 10px 7px 7px;margin:0 0 10px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text2)}
+.dd-feed .dd-n{min-width:0;font-size:13px;padding:3px 8px}.dd-feed .dd-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}.dd-feed.hot{border-color:#ffc9c9}.dd-feed.day{border-color:#e03131;background:color-mix(in srgb,#e03131 7%,var(--surface))}
+.td-day u{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#e03131}
 .td-other{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface2);font-size:12.5px;margin-bottom:10px}
 .td-none{color:var(--muted);font-size:13px;justify-content:center;border:0!important;padding:14px 0!important}
 .td-add input{font-size:13.5px}.td-add input::placeholder{font-size:13px}
@@ -3092,7 +3105,7 @@ const MY = {
   d: null,
   load() { if (this.d && this.d._k === this.key()) return this.d;
     let d = null; try { d = JSON.parse(localStorage.getItem(this.key()) || 'null'); } catch (e) {}
-    d = d || {}; d.v = 1; d.todos = d.todos || {}; d.done = d.done || {}; d.asked = d.asked || {}; d.box = d.box || []; d._k = this.key();
+    d = d || {}; d.v = 1; d.todos = d.todos || {}; d.done = d.done || {}; d.asked = d.asked || {}; d.box = d.box || []; d.dday = d.dday || []; d._k = this.key();
     this.d = d; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}   // 브라우저가 함부로 지우지 않도록 요청
     return d; },
   save() { try { const { _k, ...o } = this.d; localStorage.setItem(this.key(), JSON.stringify(o)); } catch (e) { toast('기기 저장 공간이 부족해요 — 백업 후 정리해 주세요', 'err'); } }
@@ -3125,15 +3138,57 @@ function todoPrevLeft() {   // 오늘 이전 가장 최근 날의 못 한 일
 }
 const tdSel = () => S.tdDay || dayKey();   // 보고 있는 날 (기본: 오늘)
 const tdLabel = k => { const t = new Date(k + 'T00:00:00'); return `${t.getMonth() + 1}/${t.getDate()}(${'일월화수목금토'[t.getDay()]})`; };
+/* ---------- 🎯 D-day (중요 일정 카운트다운) ---------- */
+const ddDiff = k => Math.round((new Date(k + 'T00:00:00') - new Date(dayKey() + 'T00:00:00')) / 864e5);
+const ddTag = n => n === 0 ? 'D-DAY' : n > 0 ? `D-${n}` : `D+${-n}`;
+const ddLv = n => n < 0 ? 'past' : n === 0 ? 'day' : n <= 3 ? 'hot' : n <= 7 ? 'warm' : 'cool';
+function ddHTML(d) {
+  d.dday = d.dday.filter(x => ddDiff(x.date) >= -30);   // 지난 지 30일 넘은 건 정리
+  const all = d.dday.filter(x => ddDiff(x.date) >= -3).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.at - b.at);
+  const up = all.filter(x => ddDiff(x.date) >= 0), past = all.filter(x => ddDiff(x.date) < 0), l = [...up, ...past];
+  const show = S.ddAll ? l : l.slice(0, 4);
+  if (!l.length) return `<div class="dd-empty"><span>🎯 중요한 일정을 <b>D-day</b>로 걸어 두세요</span><button class="btn sm" data-act="dd-new">+ D-day</button></div>`;
+  return `<div class="dd-box"><div class="dd-hd"><b>🎯 D-day</b><button class="dd-add" data-act="dd-new" aria-label="D-day 추가">+ 추가</button></div>
+    <ul class="dd-list">${show.map(x => { const n = ddDiff(x.date); return `<li><button class="dd-it ${ddLv(n)}" data-act="dd-edit" data-id="${x.id}"><b class="dd-n">${ddTag(n)}</b><span class="dd-t">${esc(x.t)}</span><small class="dd-dt">${tdLabel(x.date)}</small></button></li>`; }).join('')}</ul>
+    ${l.length > 4 ? `<button class="dd-more" data-act="dd-all">${S.ddAll ? '접기' : `+${l.length - 4}개 더 보기`}</button>` : ''}</div>`;
+}
+function ddFeedHTML() {   // 피드 맨 위: 가장 가까운 D-day 1개
+  const l = (MY.load().dday || []).filter(x => ddDiff(x.date) >= 0).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.at - b.at);
+  if (!l.length) return ''; const x = l[0], n = ddDiff(x.date);
+  return `<button class="dd-feed ${ddLv(n)}" data-act="dd-go"><b class="dd-n">${ddTag(n)}</b><span class="dd-t">${esc(x.t)}</span><small class="dd-dt">${tdLabel(x.date)}${l.length > 1 ? ` · 외 ${l.length - 1}개` : ''}</small>${I('right', 15)}</button>`;
+}
+function ddForm(id) {
+  const d = MY.load(), x = id ? d.dday.find(y => y.id === id) : null; if (id && !x) return;
+  const plus = n => { const t = new Date(); t.setDate(t.getDate() + n); return dayKey(t); };
+  openModal(`<div class="modal-head"><h3>🎯 ${x ? 'D-day 수정' : 'D-day 추가'}</h3><button class="icon-x" data-close>${I('x')}</button></div>
+    <div class="modal-body"><label class="lbl">일정</label><input id="ddT" class="input" maxlength="40" autocomplete="off" placeholder="예) 세브란스 순환기내과 DC" value="${x ? esc(x.t) : ''}">
+      <label class="lbl" style="margin-top:12px">날짜</label><input id="ddD" class="input" type="date" value="${x ? x.date : plus(7)}">
+      <div class="dd-quick">${[[7, '1주 뒤'], [14, '2주 뒤'], [30, '30일 뒤'], [60, '60일 뒤']].map(([n, t]) => `<button type="button" class="btn sm" data-q="${plus(n)}">${t}</button>`).join('')}</div>
+      <p class="dd-prev" id="ddP"></p><small class="muted">이 기기에만 저장돼요 (To do list와 같이 백업되지 않아요)</small></div>
+    <div class="modal-foot">${x ? `<button class="btn ghost danger-t" id="ddDel">삭제</button>` : `<button class="btn ghost" data-close>취소</button>`}<button class="btn primary" id="ddOk">${x ? '저장' : '추가'}</button></div>`, {
+    onMount(m, close) {
+      const T = m.querySelector('#ddT'), D = m.querySelector('#ddD'), P = m.querySelector('#ddP');
+      const pv = () => { const v = D.value; if (!v) return P.innerHTML = ''; const n = ddDiff(v); P.innerHTML = `<b class="dd-n ${ddLv(n)}">${ddTag(n)}</b> ${esc(T.value.trim() || '일정 이름')}`; };
+      T.oninput = D.oninput = D.onchange = pv; pv(); setTimeout(() => T.focus(), 50);
+      m.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { D.value = b.dataset.q; pv(); });
+      const ok = () => { const t = T.value.trim(), v = D.value; if (!t) return T.focus(); if (!/^\d{4}-\d\d-\d\d$/.test(v)) return D.focus();
+        const dd = MY.load(); if (x) { const y = dd.dday.find(z => z.id === x.id); if (y) { y.t = t; y.date = v; } } else dd.dday.push({ id: myId(), t, date: v, at: Date.now() });
+        MY.save(); close(); todoRender(); toast(`🎯 ${ddTag(ddDiff(v))} ${t}`); };
+      m.querySelector('#ddOk').onclick = ok; T.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ok(); } };
+      const del = m.querySelector('#ddDel'); if (del) del.onclick = () => { const dd = MY.load(); dd.dday = dd.dday.filter(z => z.id !== x.id); MY.save(); close(); todoRender(); toast('D-day를 지웠어요'); };
+    } });
+}
 function todoRender() {
   const el = document.getElementById('myTodo'); if (!el) return;
   const d = MY.load(), today = dayKey(), sel = tdSel(), isToday = sel === today, past = sel < today;
   const list = d.todos[sel] || [], n = list.filter(x => x.done).length, all = list.length && n === list.length;
   const prev = isToday ? todoPrevLeft() : null;
-  const strip = [...Array(21)].map((_, i) => { const t = new Date(); t.setDate(t.getDate() - 13 + i); const k = dayKey(t), cnt = (d.todos[k] || []).length;
-    return `<button class="td-day ${d.done[k] ? 'ok' : cnt ? 'part' : ''} ${k === today ? 'today' : ''} ${k === sel ? 'sel' : ''} ${k > today ? 'fut' : ''}" data-act="td-day" data-k="${k}" title="${tdLabel(k)}${cnt ? ` · ${cnt}개` : ''}${d.done[k] ? ' · 미션 컴플릿' : ''}">${(() => { const dt = new Date(k + 'T00:00:00'), w = dt.getDay(); return `<small class="td-m">${dt.getMonth() + 1}월</small><span class="td-dn"><b>${dt.getDate()}</b><em class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">(${'일월화수목금토'[w]})</em></span>`; })()}${cnt && k > today ? '<i></i>' : ''}</button>`; }).join('');
+  const strip = [...Array(21)].map((_, i) => { const t = new Date(); t.setDate(t.getDate() - 13 + i); const k = dayKey(t), cnt = (d.todos[k] || []).length, ddk = d.dday.filter(x => x.date === k);
+    return `<button class="td-day ${ddk.length ? 'has-dd' : ''} ${d.done[k] ? 'ok' : cnt ? 'part' : ''} ${k === today ? 'today' : ''} ${k === sel ? 'sel' : ''} ${k > today ? 'fut' : ''}" data-act="td-day" data-k="${k}" title="${tdLabel(k)}${ddk.length ? ` · 🎯 ${esc(ddk.map(x => x.t).join(', '))}` : ''}${cnt ? ` · ${cnt}개` : ''}${d.done[k] ? ' · 미션 컴플릿' : ''}">${(() => { const dt = new Date(k + 'T00:00:00'), w = dt.getDay(); return `<small class="td-m">${dt.getMonth() + 1}월</small><span class="td-dn"><b>${dt.getDate()}</b><em class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">(${'일월화수목금토'[w]})</em></span>`; })()}${cnt && k > today ? '<i></i>' : ''}${ddk.length ? '<u></u>' : ''}</button>`; }).join('');
+  const ddH = ddHTML(d);
   const tdAll = Object.values(d.todos).reduce((a, l) => a + l.length, 0);
   el.innerHTML = `<div class="my-h"><h4>✅ To do list !! <small>${tdLabel(sel)}${isToday ? '' : past ? ' · 지난 날' : ' · 미리 계획'}</small></h4><span class="my-hr">${all ? `<span class="td-stamp">🎉 ${isToday ? '오늘' : ''} 완료</span>` : list.length ? `<b class="td-cnt">${n} / ${list.length}</b>` : ''}${tdAll ? `<button class="my-del" data-act="td-clear" title="To do list 전체 삭제" aria-label="To do list 전체 삭제">${I('trash', 15)}<span class="md-t"> 전체 삭제</span></button>` : ''}</span></div>
+    ${ddH}
     ${!isToday ? `<div class="td-other"><span>${past ? '📅 지난 날의 할 일이에요' : '🗓 미리 세우는 계획이에요'}</span><button class="btn sm" data-act="td-day" data-k="${today}">오늘로</button></div>` : ''}
     ${list.length ? `<div class="td-bar"><i style="width:${n / list.length * 100}%"></i></div>` : ''}
     ${prev ? `<div class="td-carry">📌 ${+prev.day.slice(5, 7)}/${+prev.day.slice(8)}에 못 한 일 <b>${prev.left.length}개</b><span><button class="btn primary sm" data-act="td-carry" data-y="1">가져오기</button><button class="btn sm" data-act="td-carry" data-y="0">버리기</button></span></div>` : ''}
@@ -3411,6 +3466,7 @@ function viewFeed() {
   setTimeout(() => Unread.load(), 0);   // 카테고리 칩의 안 읽은 글 수 · 카드 빨간 점 새로 반영
   const months = recentMonths(12);
   shell(`<div class="page">
+    ${ddFeedHTML()}
     ${cur && cur.active ? `<div class="event-banner"><div class="gi">${I('gift', 17)}</div><div>
       <b>N번째 주인공을 찾아라!${cur.found ? ` <small class="eb-now">현재 ${cur.found}명 탄생</small>` : ''}</b><span class="one">이번 달 <em>N번째</em> 글을 쓴 <em>${cur.total}명</em>에게 특별한 선물이!!</span></div></div>` : ''}
     <div id="rvBanner"></div>
@@ -5021,6 +5077,10 @@ document.addEventListener('click', async e => {
       if (!(await confirmBox('<b>심사를 제출할까요?</b><br><br>' + lines.join('<br>') + '<br><br><small>마감 전까지는 다시 제출해서 바꿀 수 있어요.</small>', '제출하기'))) break;
       t.disabled = true; try { await API.reviewSubmit(t.dataset.rid, sc); toast('✅ 심사를 제출했어요. 감사합니다!'); go('#/review'); } catch (er) { toast(friendly(er), 'err'); t.disabled = false; } break; }
     case 'td-add': todoAdd(); break;
+    case 'dd-new': ddForm(); break;
+    case 'dd-edit': ddForm(t.dataset.id); break;
+    case 'dd-go': go('#/me'); setTimeout(() => document.getElementById('myTodo')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); break;
+    case 'dd-all': S.ddAll = !S.ddAll; todoRender(); break;
     case 'td-day': S.tdDay = t.dataset.k === dayKey() ? null : t.dataset.k; todoRender(); break;
     case 'td-ck': todoCheck(t.dataset.id); break;
     case 'td-del': { const x0 = (MY.load().todos[tdSel()] || []).find(x => x.id === t.dataset.id); if (!x0) break;
