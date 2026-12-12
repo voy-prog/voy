@@ -256,6 +256,11 @@ td.txt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:now
 .ar-imgs{display:flex;gap:8px;flex-wrap:wrap}.ar-th{position:relative;width:76px;height:76px}.ar-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
 .ar-th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:11px;cursor:pointer}
 .ar-pdf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ar-pf{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);font-size:13px;font-weight:600}.ar-pf a{color:inherit}.ar-pf button{border:0;background:#222;color:#fff;width:20px;height:20px;border-radius:50%;font-size:10px;cursor:pointer}
+.ar-imgs{align-items:stretch}.ar-th .ar-new{position:absolute;left:4px;bottom:4px;background:var(--accent);color:#fff;font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px}
+.ar-pdft{position:relative;height:76px;min-width:120px;max-width:230px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);display:flex;flex-direction:column;justify-content:center;gap:1px;padding:8px 12px;font-size:12px;line-height:1.35}
+.ar-pdft b{font-size:12px}.ar-pdft a,.ar-pdft span{color:inherit;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar-pdft small{color:var(--muted);font-size:11px}
+.ar-pdft button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:11px;cursor:pointer}
+.ar-note{font-size:12px;color:var(--muted);margin-top:6px;min-height:0}.ar-note:empty{display:none}
 .ar-add{width:76px;height:76px;border-radius:10px;border:1.5px dashed var(--border);background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;cursor:pointer;color:var(--muted)}.ar-add small{font-size:10.5px}
 .ar-list{max-height:640px;overflow-y:auto}.ar-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}.ar-row.on{background:var(--accent-soft)}
 .ar-main{flex:1;min-width:0;text-align:left;border:0;background:none;padding:10px 4px;cursor:pointer;color:var(--text)}.ar-main small{display:block;color:var(--muted);font-size:11.5px}.ar-main b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
@@ -896,7 +901,7 @@ async function checkUpload(file, allow) {   // allow: 허용할 MIME 목록 → 
 function rndId() { try { return crypto.randomUUID(); } catch (e) { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); } }
 /* 원본 사진을 같은 크기로 다시 그려 저장 → 촬영 위치(GPS)·기기·촬영자 등 EXIF 정보가 모두 빠짐 (방향은 화면에 보이는 그대로) */
 /* PDF 한 번 업로드 용량: 회원 10MB · 관리자 20MB (폰에서 여는 속도·월 전송량 고려) */
-function pdfLimitMB() { try { if (typeof S !== 'undefined' && S && S.me) return isAdminRole(S.me.role) ? 20 : 10; } catch (e) {} return 20; }
+function pdfLimitMB() { return 10; }   // 관리자 콘솔에서 올리는 PDF도 회원과 같이 10MB까지
 function pdfTooBig() { return `PDF는 ${pdfLimitMB()}MB 이하만 첨부할 수 있어요 — PowerPoint에서 '파일 → 내보내기 → PDF/XPS 만들기'를 누르고 '최소 크기'로 저장하면 크게 줄어요`; }
 function cleanOriginal(file) {
   return new Promise((resolve, reject) => {
@@ -2281,11 +2286,11 @@ function popupMediaHTML(p, thumb) {
   if (p.media_type === 'video') return `<video src="${esc(p.media_url)}" ${thumb ? 'muted preload="metadata"' : 'autoplay muted loop playsinline controls preload="auto"'}></video>`;
   return `<img src="${esc(p.media_url)}" alt="${esc(p.title || '팝업 이미지')}">`;
 }
-/* [닫기] = 지금 열려 있는 창(세션)에서만 다시 안 뜸 → 앱을 완전히 닫았다가 다시 열면 다시 뜸. [오늘 하루 안 보기]는 날짜 기준(localStorage) */
+/* [닫기] = 지금 열려 있는 창(세션)에서만 다시 안 뜸 → 앱을 완전히 닫았다가 다시 열면 다시 뜸. [오늘 그만 보기]는 날짜 기준(localStorage) */
 function popupClosedMap() { try { localStorage.removeItem('voy_popup_closed'); return JSON.parse(sessionStorage.getItem('voy_popup_closed') || '{}'); } catch (e) { return {}; } }
 /* 팝업 링크: '#/post/123' 이면 VOY 게시글, 그 외는 외부 주소 */
 function popupPostId(p) { const m = String(p.link_url || '').match(/^#\/post\/(\d+)$/); return m ? +m[1] : 0; }
-/* 여러 개면 카드처럼 겹쳐서 표시 → 맨 위 팝업을 [닫기]/[오늘 하루 안 보기] 하면 그 팝업만 사라지고 다음 팝업이 나옴 */
+/* 여러 개면 카드처럼 겹쳐서 표시 → 맨 위 팝업을 [닫기]/[오늘 그만 보기] 하면 그 팝업만 사라지고 다음 팝업이 나옴 */
 function showPopups(list, opts = {}) {
   if (!list || !list.length) return;
   const queue = list.slice(), total = list.length;
@@ -2299,7 +2304,7 @@ function showPopups(list, opts = {}) {
       <div class="pop-media ${go && top ? 'clickable' : ''}" ${top && p.media_type !== 'video' ? go : ''}>${top || k === 1 ? popupMediaHTML(p) : ''}
         ${top && total > 1 ? `<span class="pop-count">${no} / ${total}</span>` : ''}</div>
       ${p.title || go ? `<div class="pop-info"><b>${esc(p.title || '')}</b>${go ? `<button class="btn primary sm" ${top ? 'data-pop="go"' : 'tabindex="-1"'}>${post ? '게시글 보기 ›' : '자세히 보기 ↗'}</button>` : ''}</div>` : ''}
-      <div class="pop-foot"><button ${top ? 'data-pop="hide"' : 'tabindex="-1"'}>${opts.preview ? '미리보기 닫기' : '오늘 하루 안 보기'}</button><button ${top ? 'data-pop="close"' : 'tabindex="-1"'}>${top && more > 0 ? `닫고 다음 보기 <small class="pop-left">+${more}</small>` : '닫기'}</button></div></div>`;
+      <div class="pop-foot"><button ${top ? 'data-pop="hide"' : 'tabindex="-1"'}>${opts.preview ? '미리보기 닫기' : '오늘 그만 보기'}</button><button ${top ? 'data-pop="close"' : 'tabindex="-1"'}>${top && more > 0 ? `닫고 다음 보기 <small class="pop-left">+${more}</small>` : '닫기'}</button></div></div>`;
   };
   function render() {   // 맨 위 1장 + 뒤에 깔린 최대 2장
     const shown = queue.slice(0, 3);
@@ -3140,6 +3145,7 @@ function rvCSV(V) {
    이전 VOY에서 복사한 글을 '그때의 닉네임 + 원래 날짜'로 '📦 이전 VOY' 게시판에 옮겨 담음.
    회원 계정과 연결하지 않음 · 글번호·순위·시상·히든 보이스 제외 · 새 글 알림 없음 */
 const AR_MAX_IMG = 2;   // 이전 VOY 글: 사진은 최대 2장 (PDF는 따로 1개)
+const arKeepImgs = p => (p && p.images || []).slice(0, AR_MAX_IMG).map(x => ({ keep: x, prev: typeof x === 'string' ? x : x.url }));   // 고칠 때: 이미 붙은 사진
 function arState() { return A.ar = A.ar || { board: '', date: '', imgs: [], edit: null, pdf: null }; }   // pdf: 새로 고른 File · 'del' = 고칠 때 빼기
 function pageArchive(c) {
   const V = arState(), boards = A.boards;
@@ -3158,32 +3164,38 @@ function pageArchive(c) {
       <div style="flex:2"><label class="lbl">원래 닉네임</label><input id="arNick" maxlength="30" autocomplete="off" value="${esc(E ? E.author_nickname : '')}" placeholder="예) 반짝이는수달27"></div></div>
     <label class="lbl">제목</label><input id="arTitle" maxlength="120" autocomplete="off" value="${esc(E ? E.title : '')}" placeholder="이전 VOY 글 제목 붙여넣기">
     <label class="lbl">본문</label><textarea id="arBody" rows="12" placeholder="이전 VOY 글 본문 붙여넣기">${esc(E ? (E.body || '') : '')}</textarea>
-    ${E ? '' : `<label class="lbl">사진 (선택 · 최대 2장)</label><div class="ar-imgs" id="arImgs"></div><input type="file" id="arFile" accept="image/*" multiple hidden>
-    <label class="lbl">링크 (선택)</label><input id="arLink" inputmode="url" autocomplete="off" placeholder="https://">`}
-    <label class="lbl">PDF (선택 · 1개 · 최대 ${pdfLimitMB()}MB)</label><div class="ar-pdf" id="arPdf"></div><input type="file" id="arPdfFile" accept="application/pdf,.pdf" hidden>
+    <label class="lbl">사진 · PDF <small class="dim" style="font-weight:600">(선택 · 사진 최대 ${AR_MAX_IMG}장 · PDF 1개 최대 ${pdfLimitMB()}MB)</small></label>
+    <div class="ar-imgs" id="arImgs"></div><div class="ar-note" id="arNote"></div>
+    <input type="file" id="arFile" accept="image/*" multiple hidden><input type="file" id="arPdfFile" accept="application/pdf,.pdf" hidden>
+    <label class="lbl">링크 (선택)</label><input id="arLink" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(E ? (E.link_url || '') : '')}">
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">${E ? `<button class="btn primary" data-act="ar-update" data-id="${E.id}">${I('edit', 16)} 고친 내용 저장</button>`
       : `<button class="btn primary" data-act="ar-save">${I('plus', 16)} 저장하고 다음 글 ▶</button>`}</div></div>
     <div class="panel"><div class="panel-head"><div><h2>가져온 글 <small class="dim" style="font-weight:600">${list.length}건</small></h2><p>원래 날짜 · 닉네임 · 제목 — 누르면 고치기</p></div></div>
       <div class="ar-list">${list.map(p => `<div class="ar-row ${V.edit === p.id ? 'on' : ''}"><button class="ar-main" data-act="ar-edit" data-id="${p.id}"><small>${fmtDate(p.created_at)} · ${esc(p.author_nickname || '')} · ${esc((A.boards.find(b => b.id === p.board_id) || {}).name || '')}</small><b>${esc(p.title)}</b></button>
         <button class="icon-x" data-act="ar-del" data-id="${p.id}" title="삭제">${I('trash', 15)}</button></div>`).join('') || '<div class="empty">아직 가져온 글이 없어요</div>'}</div></div></div>`;
-  const up = document.getElementById('arImgs'), fi = document.getElementById('arFile');
-  const paint = () => { if (!up) return; up.innerHTML = V.imgs.map((f, k) => `<span class="ar-th"><img src="${f.prev}" alt=""><button type="button" data-rm="${k}">✕</button></span>`).join('') + (V.imgs.length < AR_MAX_IMG ? `<button type="button" class="ar-add" id="arAdd">📷<small>사진 추가</small></button>` : '');
-    up.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { V.imgs.splice(+b.dataset.rm, 1); paint(); }); const ab = document.getElementById('arAdd'); if (ab) ab.onclick = () => fi.click(); };
-  if (fi) fi.onchange = () => { [...fi.files].slice(0, AR_MAX_IMG - V.imgs.length).forEach(f => V.imgs.push({ file: f, prev: URL.createObjectURL(f) })); fi.value = ''; paint(); };
-  paint();
-  /* PDF 1개: 새 글이면 고른 파일, 고칠 때는 지금 붙은 PDF를 바꾸거나 뺄 수 있음 */
-  const pw = document.getElementById('arPdf'), pf = document.getElementById('arPdfFile');
-  const paintPdf = () => { if (!pw) return; const cur = V.pdf instanceof File ? { name: V.pdf.name, size: V.pdf.size, fresh: true } : V.pdf === 'del' ? null : E && E.pdf ? E.pdf : null;
-    pw.innerHTML = cur ? `<span class="ar-pf">📄 ${cur.fresh ? '' : `<a href="${esc(cur.url || '#')}" target="_blank" rel="noopener">`}${esc(cur.name || 'PDF')}${cur.fresh ? '' : '</a>'} <small class="dim">${fmtSize(cur.size)}${cur.fresh && E ? ' · 저장하면 바뀌어요' : ''}</small><button type="button" id="arPdfRm" title="PDF 빼기">✕</button></span><button type="button" class="btn sm" id="arPdfPick">바꾸기</button>`
-      : `<button type="button" class="btn sm" id="arPdfPick">📄 PDF 선택</button>${E && E.pdf && V.pdf === 'del' ? ' <small class="dim">저장하면 PDF가 빠져요 · <a href="#" id="arPdfUndo">되돌리기</a></small>' : ''}`;
-    document.getElementById('arPdfPick').onclick = () => pf.click();
-    const rm = document.getElementById('arPdfRm'); if (rm) rm.onclick = () => { V.pdf = E && E.pdf ? 'del' : null; paintPdf(); };
-    const ud = document.getElementById('arPdfUndo'); if (ud) ud.onclick = ev => { ev.preventDefault(); V.pdf = null; paintPdf(); }; };
-  if (pf) pf.onchange = () => { const f = pf.files[0]; pf.value = ''; if (!f) return;
+  /* 사진(최대 2장)과 PDF(1개)를 한 줄에: 고칠 때는 이미 붙은 사진·PDF가 먼저 보이고, 빼거나 새로 넣을 수 있음 */
+  const up = document.getElementById('arImgs'), fi = document.getElementById('arFile'), pf = document.getElementById('arPdfFile'), note = document.getElementById('arNote');
+  const paint = () => {
+    const cur = V.pdf instanceof File ? { name: V.pdf.name, size: V.pdf.size, fresh: true } : V.pdf === 'del' ? null : E && E.pdf ? E.pdf : null;
+    up.innerHTML = V.imgs.map((f, k) => `<span class="ar-th"><img src="${esc(f.prev)}" alt="">${f.keep ? '' : '<i class="ar-new">새 사진</i>'}<button type="button" data-rm="${k}" title="사진 빼기">✕</button></span>`).join('')
+      + (V.imgs.length < AR_MAX_IMG ? `<button type="button" class="ar-add" id="arAdd">📷<small>사진 추가</small></button>` : '')
+      + (cur ? `<span class="ar-pdft" title="${esc(cur.name || 'PDF')}"><b>📄 PDF</b>${cur.fresh ? `<span>${esc(cur.name || 'PDF')}</span>` : `<a href="${esc(cur.url || '#')}" target="_blank" rel="noopener">${esc(cur.name || 'PDF')}</a>`}<small>${fmtSize(cur.size)}${cur.fresh && E && E.pdf ? ' · 바꿈' : cur.fresh && E ? ' · 새 PDF' : ''}</small><button type="button" id="arPdfRm" title="PDF 빼기">✕</button></span>`
+        : `<button type="button" class="ar-add" id="arPdfPick">📄<small>PDF 추가</small></button>`);
+    const gone = E ? (E.images || []).filter(x => !V.imgs.some(f => f.keep === x)).length : 0;
+    note.innerHTML = [gone ? `저장하면 사진 ${gone}장이 빠져요` : '', E && E.pdf && V.pdf === 'del' ? '저장하면 PDF가 빠져요' : ''].filter(Boolean).join(' · ')
+      + (E && (gone || (E.pdf && V.pdf === 'del')) ? ' · <a href="#" id="arUndo">되돌리기</a>' : '');
+    up.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { V.imgs.splice(+b.dataset.rm, 1); paint(); });
+    const ab = document.getElementById('arAdd'); if (ab) ab.onclick = () => fi.click();
+    const pp = document.getElementById('arPdfPick'); if (pp) pp.onclick = () => pf.click();
+    const rm = document.getElementById('arPdfRm'); if (rm) rm.onclick = () => { V.pdf = E && E.pdf ? 'del' : null; paint(); };
+    const ud = document.getElementById('arUndo'); if (ud) ud.onclick = ev => { ev.preventDefault(); V.imgs = arKeepImgs(E); V.pdf = null; paint(); };
+  };
+  fi.onchange = () => { [...fi.files].filter(f => /^image\//.test(f.type)).slice(0, AR_MAX_IMG - V.imgs.length).forEach(f => V.imgs.push({ file: f, prev: URL.createObjectURL(f) })); fi.value = ''; paint(); };
+  pf.onchange = () => { const f = pf.files[0]; pf.value = ''; if (!f) return;
     if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return toast('PDF 파일만 올릴 수 있어요', 'err');
     if (f.size > pdfLimitMB() * 1048576) return toast(pdfTooBig(), 'err');
-    V.pdf = f; paintPdf(); };
-  paintPdf();
+    V.pdf = f; paint(); };
+  paint();
   const b = document.getElementById('arBoard'); if (b && !E) b.onchange = () => { V.board = b.value; };
   document.getElementById('arDate').onchange = e => { if (!E) V.date = e.target.value; };
 }
@@ -3268,7 +3280,7 @@ function popupTypeLabel(p) { if (p.media_type === 'video') return ['video', '동
 function pagePopups(c) {
   const list = A.popups, live = list.filter(popupActiveNow);
   c.innerHTML = `<div class="cards3">${stat('전체 팝업', list.length, '개', 'image')}${stat('현재 노출 중', live.length, '개', 'eye')}${stat('동영상 팝업', list.filter(p => p.media_type === 'video').length, '개', 'monitor')}</div>
-  <div class="panel"><div class="panel-head"><div><h2>팝업 목록</h2><p>커뮤니티 접속 시 노출됩니다. 여러 개면 순서대로 넘겨보기(스와이프) · 회원은 '오늘 하루 안 보기' 가능 · jpg/png/gif/webp 이미지(10MB), mp4/webm 동영상(50MB)</p></div>
+  <div class="panel"><div class="panel-head"><div><h2>팝업 목록</h2><p>커뮤니티 접속 시 노출됩니다. 여러 개면 순서대로 넘겨보기(스와이프) · 회원은 '오늘 그만 보기' 가능 · jpg/png/gif/webp 이미지(10MB), mp4/webm 동영상(50MB)</p></div>
     <div style="display:flex;gap:8px"><button class="btn sm" data-act="pop-preview-all" ${live.length ? '' : 'disabled'}>${I('eye', 15)} 노출 중 팝업 미리보기</button><button class="btn primary" data-act="pop-new">${I('plus', 16)} 새 팝업</button></div></div>
     <div class="tbl-wrap"><table><thead><tr><th>미리보기</th><th>제목</th><th>유형</th><th>노출 기간</th><th>링크</th><th class="num">순서</th><th>상태</th><th class="num">노출</th><th>등록일</th><th class="num">관리</th></tr></thead><tbody>
     ${list.map(p => { const [tk, tl] = popupTypeLabel(p), [sk, sl] = popupStatus(p); return `<tr>
@@ -3810,18 +3822,22 @@ document.addEventListener('click', async e => {
     case 'morg': A.f.members.org = t.dataset.v; tsOf('members').page = 1; renderPage(); break;
     case 'org': if (API.room !== t.dataset.org) { API.setRoom(t.dataset.org); A.awMonth = A.awMonth; A.rv = null; root.querySelector('#content').innerHTML = '<div class="loading">불러오는 중…</div>'; await loadAll(); route(); toast(`${ORG_NAME[t.dataset.org]} 커뮤니티 관리로 전환했어요`); } break;
     case 'ar-save': { const V = arState(); let o; try { o = await arCollect(); } catch (er) { toast(er.message, 'err'); break; }
-      busy(t, true); try { const images = []; for (const x of V.imgs) images.push(await API.upload(x.file, 'image'));
+      busy(t, true); try { const images = []; for (const x of V.imgs) images.push(x.keep || await API.upload(x.file, 'image'));
         const pdf = V.pdf instanceof File ? await API.upload(V.pdf, 'pdf') : null;
         await API.archivePost({ ...o, images, pdf }); V.board = o.board_id; V.date = o.date; V.imgs = []; V.pdf = null;
         A.posts = await API.allPosts(); toast(`📦 저장했어요 — ${o.nick} · ${o.date}`); renderPage(); setTimeout(() => document.getElementById('arNick')?.focus(), 50); }
       catch (er) { toast(friendly(er), 'err'); busy(t, false); } break; }
-    case 'ar-edit': arState().edit = +t.dataset.id; arState().pdf = null; renderPage(); window.scrollTo(0, 0); break;
-    case 'ar-cancel': arState().edit = null; arState().pdf = null; renderPage(); break;
+    case 'ar-edit': { const V = arState(); V.edit = +t.dataset.id; V.pdf = null; V.imgs = arKeepImgs(A.posts.find(p => p.id === V.edit)); renderPage(); window.scrollTo(0, 0); break; }
+    case 'ar-cancel': { const V = arState(); V.edit = null; V.pdf = null; V.imgs = []; renderPage(); break; }
     case 'ar-update': { let o; try { o = await arCollect(); } catch (er) { toast(er.message, 'err'); break; }
       busy(t, true); try { const V = arState(); await API.archiveUpdate(+t.dataset.id, o);
-        if (V.pdf instanceof File) await API.updatePost(+t.dataset.id, { pdf: await API.upload(V.pdf, 'pdf') });
-        else if (V.pdf === 'del') await API.updatePost(+t.dataset.id, { pdf: null });
-        V.pdf = null; A.posts = await API.allPosts(); V.edit = null; toast('고쳤어요'); renderPage(); } catch (er) { toast(friendly(er), 'err'); busy(t, false); } break; }
+        const P = A.posts.find(p => p.id === +t.dataset.id) || {}, patch = {};
+        const images = []; for (const x of V.imgs) images.push(x.keep || await API.upload(x.file, 'image'));
+        const old = P.images || []; if (images.length !== old.length || images.some((x, i) => x !== old[i])) patch.images = images;
+        if (V.pdf instanceof File) patch.pdf = await API.upload(V.pdf, 'pdf'); else if (V.pdf === 'del') patch.pdf = null;
+        if ((o.link || null) !== (P.link_url || null)) patch.link_url = o.link || null;
+        if (Object.keys(patch).length) await API.updatePost(+t.dataset.id, patch);
+        V.pdf = null; V.imgs = []; A.posts = await API.allPosts(); V.edit = null; toast('고쳤어요'); renderPage(); } catch (er) { toast(friendly(er), 'err'); busy(t, false); } break; }
     case 'ar-del': { const p = A.posts.find(x => x.id === +t.dataset.id); if (!p || !(await confirmBox(`「${esc(p.title)}」 을(를) 삭제할까요?`, '삭제', true))) break;
       try { await API.deletePosts([p.id]); A.posts = await API.allPosts(); if (arState().edit === p.id) arState().edit = null; toast('삭제했어요'); renderPage(); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'pd-refresh': A.pushDiag = null; renderPage(); break;

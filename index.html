@@ -2650,11 +2650,11 @@ function popupMediaHTML(p, thumb) {
   if (p.media_type === 'video') return `<video src="${esc(p.media_url)}" ${thumb ? 'muted preload="metadata"' : 'autoplay muted loop playsinline controls preload="auto"'}></video>`;
   return `<img src="${esc(p.media_url)}" alt="${esc(p.title || '팝업 이미지')}">`;
 }
-/* [닫기] = 지금 열려 있는 창(세션)에서만 다시 안 뜸 → 앱을 완전히 닫았다가 다시 열면 다시 뜸. [오늘 하루 안 보기]는 날짜 기준(localStorage) */
+/* [닫기] = 지금 열려 있는 창(세션)에서만 다시 안 뜸 → 앱을 완전히 닫았다가 다시 열면 다시 뜸. [오늘 그만 보기]는 날짜 기준(localStorage) */
 function popupClosedMap() { try { localStorage.removeItem('voy_popup_closed'); return JSON.parse(sessionStorage.getItem('voy_popup_closed') || '{}'); } catch (e) { return {}; } }
 /* 팝업 링크: '#/post/123' 이면 VOY 게시글, 그 외는 외부 주소 */
 function popupPostId(p) { const m = String(p.link_url || '').match(/^#\/post\/(\d+)$/); return m ? +m[1] : 0; }
-/* 여러 개면 카드처럼 겹쳐서 표시 → 맨 위 팝업을 [닫기]/[오늘 하루 안 보기] 하면 그 팝업만 사라지고 다음 팝업이 나옴 */
+/* 여러 개면 카드처럼 겹쳐서 표시 → 맨 위 팝업을 [닫기]/[오늘 그만 보기] 하면 그 팝업만 사라지고 다음 팝업이 나옴 */
 function showPopups(list, opts = {}) {
   if (!list || !list.length) return;
   const queue = list.slice(), total = list.length;
@@ -2668,7 +2668,7 @@ function showPopups(list, opts = {}) {
       <div class="pop-media ${go && top ? 'clickable' : ''}" ${top && p.media_type !== 'video' ? go : ''}>${top || k === 1 ? popupMediaHTML(p) : ''}
         ${top && total > 1 ? `<span class="pop-count">${no} / ${total}</span>` : ''}</div>
       ${p.title || go ? `<div class="pop-info"><b>${esc(p.title || '')}</b>${go ? `<button class="btn primary sm" ${top ? 'data-pop="go"' : 'tabindex="-1"'}>${post ? '게시글 보기 ›' : '자세히 보기 ↗'}</button>` : ''}</div>` : ''}
-      <div class="pop-foot"><button ${top ? 'data-pop="hide"' : 'tabindex="-1"'}>${opts.preview ? '미리보기 닫기' : '오늘 하루 안 보기'}</button><button ${top ? 'data-pop="close"' : 'tabindex="-1"'}>${top && more > 0 ? `닫고 다음 보기 <small class="pop-left">+${more}</small>` : '닫기'}</button></div></div>`;
+      <div class="pop-foot"><button ${top ? 'data-pop="hide"' : 'tabindex="-1"'}>${opts.preview ? '미리보기 닫기' : '오늘 그만 보기'}</button><button ${top ? 'data-pop="close"' : 'tabindex="-1"'}>${top && more > 0 ? `닫고 다음 보기 <small class="pop-left">+${more}</small>` : '닫기'}</button></div></div>`;
   };
   function render() {   // 맨 위 1장 + 뒤에 깔린 최대 2장
     const shown = queue.slice(0, 3);
@@ -3483,7 +3483,7 @@ function viewFeed() {
       <select id="fmonth" aria-label="기간"><option value="">전체</option>${months.map(m => `<option value="${m}" ${f.month === m ? 'selected' : ''}>${+m.slice(2)}월</option>`).join('')}</select>
       <button class="icon-btn ${f.showPinned ? 'on' : ''}" data-act="toggle-pin" title="공지 보기/접기">${I('pin', 18)}</button>
     </div>
-    <div class="chips fchips"><button class="chip all ${!f.board ? 'active' : ''}" data-act="board" data-id="">전체${Unread.badge('')}</button>
+    <div class="chips fchips"><button class="chip all ${!f.board ? 'active' : ''}" data-act="board" data-id="">전체</button>
       ${(() => { const arch = b => /^arch_/.test(b.id) || /VOY ver\.1/.test(b.name);   // 순서: 일반 게시판 → VOY ver.1(이전 글) → 영업기획팀(공지)
         /* 줄 배치: ① 전체·성공디테일·My MR Tool ② 오늘 그리고 지금...·건의&제안 ③ VOY ver.1·영업기획팀 */
         const normal = S.boards.filter(b => !b.admin_only && !arch(b)), list = [...normal, ...S.boards.filter(arch), ...S.boards.filter(b => b.admin_only && !arch(b))];
