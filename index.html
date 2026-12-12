@@ -3161,7 +3161,7 @@ function ddForm(id) {
   const d = MY.load(), x = id ? d.dday.find(y => y.id === id) : null; if (id && !x) return;
   const plus = n => { const t = new Date(); t.setDate(t.getDate() + n); return dayKey(t); };
   openModal(`<div class="modal-head"><h3>🎯 ${x ? 'D-day 수정' : 'D-day 추가'}</h3><button class="icon-x" data-close>${I('x')}</button></div>
-    <div class="modal-body"><label class="lbl">일정</label><input id="ddT" class="input" maxlength="40" autocomplete="off" placeholder="예) 세브란스 순환기내과 DC" value="${x ? esc(x.t) : ''}">
+    <div class="modal-body"><label class="lbl">일정</label><input id="ddT" class="input" maxlength="40" autocomplete="off" placeholder="D-day로 기억할 중요 일정" value="${x ? esc(x.t) : ''}">
       <label class="lbl" style="margin-top:12px">날짜</label><input id="ddD" class="input" type="date" value="${x ? x.date : plus(7)}">
       <div class="dd-quick">${[[7, '1주 뒤'], [14, '2주 뒤'], [30, '30일 뒤'], [60, '60일 뒤']].map(([n, t]) => `<button type="button" class="btn sm" data-q="${plus(n)}">${t}</button>`).join('')}</div>
       <p class="dd-prev" id="ddP"></p><small class="muted">이 기기에만 저장돼요 (To do list와 같이 백업되지 않아요)</small></div>
@@ -3186,7 +3186,7 @@ function todoRender() {
   const strip = [...Array(21)].map((_, i) => { const t = new Date(); t.setDate(t.getDate() - 13 + i); const k = dayKey(t), cnt = (d.todos[k] || []).length, ddk = d.dday.filter(x => x.date === k);
     return `<button class="td-day ${ddk.length ? 'has-dd' : ''} ${d.done[k] ? 'ok' : cnt ? 'part' : ''} ${k === today ? 'today' : ''} ${k === sel ? 'sel' : ''} ${k > today ? 'fut' : ''}" data-act="td-day" data-k="${k}" title="${tdLabel(k)}${ddk.length ? ` · 🎯 ${esc(ddk.map(x => x.t).join(', '))}` : ''}${cnt ? ` · ${cnt}개` : ''}${d.done[k] ? ' · 미션 컴플릿' : ''}">${(() => { const dt = new Date(k + 'T00:00:00'), w = dt.getDay(); return `<small class="td-m">${dt.getMonth() + 1}월</small><span class="td-dn"><b>${dt.getDate()}</b><em class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}">(${'일월화수목금토'[w]})</em></span>`; })()}${cnt && k > today ? '<i></i>' : ''}${ddk.length ? '<u></u>' : ''}</button>`; }).join('');
   const ddH = ddHTML(d);
-  const tdAll = Object.values(d.todos).reduce((a, l) => a + l.length, 0);
+  const tdAll = Object.values(d.todos).reduce((a, l) => a + l.length, 0) + d.dday.length;
   el.innerHTML = `<div class="my-h"><h4>✅ To do list !! <small>${tdLabel(sel)}${isToday ? '' : past ? ' · 지난 날' : ' · 미리 계획'}</small></h4><span class="my-hr">${all ? `<span class="td-stamp">🎉 ${isToday ? '오늘' : ''} 완료</span>` : list.length ? `<b class="td-cnt">${n} / ${list.length}</b>` : ''}${tdAll ? `<button class="my-del" data-act="td-clear" title="To do list 전체 삭제" aria-label="To do list 전체 삭제">${I('trash', 15)}<span class="md-t"> 전체 삭제</span></button>` : ''}</span></div>
     ${ddH}
     ${!isToday ? `<div class="td-other"><span>${past ? '📅 지난 날의 할 일이에요' : '🗓 미리 세우는 계획이에요'}</span><button class="btn sm" data-act="td-day" data-k="${today}">오늘로</button></div>` : ''}
@@ -5086,9 +5086,9 @@ document.addEventListener('click', async e => {
     case 'td-del': { const x0 = (MY.load().todos[tdSel()] || []).find(x => x.id === t.dataset.id); if (!x0) break;
       if (!(await confirmBox(`<b>'${esc(x0.t)}'</b><br>이 할 일을 지울까요?<br><small class="muted">To do list는 백업되지 않아 되돌릴 수 없어요.</small>`, '지우기', true))) break;
       const d = MY.load(), k = tdSel(); d.todos[k] = (d.todos[k] || []).filter(x => x.id !== t.dataset.id); const l = d.todos[k]; if (!(l.length && l.every(x => x.done))) delete d.done[k]; MY.save(); todoRender(); toast('지웠어요'); break; }
-    case 'td-clear': { const d = MY.load(), n = Object.values(d.todos).reduce((a, l) => a + l.length, 0); if (!n) break;
-      if (!(await confirmBox(`<b>🗑 모두 지웁니다</b><br><br>To do list의 <b>모든 날짜 할 일 ${n}개</b>와 완료 기록을 이 기기에서 지웁니다.<br><small class="muted">To do list는 백업되지 않아 <b>지운 뒤에는 되돌릴 수 없어요.</b></small>`, '모두 지우기', true))) break;
-      d.todos = {}; d.done = {}; d.asked = {}; S.tdDay = null; MY.save(); todoRender(); toast('To do list를 모두 지웠어요'); break; }
+    case 'td-clear': { const d = MY.load(), n = Object.values(d.todos).reduce((a, l) => a + l.length, 0), nd = d.dday.length; if (!n && !nd) break;
+      if (!(await confirmBox(`<b>🗑 모두 지웁니다</b><br><br>To do list의 ${[n ? `<b>모든 날짜 할 일 ${n}개</b>` : '', nd ? `<b>🎯 D-day ${nd}개</b>` : ''].filter(Boolean).join(', ')}와 완료 기록을 이 기기에서 지웁니다.<br><small class="muted">To do list는 백업되지 않아 <b>지운 뒤에는 되돌릴 수 없어요.</b></small>`, '모두 지우기', true))) break;
+      d.todos = {}; d.done = {}; d.asked = {}; d.dday = []; S.tdDay = null; S.ddAll = false; MY.save(); todoRender(); toast('To do list를 모두 지웠어요'); break; }
     case 'td-mv': { const d = MY.load(), l = d.todos[tdSel()] || [], i = l.findIndex(x => x.id === t.dataset.id), j = i + +t.dataset.d; if (i < 0 || j < 0 || j >= l.length) break; [l[i], l[j]] = [l[j], l[i]]; MY.save(); todoRender(); break; }
     case 'td-carry': { const d = MY.load(), today = dayKey(), p = todoPrevLeft(); d.asked[today] = true;
       if (p && t.dataset.y === '1') { const l = d.todos[today] = d.todos[today] || []; p.left.forEach(x => l.push({ id: myId(), t: x.t, done: false, at: Date.now() })); delete d.done[today]; toast(`${p.left.length}개를 오늘 할 일로 가져왔어요`); }
