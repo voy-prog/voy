@@ -2556,6 +2556,8 @@ const QL = {
       <span class="ql-name">${qlName(l.name)}</span></a>`;
   },
   railHTML() { return `<div class="ql-rail-in"><div class="ql-head">바로가기</div><div class="ql-grid">${this.list.map(l => this.tile(l)).join('')}</div></div>`; },
+  /* 빨간 점이 뜬 바로가기 수 (VOY Research 미참여 설문은 설문 숫자로 따로 셈) → 앱 아이콘 숫자에 더함 */
+  newCount() { return this.list.filter(l => l.url && !l.prep && !this.flags[l.id] && this.isNew(l)).length; },
   stripHTML() { return `<div class="ql-strip-in">${this.list.map(l => this.tile(l, 'mini')).join('')}</div>`; },
   bind() {
     if (this._bound) return; this._bound = true;
@@ -2565,7 +2567,7 @@ const QL = {
       e.preventDefault();
       if (!l.url || l.prep) { toast(`${String(l.name).replace(/\|/g, ' ')}\n프로그램 준비 중입니다`); return; }
       if (l.url.startsWith('#')) { closeSiteViewer(); location.hash = l.url; return; }   // 커뮤니티 안 메뉴 (예: #/research)
-      this.markSeen(l.id); document.querySelectorAll(`[data-ql="${CSS.escape(l.id)}"] .ql-dot`).forEach(d => d.remove());
+      this.markSeen(l.id); document.querySelectorAll(`[data-ql="${CSS.escape(l.id)}"] .ql-dot`).forEach(d => d.remove()); try { Badge.setQL(this.newCount()); } catch (e) {}
       if (l.ext) {   // 새 창으로 열기 (회사 포털처럼 로그인이 필요하거나 앱 안 화면을 막는 사이트)
         try { if (typeof API !== 'undefined' && API.touchMenu && !/\/admin\//.test(location.pathname)) API.touchMenu('바로가기 · ' + String(l.name).replace(/\|/g, ' ')); } catch (er) {}
         window.open(this.resolve(l.url), '_blank', 'noopener'); return;
@@ -2727,7 +2729,7 @@ async function maybeShowPopups() {
     if (list.length) setTimeout(() => showPopups(list), 300);
   } catch (e) {}
 }
-function refreshQL() { const r = document.getElementById('qlRail'), s = document.getElementById('qlStrip'); if (r) r.innerHTML = QL.railHTML(); if (s) s.innerHTML = QL.stripHTML(); }
+function refreshQL() { const r = document.getElementById('qlRail'), s = document.getElementById('qlStrip'); if (r) r.innerHTML = QL.railHTML(); if (s) s.innerHTML = QL.stripHTML(); try { Badge.setQL(QL.newCount()); } catch (e) {} }
 
 /* ---------------- 앱 아이콘 설치 (PWA) — 브라우저마다 가장 짧은 방법으로 ----------------
    · Chrome / Edge / 삼성인터넷 (안드로이드·PC): [설치] 한 번 → 브라우저 확인창 → 끝 (메뉴 안 열어도 됨)
@@ -4865,7 +4867,7 @@ const Badge = {
   last() { try { return +localStorage.getItem(this.key) || 0; } catch (e) { return 0; } },
   async seen() {   // 앱 화면이 보일 때: 숫자를 지우지 않고 현재 상태로 다시 맞춤
     try { const top = (await API.latestPosts(1))[0]; if (top) localStorage.setItem(this.key, String(Math.max(top.id, this.last()))); } catch (e) {}
-    swPost({ type: 'sync', keep: this.surveys.length });
+    swPost({ type: 'sync', keep: this.surveys.length + this.ql });
   },
   read(id) {   // 글을 열어 읽음 → 그 글의 알림·숫자만 빠짐
     if (!id) return; Unread.drop(id);
@@ -4873,15 +4875,17 @@ const Badge = {
     (async () => { try { const r = await navigator.serviceWorker?.getRegistration?.(); if (r && r.getNotifications) (await r.getNotifications({ tag: 'voy-post-' + id })).forEach(n => n.close()); } catch (e) {} })();
   },
   surveys: [],
-  /* 아이콘 숫자 = (안 읽은 새 글) + (참여 안 한 진행 중 설문) */
+  ql: 0,   // 빨간 점이 뜬 바로가기 수
+  setQL(n) { n = n | 0; if (n === this.ql) return; this.ql = n; this.apply(); },
+  /* 아이콘 숫자 = (안 읽은 새 글) + (참여 안 한 진행 중 설문) + (업데이트된 바로가기) */
   apply(posts = 0) {
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) return swPost({ type: 'sync', keep: this.surveys.length });   // 알림 엔진이 숫자 관리
-    const n = posts + this.surveys.length;
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) return swPost({ type: 'sync', keep: this.surveys.length + this.ql });   // 알림 엔진이 숫자 관리
+    const n = posts + this.surveys.length + this.ql;
     try { if (n > 0) navigator.setAppBadge?.(n).catch(() => {}); } catch (e) {}
   },
   async setSurveys(ids) {
     this.surveys = ids || []; this.apply();
-    swPost({ type: 'sync', keep: this.surveys.length });
+    swPost({ type: 'sync', keep: this.surveys.length + this.ql });
     try { const r = await navigator.serviceWorker?.getRegistration?.(); if (!r || !r.getNotifications) return;
       const open = await r.getNotifications();
       /* 참여했거나 마감된 설문 알림은 닫음 → 안드로이드 아이콘 숫자도 함께 줄어듦 */
