@@ -45,6 +45,7 @@ h1{font-size:20px;margin:0 0 4px}
 .neval.off label,.neval.off select{opacity:.45;pointer-events:none}.neval[hidden]{display:none}
 .nhint{font-size:12.5px;color:var(--sub);margin:0 0 8px}.nhint b{color:var(--pri)}
 .nhbtn{display:flex;gap:6px;align-items:center}.nfavb{color:#d99a00!important;font-weight:700}.nfavb b{color:inherit}
+.ntbl th.srt{cursor:pointer;user-select:none;white-space:nowrap}.ntbl th.srt i{font-style:normal;font-size:10px;margin-left:3px;color:var(--sub);opacity:.6}.ntbl th.srt.on{color:var(--pri)}.ntbl th.srt.on i{opacity:1;color:var(--pri)}
 .ntbl td.st,.ntbl th.st{width:30px;text-align:center;padding-left:4px;padding-right:2px}
 .star{border:0;background:none;cursor:pointer;font-size:19px;line-height:1;color:#c9cdd3;padding:0 2px}.star.on{color:#f5b301}
 .nfilt{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;margin-left:8px;font-weight:600;color:var(--sub);cursor:pointer}
@@ -1411,7 +1412,7 @@ function evMarks(it){
   return out ? `<span class="nev">${out}</span>` : "";
 }
 /* ── 찾기 화면 상태 ── */
-let NKIND = store.get("chronic_nkind", "all"), N_STOP = false, NFAVONLY = false, NTITLE = "", NTOTAL = 0;
+let NSORT = {k: "", d: 1}, NKIND = store.get("chronic_nkind", "all"), N_STOP = false, NFAVONLY = false, NTITLE = "", NTOTAL = 0;
 const evPicks = () => [...document.querySelectorAll("#nEval input:checked")].map(i => i.value);
 function nSync(){
   const sd = $("nSido").value, sg = $("nSggu").value, q = $("nQ").value.trim(), hos = NKIND !== "ph";
@@ -1427,18 +1428,23 @@ function nSync(){
 }
 function renderNList(L, total, title){
   NLIST = L; NTITLE = title; NTOTAL = total;
-  const V = NFAVONLY ? L.filter(isFav) : L;
+  let V = NFAVONLY ? L.filter(isFav) : L;
+  if(NSORT.k){ const f = {name: it => it.yadmNm || "", kind: it => it.clCdNm || "약국", addr: it => it.addr || "", estb: it => String(it.estbDd || "")}[NSORT.k], d = NSORT.d;
+    V = [...V].sort((a,b) => { const x = f(a), y = f(b); if(!x && y) return 1; if(x && !y) return -1; return (NSORT.k === "estb" ? (x < y ? -1 : x > y ? 1 : 0) : x.localeCompare(y, "ko")) * d; }); }
+  const th = (k, t) => `<th class="srt${NSORT.k === k ? " on" : ""}" data-sk="${k}" title="눌러서 정렬">${t}<i>${NSORT.k === k ? (NSORT.d > 0 ? "▲" : "▼") : "↕"}</i></th>`;
   const by = {}; L.forEach(it => { const k = it.clCdNm || (it._ph ? "약국" : "기타"); by[k] = (by[k]||0) + 1; });
   const fn = L.filter(isFav).length;
   $("nRes").innerHTML = !L.length ? `<div class="pempty">${title === "★ 내 병의원" ? "아직 저장한 곳이 없습니다. 검색 결과 맨 왼쪽 ☆을 누르면 이 기기에 저장됩니다." : "찾은 기관이 없습니다. 이름 일부만 넣거나 범위를 넓혀 보세요."}</div>` :
     `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 내 병의원" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}</div>
      <div class="nsub">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)} ${v.toLocaleString()}</span>`).join("")}</div>
-     <div class="ntbl"><table><thead><tr><th class="st" title="내 병의원 (이 기기에만 저장)">★</th><th>종류</th><th>기관명</th><th>주소</th><th>개설</th></tr></thead><tbody>${
+     <div class="ntbl"><table><thead><tr><th class="st" title="내 병의원 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("name","기관명")}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
        V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="내 병의원 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td><td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
      }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); });
   $("nRes").querySelectorAll(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const on = favToggle(NLIST[+b.dataset.s]); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
     if(title === "★ 내 병의원" && !on){ const it = NLIST[+b.dataset.s]; renderNList(NLIST.filter(x => x !== it), 0, title); drawList(NLIST); } });
+  $("nRes").querySelectorAll("th[data-sk]").forEach(h => h.onclick = () => { const k = h.dataset.sk;
+    NSORT = NSORT.k !== k ? {k, d: k === "estb" ? -1 : 1} : {k, d: -NSORT.d}; renderNList(NLIST, NTOTAL, NTITLE); });
   const fo = $("nFavOnly"); if(fo) fo.onchange = () => { NFAVONLY = fo.checked; renderNList(NLIST, NTOTAL, NTITLE); drawList(NFAVONLY ? NLIST.filter(isFav) : NLIST); };
   $("nClear").style.display = L.length || title === "★ 내 병의원" ? "" : "none";
 }
