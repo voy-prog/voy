@@ -61,7 +61,14 @@ h1{font-size:20px;margin:0 0 4px}
 .neval.off label,.neval.off select{opacity:.45;pointer-events:none}.neval[hidden]{display:none}
 .nhint{font-size:12.5px;color:var(--sub);margin:0 0 8px}.nhint b{color:var(--pri)}
 .nhbtn{display:flex;gap:6px;align-items:center}.nfavb{color:#d99a00!important;font-weight:700}.nfavb b{color:inherit}
+.nlists{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;align-items:start}.nlist{border:1px solid var(--line2);border-radius:10px;overflow:hidden}.nlist .nlh{background:var(--soft);padding:7px 10px;font-size:13px;font-weight:700}.nlist .nlh b{color:var(--pri)}.nlist.ph .nlh b{color:#2f6fd1}.nlist .nlh small{font-weight:400;color:var(--sub);margin-left:4px}
+.nlist ul{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}.nlist li{display:grid;grid-template-columns:1fr auto;gap:1px 8px;padding:7px 10px;border-top:1px solid var(--line);cursor:pointer;font-size:13px}.nlist li:hover{background:var(--soft)}
+.nlist .nn{font-weight:700}.nlist .nd{color:var(--acc);font-weight:700;font-size:12px;text-align:right}.nlist li a.tel{grid-column:1;font-size:12.5px;justify-self:start}.nlist li small{grid-column:1/-1;color:var(--sub);font-size:11.5px}
+@media(max-width:700px){.nlists{grid-template-columns:1fr}}
+.nmebtn{border:1px solid var(--pri)!important;color:var(--pri)!important;font-weight:700}
+.nlist a.tel,.ntbl a.tel{color:var(--pri);text-decoration:none;font-weight:600}
 .dinfo a.tel{color:var(--pri);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}.nbox.same .v{color:var(--acc)}
+.ntbl td.nd{color:var(--acc);font-weight:700;white-space:nowrap}
 .ntbl th.srt{cursor:pointer;user-select:none;white-space:nowrap}.ntbl th.srt i{font-style:normal;font-size:10px;margin-left:3px;color:var(--sub);opacity:.6}.ntbl th.srt.on{color:var(--pri)}.ntbl th.srt.on i{opacity:1;color:var(--pri)}
 .ntbl td.st,.ntbl th.st{width:30px;text-align:center;padding-left:4px;padding-right:2px}
 .star{border:0;background:none;cursor:pointer;font-size:19px;line-height:1;color:#c9cdd3;padding:0 2px}.star.on{color:#f5b301}
@@ -503,7 +510,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 <div class="wrap">
       <div class="card" id="secNear">
-        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button></span><span class="nhbtn"><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 내 병의원 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
+        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 내 병의원 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="ntools nqrow"><input type="text" id="nQ" placeholder="이름 (비우면 고른 지역 전체)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
@@ -1458,10 +1465,14 @@ function nSync(){
   $("nHint").innerHTML = q ? `<b>${esc(where)}</b>에서 이름에 <b>'${esc(q)}'</b>가 들어간 ${what}을 찾습니다`
     : sd ? `<b>${esc(where)}</b>의 ${what}을 모두 불러옵니다${sg ? "" : " · 시군구까지 고르면 빠릅니다"}` : `이름을 넣거나 지역을 고르세요`;
 }
+const NTITLE_ME = t => String(t).startsWith("📍");
 function renderNList(L, total, title){
   NLIST = L; NTITLE = title; NTOTAL = total;
   let V = NFAVONLY ? L.filter(isFav) : L;
-  if(NSORT.k){ const f = {name: it => it.yadmNm || "", kind: it => it.clCdNm || "약국", addr: it => it.addr || "", estb: it => String(it.estbDd || "")}[NSORT.k], d = NSORT.d;
+  const hasD = L.some(it => it._d != null && NTITLE_ME(title));
+  if(NSORT.k === "dist" && !hasD) NSORT = {k: "", d: 1};
+  if(NSORT.k === "dist") V = [...V].sort((a,b) => (a._d - b._d) * NSORT.d);
+  else if(NSORT.k){ const f = {name: it => it.yadmNm || "", kind: it => it.clCdNm || "약국", addr: it => it.addr || "", estb: it => String(it.estbDd || "")}[NSORT.k], d = NSORT.d;
     V = [...V].sort((a,b) => { const x = f(a), y = f(b); if(!x && y) return 1; if(x && !y) return -1; return (NSORT.k === "estb" ? (x < y ? -1 : x > y ? 1 : 0) : x.localeCompare(y, "ko")) * d; }); }
   const th = (k, t) => `<th class="srt${NSORT.k === k ? " on" : ""}" data-sk="${k}" title="눌러서 정렬">${t}<i>${NSORT.k === k ? (NSORT.d > 0 ? "▲" : "▼") : "↕"}</i></th>`;
   const by = {}; L.forEach(it => { const k = it.clCdNm || (it._ph ? "약국" : "기타"); by[k] = (by[k]||0) + 1; });
@@ -1469,8 +1480,8 @@ function renderNList(L, total, title){
   $("nRes").innerHTML = !L.length ? `<div class="pempty">${title === "★ 내 병의원" ? "아직 저장한 곳이 없습니다. 검색 결과 맨 왼쪽 ☆을 누르면 이 기기에 저장됩니다." : "찾은 기관이 없습니다. 이름 일부만 넣거나 범위를 넓혀 보세요."}</div>` :
     `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 내 병의원" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}</div>
      <div class="nsub">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)} ${v.toLocaleString()}</span>`).join("")}</div>
-     <div class="ntbl"><table><thead><tr><th class="st" title="내 병의원 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("name","기관명")}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
-       V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="내 병의원 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td><td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
+     <div class="ntbl"><table><thead><tr><th class="st" title="내 병의원 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("name","기관명")}${hasD ? th("dist","거리") : ""}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
+       V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="내 병의원 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
      }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); });
   $("nRes").querySelectorAll(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const on = favToggle(NLIST[+b.dataset.s]); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
@@ -1521,6 +1532,29 @@ async function nearSearch(){
   }catch(e){ $("nRes").innerHTML = `<div class="pempty">검색 실패: ${esc(e.message)}</div>`; }
   say("");
 }
+async function meSearch(){
+  if(!navigator.geolocation){ alert("이 기기에서는 위치(GPS)를 쓸 수 없습니다."); return; }
+  const r = +$("nR").value, rTxt = r >= 1000 ? r/1000 + "km" : r + "m";
+  if(!confirm(`현재 위치(GPS)를 사용해 반경 ${rTxt} 안의 ${NKIND === "ph" ? "약국" : NKIND === "hos" ? "병의원" : "병의원·약국"}을 찾을까요?\n\n위치는 검색에만 쓰이고 저장되지 않습니다.\n(반경은 아래 '주변 분석 반경'에서 바꿀 수 있어요)`)) return;
+  $("nRes").innerHTML = '<div class="pempty">현재 위치를 확인하는 중…</div>'; $("nOut").innerHTML = "";
+  let pos; try{ pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, {enableHighAccuracy:true, timeout:10000, maximumAge:60000})); }
+  catch(e){ $("nRes").innerHTML = `<div class="pempty">현재 위치를 가져오지 못했습니다. ${e && e.code === 1 ? "브라우저(또는 휴대폰 설정)에서 위치 권한을 허용해 주세요." : "잠시 뒤 다시 시도해 주세요."}</div>`; return; }
+  const y = pos.coords.latitude, x = pos.coords.longitude; HERE = [y, x];
+  const q = $("nQ").value.trim(), hk = $("nHk").value;
+  $("nRes").innerHTML = '<div class="pempty">내 주변을 찾는 중…</div>';
+  RAWY = Object.fromEntries(RAW.map(r0 => [r0.ykiho, r0])); NFAVONLY = false;
+  try{
+    const [hs, ps] = await Promise.all([NKIND === "ph" ? [] : pagedNear("basis", x, y, r), NKIND === "hos" ? [] : pagedNear("pharm", x, y, r).catch(() => [])]);
+    ps.forEach(it => { it.clCdNm = "약국"; it._ph = true; });
+    let L = [...hs, ...ps].filter(it => it.XPos && it.YPos && noHan(it)).map(it => { it._d = dKm(y, x, +it.YPos, +it.XPos) * 1000; return it; }).filter(it => it._d <= r * 1.02);
+    if(q) L = L.filter(it => (it.yadmNm || "").includes(q));
+    if(hk && NKIND !== "ph") L = L.filter(it => it._ph || String(it.clCd || "") === hk);
+    L.sort((a,b) => a._d - b._d); NSORT = {k: "dist", d: 1};
+    renderNList(L, L.length, `📍 내 위치 반경 ${rTxt}${q ? ` '${esc(q)}'` : ""}`); drawList(L);
+    if(KOK) kHere(); else if(typeof hereMark !== "undefined" && map){ if(hereMark) hereMark.remove(); hereMark = L_circleHere(); }
+  }catch(e){ $("nRes").innerHTML = `<div class="pempty">검색 실패: ${esc(e.message)}</div>`; }
+}
+const L_circleHere = () => L.circleMarker(HERE, {radius:8, color:"#fff", weight:3, fillColor:"#2f6fd1", fillOpacity:1}).bindTooltip("현재 위치").addTo(map);
 function showFav(){
   const L = Object.values(FAV).filter(noHan).sort((a,b) => (a.yadmNm||"").localeCompare(b.yadmNm||"", "ko"));
   NFAVONLY = false; $("nOut").innerHTML = ""; RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r]));
@@ -1599,6 +1633,11 @@ async function pagedNear(svc, x, y, r){
   }
   return out;
 }
+let NEAR_PICK = [];
+function nearListHTML(title, list, cls){
+  const L = list.filter(it => it.XPos && it.YPos).map(it => ({it, d: it._d0})).sort((a,b) => a.d - b.d);
+  return `<div class="nlist ${cls}"><div class="nlh">${title} <b>${list.length}</b>곳 <small>가까운 순</small></div>${L.length ? `<ul>${L.map(({it,d}) => `<li data-np="${esc(it.ykiho || it.yadmNm)}"><span class="nn">${esc(it.yadmNm)}</span><span class="nd">${d < 1000 ? Math.round(d) + "m" : (d/1000).toFixed(1) + "km"}</span>${it.telno ? telA(it.telno) : ""}<small>${esc((it.addr||"").split(",")[0])}</small></li>`).join("")}</ul>` : `<div class="sub" style="padding:6px 2px">없음</div>`}</div>`;
+}
 async function nearAnalyze(c){
   const x = +c.XPos, y = +c.YPos, r = +$("nR").value, box = $("nNear");
   if(!x || !y){ box.innerHTML = '<div class="sub">좌표가 없어 주변 분석을 할 수 없습니다.</div>'; return; }
@@ -1606,6 +1645,7 @@ async function nearAnalyze(c){
     const [hs, ps] = await Promise.all([pagedNear("basis", x, y, r), pagedNear("pharm", x, y, r).catch(() => null)]);
     const inR = it => it.XPos && it.YPos && dKm(y, x, +it.YPos, +it.XPos) * 1000 <= r * 1.02;
     const same = it => (c.ykiho && it.ykiho === c.ykiho) || (it.yadmNm === c.yadmNm && Math.abs(+it.XPos - x) < 1e-5 && Math.abs(+it.YPos - y) < 1e-5);
+    [...hs, ...(ps || [])].forEach(it => { if(it.XPos && it.YPos) it._d0 = dKm(y, x, +it.YPos, +it.XPos) * 1000; });
     const H = hs.filter(it => inR(it) && !same(it) && noHan(it)), P = ps ? ps.filter(it => inR(it) && !same(it)) : null;
     const byCl = {}; H.forEach(it => { const k = it.clCdNm || "기타"; byCl[k] = (byCl[k]||0) + 1; });
     const ORDER = ["상급종합","종합병원","병원","요양병원","정신병원","의원","치과병원","치과의원","한방병원","한의원","보건소","보건지소","보건진료소"];
@@ -1623,7 +1663,10 @@ async function nearAnalyze(c){
         ${mySub ? `<div class="nbox same"><div class="v">${subs[mySub]||0}</div><div class="l">같은 과목 의원 (${esc(mySub)})</div></div>` : `<div class="nbox"><div class="v">${byCl["의원"]||0}</div><div class="l">의원</div></div>`}
       </div>
       <div class="nsub"><b>종류별</b> ${cls.map(([k,v]) => `<span>${esc(k)} ${v}</span>`).join("") || "-"}</div>
-      <div class="nsub"><b>의원 과목별</b> <small>(이름 기준)</small> ${subE.map(([k,v]) => `<span class="${/^(내과|가정의학과)$/.test(k)?"p":""}">${esc(k)} ${v}</span>`).join("") || "-"}</div>`;
+      <div class="nsub"><b>의원 과목별</b> <small>(이름 기준)</small> ${subE.map(([k,v]) => `<span class="${/^(내과|가정의학과)$/.test(k)?"p":""}">${esc(k)} ${v}</span>`).join("") || "-"}</div>
+      <div class="nlists">${nearListHTML("💊 주변 약국", P || [], "ph")}${mySub ? nearListHTML(`🏥 같은 과목 의원 (${esc(mySub)})`, H.filter(it => it.clCdNm === "의원" && subjOf(it.yadmNm) === mySub), "sm") : ""}</div>`;
+    NEAR_PICK = [...(P || []).map(p => ({...p, _ph:true})), ...H];
+    box.querySelectorAll("[data-np]").forEach(el => el.onclick = e => { if(e.target.closest("a")) return; const it = NEAR_PICK.find(x => (x.ykiho || x.yadmNm) === el.dataset.np); if(it) showDetail(it); });
     $("nToMap").onclick = () => { $("secMap").scrollIntoView({behavior:"smooth"}); if(KOK) setTimeout(() => { KMAP.relayout(); drawNear(c, r, H, P); }, 400); };
     drawNear(c, r, H, P);
   }catch(e){ box.innerHTML = `<div class="pempty">주변 조회 실패: ${esc(e.message)} — 중계 서버(api/hira.js)를 최신 파일로 바꿨는지 확인해 주세요.</div>`; }
@@ -1651,7 +1694,7 @@ $("tabFav").onclick = e => { e.preventDefault(); showFav(); $("secNear").scrollI
 $("nEmd").oninput = nSync; $("nQ").oninput = nSync;
 document.querySelectorAll("#nEval input").forEach(i => i.onchange = nSync);
 document.querySelectorAll("#nSeg button").forEach(b => b.onclick = () => { NKIND = b.dataset.k; store.set("chronic_nkind", NKIND); nSync(); $("nQ").focus(); });
-$("nGo").onclick = nearSearch; $("nFav").onclick = showFav;
+$("nGo").onclick = nearSearch; $("nFav").onclick = showFav; $("nMe").onclick = meSearch;
 [$("nQ"), $("nEmd")].forEach(el => el.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) nearSearch(); }));
 $("nClear").onclick = () => { if(NEAR_LAYER) NEAR_LAYER.remove(); if(AREA_LAYER) AREA_LAYER.remove(); NEAR_LAYER = AREA_LAYER = null; $("nOut").innerHTML = ""; $("nRes").innerHTML = ""; $("nClear").style.display = "none"; };
 
