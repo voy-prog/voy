@@ -36,6 +36,16 @@ h1{font-size:20px;margin:0 0 4px}
 .sub{color:var(--sub);font-size:13px}
 .wrap{max-width:1848px;margin:0 auto;padding:0 16px 32px}
 #secNear{margin-top:12px}   /* 병의원·약국 이름 검색을 맨 위에 */
+/* 예전 ① 의원 목록 불러오기·비대면 지수 분석 화면은 숨김 (기관을 누르면 나오는 상세 분석으로 대체) */
+#secFilter,.wrap>.kpis,#rTabs,#secBars,#secPartner,#secList{display:none!important}
+.main{grid-template-columns:minmax(0,1fr)!important}.maprow{grid-template-columns:minmax(0,1fr)!important}
+.msel{position:relative;flex:0 1 auto}.mselb{width:100%;min-width:150px;text-align:left;padding:7px 28px 7px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.mselb::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--sub)}.mselb:disabled{opacity:.5;cursor:default}.mselb.on{border-color:var(--pri);color:var(--pri);font-weight:700}
+.mselp{position:absolute;z-index:2000;top:calc(100% + 4px);left:0;width:min(360px,86vw);background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 24px #0003;padding:8px}
+.mselp .mh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--sub);padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}.mselp .mh button{border:0;background:none;color:var(--pri);font:inherit;font-weight:700;cursor:pointer;padding:2px 4px}
+.mselp .ml{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;max-height:260px;overflow:auto}.mselp label{display:flex;align-items:center;gap:6px;margin:0;padding:5px 4px;font-size:13.5px;color:var(--ink);cursor:pointer;border-radius:6px}.mselp label:hover{background:var(--soft)}
+.mselp .mf{display:flex;justify-content:flex-end;margin-top:8px}
+.mselp label input{width:auto;flex:none;margin:0;padding:0}.mselp label{justify-content:flex-start;text-align:left}#srcBadge{display:none}
 .nseg{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--soft);border:1px solid var(--line2);margin-bottom:10px}
 .nseg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer}
 .nseg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px #0002}
@@ -289,7 +299,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   .wrap{padding:0 12px 96px;display:flex;flex-direction:column;gap:12px}
   .wrap>.main,.wrap>.main>section,.wrap .maprow{display:contents}
   .wrap .kpis{margin:0}
-  #secNear{order:0;margin-top:0}.nseg{display:flex}.nseg button{flex:1;padding:8px 4px}.nqrow input{flex:1 1 0}.narea select{flex:1 1 40%;min-width:0}.narea input{flex:1 1 40%}.neval{font-size:13.5px}#rTabs{order:1}#secMap{order:2}#secFilter{order:3}.wrap>.kpis{order:4}#secBars{order:5}#secPartner{order:6}#secList{order:7}
+  #secNear{order:0;margin-top:0}.msel{flex:1 1 40%;min-width:0}.mselb{min-width:0;font-size:16px;padding:9px 28px 9px 10px}.mselp{position:fixed;left:14px;right:14px;top:18vh;width:auto;max-height:64vh;display:flex;flex-direction:column}.mselp[hidden]{display:none}.mselp .ml{max-height:none;flex:1;min-height:0}.tabbar{grid-template-columns:repeat(4,1fr)!important}.nseg{display:flex}.nseg button{flex:1;padding:8px 4px}.nqrow input{flex:1 1 0}.narea select{flex:1 1 40%;min-width:0}.narea input{flex:1 1 40%}.neval{font-size:13.5px}#rTabs{order:1}#secMap{order:2}#secFilter{order:3}.wrap>.kpis{order:4}#secBars{order:5}#secPartner{order:6}#secList{order:7}
   .wrap>*{min-width:0}
   .card{padding:12px}
   .kpis{gap:8px;margin:10px 0}
@@ -331,7 +341,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 <header class="hdr">
   <div>
     <h1><i class="logo" aria-hidden="true"></i>병의원·약국 찾기 <span id="srcBadge" class="badge">데이터 없음</span></h1>
-    <div class="sub">심평원 Open API 실시간 연동 · 병의원·약국 검색과 평가등급 · 비대면 재진 수요가 클 의원 우선순위화</div>
+    <div class="sub">심평원 Open API 실시간 연동 · 병의원·약국 검색 · 평가등급 · 기관별 진료·주변 분석</div>
   </div>
   <button class="btn" data-help="top">📘 지표 설명 보기</button>
 </header>
@@ -439,6 +449,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
     <ul>
       <li><b>순서</b>: ① 병의원 + 약국 / 병의원 / 약국 중 하나를 고르고 → ② 이름을 넣고 → ③ 지역을 고른 뒤 검색합니다.</li>
       <li><b>이름만</b> 넣으면 전국에서, <b>이름 + 지역</b>이면 그 지역 안에서 이름으로, <b>지역만</b> 고르고 이름을 비우면 그 지역의 기관이 모두 나옵니다.</li>
+      <li><b>시군구 여러 곳</b>: 시군구 버튼을 눌러 여러 곳에 체크하면 고른 지역의 기관이 한 목록으로 함께 나옵니다. 한의원은 목록과 주변 분석에서 제외됩니다.</li>
       <li><b>평가로 거르기</b>(병의원): 시군구를 고르면 고혈압·당뇨병, COPD, 천식 심평원 적정성평가 등급으로 거를 수 있습니다. 기관마다 등급을 따로 조회하므로 수백 곳이면 1~2분 걸리고, 한 번 조회한 등급은 이 기기에 저장돼 다음부터 빠릅니다. 여러 항목을 고르면 하나라도 해당하는 곳이 나옵니다.</li>
       <li><b>★ 내 병의원</b>: 목록 맨 왼쪽 별을 누르면 이 기기(브라우저)에만 저장됩니다. 서버나 다른 사람에게는 보이지 않고, 다른 기기와 공유되지 않습니다. 위쪽 <b>★ 내 병의원</b> 버튼으로 모아 봅니다.</li>
       <li>한 곳을 누르면 기본정보(종류·주소·전화·개설일·의사 수), 심평원 평가 등급 전체, 진료 많은 질병 Top5, 진료시간과 함께 주변 분석이 나옵니다.</li>
@@ -488,7 +499,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
         <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button></span><span class="nhbtn"><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 내 병의원 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="ntools nqrow"><input type="text" id="nQ" placeholder="이름 (비우면 고른 지역 전체)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
-        <div class="ntools narea"><select id="nSido" aria-label="시도"></select><select id="nSggu" aria-label="시군구"></select><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
+        <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
         <div class="neval" id="nEval"><b>평가로 거르기</b>
           <label><input type="checkbox" value="24"><span class="em hd"></span>고혈압·당뇨병</label>
           <label><input type="checkbox" value="17"><span class="em copd"></span>COPD</label>
@@ -634,11 +645,10 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 
 <nav class="tabbar" aria-label="화면 이동">
+  <a href="#secNear"><span>🔎</span>찾기</a>
   <a href="#secMap"><span>🗺️</span>지도</a>
-  <a href="#secFilter"><span>🔎</span>조건</a>
-  <a href="#secPartner"><span>🤝</span>거래처</a>
-  <a href="#secList"><span>📋</span>목록</a>
-  <a href="#" data-help="top"><span>📘</span>설명</a>
+  <a href="#secNear" id="tabFav"><span>⭐</span>내 병의원</a>
+  <a href="#" data-help="near"><span>📘</span>설명</a>
 </nav>
 
 <div class="theme" role="group" aria-label="화면 모드">
@@ -1376,8 +1386,23 @@ const KINDS = [["01","상급종합"],["11","종합병원"],["21","병원"],["28"
 const kindCls = it => it._ph ? "ph" : /병원|상급종합/.test(it.clCdNm||"") ? "hos" : "cl";
 const ymd = v => { const s = String(v||""); return s.length === 8 ? `${s.slice(0,4)}.${s.slice(4,6)}.${s.slice(6)}` : ""; };
 const yrsOf = v => { const s = String(v||""); if(s.length !== 8) return ""; return Math.max(0, (Date.now() - new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6))) / 3.156e10).toFixed(1); };
-function nFillSggu(){ const sd = $("nSido").value; $("nSggu").disabled = !sd;
-  $("nSggu").innerHTML = `<option value="">${sd ? "시군구 전체" : "시군구"}</option>` + (sd ? sgguTable(sd).map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join("") : ""); nSync(); }
+let NSG = new Set();   // 고른 시군구 코드 (여러 곳)
+function nFillSggu(){
+  const sd = $("nSido").value; NSG.clear(); $("nSggu").disabled = !sd; $("nSgguP").hidden = true;
+  $("nSgguP").innerHTML = sd ? `<div class="mh"><span>시군구 여러 곳 선택</span><span><button type="button" data-a="all">모두</button>·<button type="button" data-a="none">해제</button></span></div>
+    <div class="ml">${sgguTable(sd).map(([c,n]) => `<label><input type="checkbox" value="${c}">${esc(n)}</label>`).join("")}</div><div class="mf"><button type="button" class="btn pri" data-a="ok">선택 완료</button></div>` : "";
+  $("nSgguP").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? NSG.add(i.value) : NSG.delete(i.value); sgLabel(); nSync(); });
+  $("nSgguP").querySelectorAll("[data-a]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
+    if(a === "ok"){ $("nSgguP").hidden = true; return; }
+    $("nSgguP").querySelectorAll("input").forEach(i => { i.checked = a === "all"; i.checked ? NSG.add(i.value) : NSG.delete(i.value); }); sgLabel(); nSync(); });
+  sgLabel(); nSync();
+}
+const sgName = c => (sgguTable($("nSido").value).find(x => x[0] === c) || [, c])[1];
+function sgLabel(){ const L = [...NSG], b = $("nSggu");
+  b.textContent = !$("nSido").value ? "시군구" : !L.length ? "시군구 전체" : L.length === 1 ? sgName(L[0]) : `${sgName(L[0])} 외 ${L.length - 1}곳`;
+  b.classList.toggle("on", L.length > 0); b.title = L.map(sgName).join(", "); }
+const sgWhere = () => { const L = [...NSG]; return !L.length ? "" : L.length <= 3 ? L.map(sgName).join("·") : `${L.slice(0, 2).map(sgName).join("·")} 외 ${L.length - 2}곳`; };
+const noHan = it => !(String(it.clCd || "") === "93" || (it.clCdNm || "") === "한의원");   // 한의원은 목록·주변 분석에서 제외
 /* ── ★ 내 병의원: 이 기기(localStorage)에만 저장 ── */
 let FAV = store.get("chronic_fav", {});
 const favKey = it => it.ykiho || `${it._ph ? "ph" : "h"}:${it.yadmNm}|${it.addr || ""}`;
@@ -1415,14 +1440,14 @@ function evMarks(it){
 let NSORT = {k: "", d: 1}, NKIND = store.get("chronic_nkind", "all"), N_STOP = false, NFAVONLY = false, NTITLE = "", NTOTAL = 0;
 const evPicks = () => [...document.querySelectorAll("#nEval input:checked")].map(i => i.value);
 function nSync(){
-  const sd = $("nSido").value, sg = $("nSggu").value, q = $("nQ").value.trim(), hos = NKIND !== "ph";
+  const sd = $("nSido").value, sg = NSG.size ? "1" : "", q = $("nQ").value.trim(), hos = NKIND !== "ph";
   document.querySelectorAll("#nSeg button").forEach(b => b.classList.toggle("on", b.dataset.k === NKIND));
   $("nHk").style.display = hos ? "" : "none"; $("nEval").hidden = !hos;
   $("nEmd").disabled = !sd;
   const evOk = hos && !!sg; $("nEval").classList.toggle("off", !evOk);
   $("nEvNote").textContent = evOk ? (evPicks().length ? "검색하면 기관마다 등급을 조회해 거릅니다" : "") : "시군구를 고르면 쓸 수 있어요";
   const what = NKIND === "all" ? "병의원·약국" : NKIND === "hos" ? "병의원" : "약국";
-  const where = sd ? sidoName(sd) + (sg ? " " + ($("nSggu").selectedOptions[0]?.text || "") : "") + ($("nEmd").value.trim() && sd ? " " + $("nEmd").value.trim() : "") : "전국";
+  const where = sd ? sidoName(sd) + (sg ? " " + sgWhere() : "") + ($("nEmd").value.trim() && sd ? " " + $("nEmd").value.trim() : "") : "전국";
   $("nHint").innerHTML = q ? `<b>${esc(where)}</b>에서 이름에 <b>'${esc(q)}'</b>가 들어간 ${what}을 찾습니다`
     : sd ? `<b>${esc(where)}</b>의 ${what}을 모두 불러옵니다${sg ? "" : " · 시군구까지 고르면 빠릅니다"}` : `이름을 넣거나 지역을 고르세요`;
 }
@@ -1450,22 +1475,27 @@ function renderNList(L, total, title){
 }
 let RAWY = {};
 async function nearSearch(){
-  const q = $("nQ").value.trim(), sd = $("nSido").value, sg = sd ? $("nSggu").value : "", emd = sd ? $("nEmd").value.trim() : "", hk = $("nHk").value;
+  const q = $("nQ").value.trim(), sd = $("nSido").value, sgs = sd ? [...NSG] : [], sg = sgs.length ? "1" : "", emd = sd ? $("nEmd").value.trim() : "", hk = $("nHk").value;
   const ev = NKIND !== "ph" && sg ? evPicks() : [], lv = +$("nEvLv").value;
   if(!q && !sd){ $("nRes").innerHTML = '<div class="pempty">이름을 넣거나 지역(시도)을 고르세요.</div>'; return; }
   if(q && q.length < 2 && !sg){ $("nRes").innerHTML = '<div class="pempty">이름은 2글자 이상 넣거나, 시군구까지 고른 뒤 검색하세요.</div>'; return; }
-  const loc = {}; if(q) loc.yadmNm = q; if(sd) loc.sidoCd = sd; if(sg) loc.sgguCd = sg; if(emd) loc.emdongNm = emd;
+  const loc = {}; if(q) loc.yadmNm = q; if(sd) loc.sidoCd = sd; if(emd) loc.emdongNm = emd;
+  const locs = sgs.length ? sgs.map(c => ({...loc, sgguCd: c})) : [loc];   // 시군구 여러 곳 → 곳마다 조회해서 합침
+  const multi = async (svc, extra) => { const rs = []; for(const l of locs) rs.push(await pagedList({svc, ...l, ...extra}, cap));
+    const seen = new Set(), items = []; rs.forEach(r => r.items.forEach(it => { const k = it.ykiho || it.yadmNm + "|" + it.addr; if(!seen.has(k)){ seen.add(k); items.push(it); } }));
+    return {items, total: rs.reduce((t, r) => t + r.total, 0)}; };
   const cap = q ? 2000 : 6000;
   N_STOP = false; NFAVONLY = false;
   $("nRes").innerHTML = '<div class="pempty">찾는 중…</div>'; $("nOut").innerHTML = "";
   RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r]));
   try{
-    const [a, b] = await Promise.all([NKIND === "ph" ? {items:[], total:0} : pagedList({svc:"basis", ...loc, ...(hk ? {clCd:hk} : {})}, cap),
-                                      NKIND === "hos" ? {items:[], total:0} : pagedList({svc:"pharm", ...loc}, cap).catch(() => ({items:[], total:0}))]);
+    const [a, b] = await Promise.all([NKIND === "ph" ? {items:[], total:0} : multi("basis", hk ? {clCd:hk} : {}),
+                                      NKIND === "hos" ? {items:[], total:0} : multi("pharm", {}).catch(() => ({items:[], total:0}))]);
+    const han = a.items.length; a.items = a.items.filter(noHan); a.total -= han - a.items.length;
     b.items.forEach(it => { it.clCdNm = it.clCdNm || "약국"; it._ph = true; });
     const ORD = ["상급종합","종합병원","병원","요양병원","정신병원","의원","치과병원","치과의원","한방병원","한의원","약국"];
     let L = [...a.items, ...b.items].sort((x,y) => q ? (x.yadmNm||"").localeCompare(y.yadmNm||"", "ko") : ((ORD.indexOf(x.clCdNm)+99)%99 - (ORD.indexOf(y.clCdNm)+99)%99) || (x.yadmNm||"").localeCompare(y.yadmNm||"", "ko"));
-    const where = sd ? sidoName(sd) + (sg ? " " + ($("nSggu").selectedOptions[0]?.text || "") : "") + (emd ? " " + emd : "") : "전국";
+    const where = sd ? sidoName(sd) + (sg ? " " + sgWhere() : "") + (emd ? " " + emd : "") : "전국";
     let title = q ? `${esc(where)} '${esc(q)}' 검색 결과` : esc(where), total = a.total + b.total;
     if(ev.length){
       const tg = L.filter(EV_TARGET);
@@ -1485,7 +1515,7 @@ async function nearSearch(){
   say("");
 }
 function showFav(){
-  const L = Object.values(FAV).sort((a,b) => (a.yadmNm||"").localeCompare(b.yadmNm||"", "ko"));
+  const L = Object.values(FAV).filter(noHan).sort((a,b) => (a.yadmNm||"").localeCompare(b.yadmNm||"", "ko"));
   NFAVONLY = false; $("nOut").innerHTML = ""; RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r]));
   renderNList(L, L.length, "★ 내 병의원"); drawList(L);
   $("nRes").scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -1564,7 +1594,7 @@ async function nearAnalyze(c){
     const [hs, ps] = await Promise.all([pagedNear("basis", x, y, r), pagedNear("pharm", x, y, r).catch(() => null)]);
     const inR = it => it.XPos && it.YPos && dKm(y, x, +it.YPos, +it.XPos) * 1000 <= r * 1.02;
     const same = it => (c.ykiho && it.ykiho === c.ykiho) || (it.yadmNm === c.yadmNm && Math.abs(+it.XPos - x) < 1e-5 && Math.abs(+it.YPos - y) < 1e-5);
-    const H = hs.filter(it => inR(it) && !same(it)), P = ps ? ps.filter(it => inR(it) && !same(it)) : null;
+    const H = hs.filter(it => inR(it) && !same(it) && noHan(it)), P = ps ? ps.filter(it => inR(it) && !same(it)) : null;
     const byCl = {}; H.forEach(it => { const k = it.clCdNm || "기타"; byCl[k] = (byCl[k]||0) + 1; });
     const ORDER = ["상급종합","종합병원","병원","요양병원","정신병원","의원","치과병원","치과의원","한방병원","한의원","보건소","보건지소","보건진료소"];
     const cls = Object.entries(byCl).sort((a,b) => { const ia = ORDER.indexOf(a[0]), ib = ORDER.indexOf(b[0]); return (ia<0?99:ia) - (ib<0?99:ib) || b[1]-a[1]; });
@@ -1596,11 +1626,15 @@ function drawNear(c, r, H, P){
   map.invalidateSize(); map.fitBounds(L.latLng(ctr).toBounds(r * 2.3));
 }
 $("nSido").innerHTML = `<option value="">전국</option>` + SIDO.map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
-$("nHk").innerHTML = `<option value="">병의원 종류 전체</option>` + KINDS.filter(k => k[0] !== "PH").map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
+$("nHk").innerHTML = `<option value="">병의원 종류 전체</option>` + KINDS.filter(k => k[0] !== "PH" && k[0] !== "93").map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
 document.querySelectorAll("#nEval .em").forEach(e => e.innerHTML = MEDAL);
 nFillSggu(); favCount();
 $("nSido").onchange = () => { $("nEmd").value = ""; nFillSggu(); };
-$("nSggu").onchange = nSync; $("nEmd").oninput = nSync; $("nQ").oninput = nSync;
+$("nSggu").onclick = e => { e.stopPropagation(); if(!$("nSggu").disabled) $("nSgguP").hidden = !$("nSgguP").hidden; };
+$("nSgguP").onclick = e => e.stopPropagation();
+document.addEventListener("click", () => { $("nSgguP").hidden = true; });
+$("tabFav").onclick = e => { e.preventDefault(); showFav(); $("secNear").scrollIntoView({behavior:"smooth"}); };
+$("nEmd").oninput = nSync; $("nQ").oninput = nSync;
 document.querySelectorAll("#nEval input").forEach(i => i.onchange = nSync);
 document.querySelectorAll("#nSeg button").forEach(b => b.onclick = () => { NKIND = b.dataset.k; store.set("chronic_nkind", NKIND); nSync(); $("nQ").focus(); });
 $("nGo").onclick = nearSearch; $("nFav").onclick = showFav;
