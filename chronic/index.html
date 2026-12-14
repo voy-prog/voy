@@ -1710,7 +1710,7 @@ function kakaoLoad(){
   });
 }
 async function kakaoInit(){
-  if(!(await kakaoLoad())) { $("mapSrc").textContent = ""; return; }
+  if(!(await kakaoLoad())) { $("mapSrc").innerHTML = `· 기본 지도 <span style="color:var(--acc)">(카카오맵 연결 안 됨 — ${esc(location.origin)} 도메인 등록·카카오맵 사용 설정 확인)</span>`; return; }
   try{
     $("kmap").hidden = false; $("map").hidden = true;
     KMAP = new kakao.maps.Map($("kmap"), { center: new kakao.maps.LatLng(...(HERE || [36.5, 127.8])), level: HERE ? 5 : 12 });
