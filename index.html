@@ -2557,7 +2557,8 @@ const QL = {
   },
   railHTML() { return `<div class="ql-rail-in"><div class="ql-head">바로가기</div><div class="ql-grid">${this.list.map(l => this.tile(l)).join('')}</div></div>`; },
   /* 빨간 점이 뜬 바로가기 수 (VOY Research 미참여 설문은 설문 숫자로 따로 셈) → 앱 아이콘 숫자에 더함 */
-  newCount() { return this.list.filter(l => l.url && !l.prep && !this.flags[l.id] && this.isNew(l)).length; },
+  NO_COUNT: ['dbt'],   // 매일 바뀌는 메뉴(DailyBreakTalk)는 빨간 점만, 아이콘 숫자에는 넣지 않음
+  newCount() { return this.list.filter(l => l.url && !l.prep && !this.flags[l.id] && !this.NO_COUNT.includes(l.id) && this.isNew(l)).length; },
   stripHTML() { return `<div class="ql-strip-in">${this.list.map(l => this.tile(l, 'mini')).join('')}</div>`; },
   bind() {
     if (this._bound) return; this._bound = true;

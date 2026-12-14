@@ -36,6 +36,12 @@ h1{font-size:20px;margin:0 0 4px}
 .sub{color:var(--sub);font-size:13px}
 .wrap{max-width:1848px;margin:0 auto;padding:0 16px 32px}
 #secNear{margin-top:12px}   /* 병의원·약국 이름 검색을 맨 위에 */
+#map,#kmap{height:min(72vh,760px)!important;min-height:420px!important;border-radius:10px}#kmap{position:relative}#kmap[hidden],#map[hidden]{display:none}
+.kdot{width:10px;height:10px;border-radius:50%;background:#2e7d55;border:1.5px solid #fff;box-shadow:0 0 2px #0007;cursor:pointer}.kdot.hos{border-radius:2px;width:11px;height:11px;background:#8a4fd1}.kdot.ph{background:#2f6fd1;width:8px;height:8px}.kdot.sm{width:7px;height:7px}
+.kdot.fav{background:#f5b301;width:13px;height:13px}
+.kctr{font-size:26px;line-height:26px;transform:translateY(-12px)}.klab{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #0003;transform:translateY(-44px)}
+.khere{width:14px;height:14px;border-radius:50%;background:#2f6fd1;border:3px solid #fff;box-shadow:0 0 0 2px #2f6fd155}
+.kloc{position:absolute;z-index:3;left:10px;top:10px;width:38px;height:38px;border-radius:9px;border:1px solid #0002;background:#fff;font-size:18px;cursor:pointer;box-shadow:0 1px 4px #0003}
 /* 예전 ① 의원 목록 불러오기·비대면 지수 분석 화면은 숨김 (기관을 누르면 나오는 상세 분석으로 대체) */
 #secFilter,.wrap>.kpis,#rTabs,#secBars,#secPartner,#secList{display:none!important}
 .main{grid-template-columns:minmax(0,1fr)!important}.maprow{grid-template-columns:minmax(0,1fr)!important}
@@ -300,7 +306,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   .wrap{padding:0 12px 96px;display:flex;flex-direction:column;gap:12px}
   .wrap>.main,.wrap>.main>section,.wrap .maprow{display:contents}
   .wrap .kpis{margin:0}
-  #secNear{order:0;margin-top:0}.msel{flex:1 1 40%;min-width:0}.mselb{min-width:0;font-size:16px;padding:9px 28px 9px 10px}.mselp{position:fixed;left:14px;right:14px;top:18vh;width:auto;max-height:64vh;display:flex;flex-direction:column}.mselp[hidden]{display:none}.mselp .ml{max-height:none;flex:1;min-height:0}.tabbar{grid-template-columns:repeat(4,1fr)!important}.nseg{display:flex}.nseg button{flex:1;padding:8px 4px}.nqrow input{flex:1 1 0}.narea select{flex:1 1 40%;min-width:0}.narea input{flex:1 1 40%}.neval{font-size:13.5px}#rTabs{order:1}#secMap{order:2}#secFilter{order:3}.wrap>.kpis{order:4}#secBars{order:5}#secPartner{order:6}#secList{order:7}
+  #secNear{order:0;margin-top:0}#map,#kmap{height:58vh!important;min-height:320px!important}.msel{flex:1 1 40%;min-width:0}.mselb{min-width:0;font-size:16px;padding:9px 28px 9px 10px}.mselp{position:fixed;left:14px;right:14px;top:18vh;width:auto;max-height:64vh;display:flex;flex-direction:column}.mselp[hidden]{display:none}.mselp .ml{max-height:none;flex:1;min-height:0}.tabbar{grid-template-columns:repeat(4,1fr)!important}.nseg{display:flex}.nseg button{flex:1;padding:8px 4px}.nqrow input{flex:1 1 0}.narea select{flex:1 1 40%;min-width:0}.narea input{flex:1 1 40%}.neval{font-size:13.5px}#rTabs{order:1}#secMap{order:2}#secFilter{order:3}.wrap>.kpis{order:4}#secBars{order:5}#secPartner{order:6}#secList{order:7}
   .wrap>*{min-width:0}
   .card{padding:12px}
   .kpis{gap:8px;margin:10px 0}
@@ -605,7 +611,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
     <section class="row" style="align-content:start">
       <div class="rtabs" id="rTabs" role="tablist" aria-label="시군구 보기"></div>
       <div class="row two maprow" style="grid-template-columns:minmax(0,5fr) minmax(0,1fr)">
-        <div class="card" id="secMap"><div class="sec-title">지도</div><div id="map"></div></div>
+        <div class="card" id="secMap"><div class="sec-title">지도 <span class="sub" id="mapSrc"></span></div><div id="map"></div><div id="kmap" hidden></div></div>
         <div class="card" id="secBars"><div class="sec-title listhd"><span>시군구별 의원 수 (등급 구성)</span><button type="button" class="q2" id="barsBack" style="display:none"></button></div><div class="bars" id="bars"></div>
           <div class="note"><span class="g gA">A</span> <span class="g gB">B</span> <span class="g gC">C</span> <span class="g gN">미조회</span> · 막대를 누르면 해당 시군구로 필터<br>지도에서 <b style="color:var(--acc)">주황 테두리</b>는 비대면 진료 거래처입니다.</div></div>
       </div>
@@ -1530,6 +1536,7 @@ async function pagedList(q, cap){
   return {items: out, total};
 }
 function drawList(L){
+  if(KOK) return kDrawList(L);
   if(!map) return;
   if(AREA_LAYER) AREA_LAYER.remove(); if(NEAR_LAYER){ NEAR_LAYER.remove(); NEAR_LAYER = null; }
   AREA_LAYER = L_layerOf(L.slice(0, 3000), false);
@@ -1617,11 +1624,12 @@ async function nearAnalyze(c){
       </div>
       <div class="nsub"><b>종류별</b> ${cls.map(([k,v]) => `<span>${esc(k)} ${v}</span>`).join("") || "-"}</div>
       <div class="nsub"><b>의원 과목별</b> <small>(이름 기준)</small> ${subE.map(([k,v]) => `<span class="${/^(내과|가정의학과)$/.test(k)?"p":""}">${esc(k)} ${v}</span>`).join("") || "-"}</div>`;
-    $("nToMap").onclick = () => $("secMap").scrollIntoView({behavior:"smooth"});
+    $("nToMap").onclick = () => { $("secMap").scrollIntoView({behavior:"smooth"}); if(KOK) setTimeout(() => { KMAP.relayout(); drawNear(c, r, H, P); }, 400); };
     drawNear(c, r, H, P);
   }catch(e){ box.innerHTML = `<div class="pempty">주변 조회 실패: ${esc(e.message)} — 중계 서버(api/hira.js)를 최신 파일로 바꿨는지 확인해 주세요.</div>`; }
 }
 function drawNear(c, r, H, P){
+  if(KOK) return kDrawNear(c, r, H, P);
   if(!map) return;
   if(NEAR_LAYER) NEAR_LAYER.remove();
   if(AREA_LAYER){ AREA_LAYER.remove(); AREA_LAYER = null; }
@@ -1686,6 +1694,61 @@ function addBaseCtl(){
     const name = lab.textContent.trim(); if(BASE[name]){ userBase = name; store.set("chronic_base", name); }
   });
 }
+/* ───────── 카카오맵 (기본) — 실패하면 아래 Leaflet(브이월드/OSM) 지도로 자동 대체 ─────────
+   카카오 디벨로퍼스 > 내 애플리케이션(VOY 도장깨기) > 앱 > 플랫폼 키 > JavaScript 키의 SDK 도메인에
+   https://voy.yuhan.co.kr · https://chronic-flame.vercel.app 를 등록하고, 제품 설정 > 카카오맵을 '사용'으로 켜야 동작합니다. */
+const KAKAO_JS_KEY = "1c157dabbb64699efd17d355af674834";
+let KMAP = null, KOK = false, KOV = [], KHERE = null;
+function kakaoLoad(){
+  return new Promise(res => {
+    if(!KAKAO_JS_KEY) return res(false);
+    const sc = document.createElement("script"); let done = false; const fin = v => { if(!done){ done = true; res(v); } };
+    sc.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_JS_KEY}&autoload=false`;
+    sc.onload = () => { try{ kakao.maps.load(() => fin(true)); }catch(e){ fin(false); } };
+    sc.onerror = () => fin(false); setTimeout(() => fin(false), 7000);
+    document.head.appendChild(sc);
+  });
+}
+async function kakaoInit(){
+  if(!(await kakaoLoad())) { $("mapSrc").textContent = ""; return; }
+  try{
+    $("kmap").hidden = false; $("map").hidden = true;
+    KMAP = new kakao.maps.Map($("kmap"), { center: new kakao.maps.LatLng(...(HERE || [36.5, 127.8])), level: HERE ? 5 : 12 });
+    KMAP.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+    KMAP.addControl(new kakao.maps.MapTypeControl(), kakao.maps.ControlPosition.TOPRIGHT);
+    const b = document.createElement("button"); b.type = "button"; b.className = "kloc"; b.title = "내 위치로"; b.textContent = "📍"; b.onclick = () => locate(true); $("kmap").appendChild(b);
+    KOK = true; $("mapSrc").textContent = "· 카카오맵";
+    if(HERE) kHere(); else locate();
+    if(NLIST.length) drawList(NLIST);
+  }catch(e){ KOK = false; $("kmap").hidden = true; $("map").hidden = false; }
+}
+const kLL = (y, x) => new kakao.maps.LatLng(+y, +x);
+function kClear(){ KOV.forEach(o => o.setMap(null)); KOV = []; }
+function kDot(it, small){
+  const el = document.createElement("div"), k = kindCls(it);
+  el.className = `kdot ${k === "hos" ? "hos" : k === "ph" ? "ph" : ""}${small ? " sm" : ""}${!small && isFav(it) ? " fav" : ""}`;
+  el.title = `${k === "ph" ? "💊 " : ""}${it.yadmNm} · ${it.clCdNm || ""}`;
+  if(!small) el.onclick = () => showDetail(it);
+  const o = new kakao.maps.CustomOverlay({ position: kLL(it.YPos, it.XPos), content: el, yAnchor: .5, xAnchor: .5, zIndex: k === "hos" ? 3 : 2 });
+  o.setMap(KMAP); KOV.push(o);
+}
+function kDrawList(L){
+  kClear(); const pts = L.slice(0, 2000).filter(it => it.XPos && it.YPos);
+  pts.forEach(it => kDot(it, false));
+  if(pts.length){ const bd = new kakao.maps.LatLngBounds(); pts.forEach(it => bd.extend(kLL(it.YPos, it.XPos))); KMAP.relayout(); if(pts.length === 1){ KMAP.setLevel(3); KMAP.setCenter(kLL(pts[0].YPos, pts[0].XPos)); } else KMAP.setBounds(bd, 30, 30, 30, 30); }
+}
+function kDrawNear(c, r, H, P){
+  kClear(); [...H, ...(P || []).map(p => ({...p, _ph:true}))].forEach(it => { if(it.XPos && it.YPos) kDot(it, true); });
+  const ctr = kLL(c.YPos, c.XPos);
+  const cir = new kakao.maps.Circle({ center: ctr, radius: r, strokeWeight: 2, strokeColor: "#e8701a", strokeOpacity: .9, strokeStyle: "dash", fillColor: "#e8701a", fillOpacity: .06 }); cir.setMap(KMAP); KOV.push(cir);
+  const pin = document.createElement("div"); pin.className = "kctr"; pin.textContent = c._ph ? "💊" : "📍";
+  const lab = document.createElement("div"); lab.className = "klab"; lab.textContent = c.yadmNm;
+  [[pin, 5], [lab, 6]].forEach(([el, z]) => { const o = new kakao.maps.CustomOverlay({ position: ctr, content: el, yAnchor: .5, zIndex: z }); o.setMap(KMAP); KOV.push(o); });
+  KMAP.relayout(); KMAP.setBounds(cir.getBounds(), 20, 20, 20, 20);
+}
+function kHere(){ if(!KMAP || !HERE) return; if(KHERE) KHERE.setMap(null);
+  const el = document.createElement("div"); el.className = "khere"; el.title = "현재 위치";
+  KHERE = new kakao.maps.CustomOverlay({ position: kLL(HERE[0], HERE[1]), content: el, zIndex: 9 }); KHERE.setMap(KMAP); }
 function initMap(){
   map = L.map("map", {zoomControl:true});
   buildBases();
@@ -1704,6 +1767,7 @@ function locate(force){
   if(!navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(p => {
     HERE = [p.coords.latitude, p.coords.longitude];
+    if(KOK){ kHere(); if(force || !NLIST.length){ KMAP.setLevel(5); KMAP.setCenter(kLL(HERE[0], HERE[1])); } return; }
     if(!map) return;
     if(hereMark) hereMark.remove();
     hereMark = L.circleMarker(HERE, {radius:8, color:"#fff", weight:3, fillColor:"#2f6fd1", fillOpacity:1}).bindTooltip("현재 위치").addTo(map);
@@ -1834,6 +1898,7 @@ document.querySelectorAll("[data-theme-set]").forEach(b => b.onclick = () => set
 setTheme(document.documentElement.dataset.theme || "light");
 
 loadVkey().then(() => { if(map) resetMapBase(); });
+kakaoInit();   // 카카오맵이 열리면 지도를 카카오로 바꿈 (안 되면 기존 지도 유지)
 loadSharedEval();
 loadPartners();
 $("pQ").oninput = () => renderPartners();
