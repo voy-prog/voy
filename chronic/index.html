@@ -765,11 +765,20 @@ let DET = store.get("chronic_det2", {});  // ykiho → {h:{night,sat,sun}|null, 
 
 /* ───────── API ───────── */
 const apiBase = () => ($("apiBase").value.trim() || (/vercel\.app$|^localhost$|^127\./.test(location.hostname) ? "/api/hira" : "https://chronic-flame.vercel.app/api/hira"));
-async function api(params){
-  const r = await fetch(apiBase() + "?" + new URLSearchParams(params));
-  let j; try{ j = await r.json(); }catch(e){ throw new Error(`중계 API 응답 오류 (HTTP ${r.status})`); }
-  if(!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
-  return j;
+// 심평원 서버가 잠깐 바쁠 때(연결 풀 부족·시간 초과 등)는 조금 기다렸다 최대 2번 다시 시도
+const BUSY = /ResourceLimit|resourcepool|No resources|SERVICE_TIMEOUT|LIMITED_NUMBER|서비스 연결실패|HTTP 5\d\d|Failed to fetch|NetworkError/i;
+async function api(params, tries = 3){
+  for(let n = 1; ; n++){
+    try{
+      const r = await fetch(apiBase() + "?" + new URLSearchParams(params));
+      let j; try{ j = await r.json(); }catch(e){ throw new Error(`중계 API 응답 오류 (HTTP ${r.status})`); }
+      if(!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      return j;
+    }catch(e){
+      if(n >= tries || !BUSY.test(e.message)) throw (BUSY.test(e.message) ? new Error("심평원 서버가 지금 바빠서 응답하지 못했습니다. 잠시 뒤 다시 검색해 주세요. (" + e.message.slice(0, 80) + ")") : e);
+      await new Promise(ok => setTimeout(ok, 1200 * n));
+    }
+  }
 }
 const yrs = d => { if(!d||d.length<8) return ""; const t = new Date(+d.slice(0,4), +d.slice(4,6)-1, +d.slice(6,8)); return +((Date.now()-t)/31557600000).toFixed(1); };
 
@@ -1497,6 +1506,7 @@ async function nearSearch(){
   const q = $("nQ").value.trim(), sd = $("nSido").value, sgs = sd ? [...NSG] : [], sg = sgs.length ? "1" : "", emd = sd ? $("nEmd").value.trim() : "", hk = $("nHk").value;
   const ev = NKIND !== "ph" && sg ? evPicks() : [], lv = +$("nEvLv").value;
   if(!q && !sd){ $("nRes").innerHTML = '<div class="pempty">이름을 넣거나 지역(시도)을 고르세요.</div>'; return; }
+  if(emd && !/[동읍면리가로]$|\d가$/.test(emd)){ $("nRes").innerHTML = `<div class="pempty">'${esc(emd)}'는 읍면동 칸에 들어가 있어요. 과목·이름(예: 내과)은 맨 위 <b>이름</b> 칸에 넣고, 읍면동 칸은 비우거나 '○○동'처럼 넣어 주세요.</div>`; $("nQ").focus(); return; }
   if(q && q.length < 2 && !sg){ $("nRes").innerHTML = '<div class="pempty">이름은 2글자 이상 넣거나, 시군구까지 고른 뒤 검색하세요.</div>'; return; }
   const loc = {}; if(q) loc.yadmNm = q; if(sd) loc.sidoCd = sd; if(emd) loc.emdongNm = emd;
   const locs = sgs.length ? sgs.map(c => ({...loc, sgguCd: c})) : [loc];   // 시군구 여러 곳 → 곳마다 조회해서 합침
