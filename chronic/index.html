@@ -465,7 +465,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <li><b>이름만</b> 넣으면 전국에서, <b>이름 + 지역</b>이면 그 지역 안에서 이름으로, <b>지역만</b> 고르고 이름을 비우면 그 지역의 기관이 모두 나옵니다.</li>
       <li><b>시군구 여러 곳</b>: 시군구 버튼을 눌러 여러 곳에 체크하면 고른 지역의 기관이 한 목록으로 함께 나옵니다. 한의원은 목록과 주변 분석에서 제외됩니다.</li>
       <li><b>평가로 거르기</b>(병의원): 시군구를 고르면 고혈압·당뇨병, COPD, 천식 심평원 적정성평가 등급으로 거를 수 있습니다. 기관마다 등급을 따로 조회하므로 수백 곳이면 1~2분 걸리고, 한 번 조회한 등급은 이 기기에 저장돼 다음부터 빠릅니다. 여러 항목을 고르면 하나라도 해당하는 곳이 나옵니다.</li>
-      <li><b>★ 내 거래처</b>: 목록 맨 왼쪽 별을 누르면 이 기기(브라우저)에만 저장됩니다. 서버나 다른 사람에게는 보이지 않고, 다른 기기와 공유되지 않습니다. 위쪽 <b>★ 내 거래처</b> 버튼으로 모아 봅니다.</li>
+      <li><b>★ 즐겨찾기</b>: 목록 맨 왼쪽 별을 누르면 이 기기(브라우저)에만 저장됩니다. 서버나 다른 사람에게는 보이지 않고, 다른 기기와 공유되지 않습니다. 위쪽 <b>★ 즐겨찾기</b> 버튼으로 모아 봅니다.</li>
       <li>한 곳을 누르면 기본정보(종류·주소·전화·개설일·의사 수), 심평원 평가 등급 전체, 진료 많은 질병 Top5, 진료시간과 함께 주변 분석이 나옵니다.</li>
       <li>주변 분석: 고른 기관을 중심으로 반경(300m~2km) 안의 <b>기관 종류별 수</b>(상급종합·종합병원·병원·요양병원·의원·치과·한의원 등)와 <b>약국 수</b>를 보여줍니다.</li>
       <li>의원은 이름에 들어간 과목으로 내과·가정의학과·정형외과 등을 나눠 셉니다(이름에 과목이 없으면 '과목 미표기').</li>
@@ -510,7 +510,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 <div class="wrap">
       <div class="card" id="secNear">
-        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 내 거래처 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
+        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="ntools nqrow"><input type="text" id="nQ" placeholder="이름 (비우면 고른 지역 전체)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
@@ -661,7 +661,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 <nav class="tabbar" aria-label="화면 이동">
   <a href="#secNear"><span>🔎</span>찾기</a>
   <a href="#secMap"><span>🗺️</span>지도</a>
-  <a href="#secNear" id="tabFav"><span>⭐</span>내 거래처</a>
+  <a href="#secNear" id="tabFav"><span>⭐</span>즐겨찾기</a>
   <a href="#" data-help="near"><span>📘</span>설명</a>
 </nav>
 
@@ -1426,7 +1426,7 @@ function sgLabel(){ const L = [...NSG], b = $("nSggu");
   b.classList.toggle("on", L.length > 0); b.title = L.map(sgName).join(", "); }
 const sgWhere = () => { const L = [...NSG]; return !L.length ? "" : L.length <= 3 ? L.map(sgName).join("·") : `${L.slice(0, 2).map(sgName).join("·")} 외 ${L.length - 2}곳`; };
 const noHan = it => !(String(it.clCd || "") === "93" || (it.clCdNm || "") === "한의원");   // 한의원은 목록·주변 분석에서 제외
-/* ── ★ 내 거래처: 이 기기(localStorage)에만 저장 ── */
+/* ── ★ 즐겨찾기: 이 기기(localStorage)에만 저장 ── */
 let FAV = store.get("chronic_fav", {});
 const favKey = it => it.ykiho || `${it._ph ? "ph" : "h"}:${it.yadmNm}|${it.addr || ""}`;
 const isFav = it => !!FAV[favKey(it)];
@@ -1486,20 +1486,20 @@ function renderNList(L, total, title){
   const th = (k, t) => `<th class="srt${NSORT.k === k ? " on" : ""}" data-sk="${k}" title="눌러서 정렬">${t}<i>${NSORT.k === k ? (NSORT.d > 0 ? "▲" : "▼") : "↕"}</i></th>`;
   const by = {}; L.forEach(it => { const k = it.clCdNm || (it._ph ? "약국" : "기타"); by[k] = (by[k]||0) + 1; });
   const fn = L.filter(isFav).length;
-  $("nRes").innerHTML = !L.length ? `<div class="pempty">${title === "★ 내 거래처" ? "아직 저장한 곳이 없습니다. 검색 결과 맨 왼쪽 ☆을 누르면 이 기기에 저장됩니다." : "찾은 기관이 없습니다. 이름 일부만 넣거나 범위를 넓혀 보세요."}</div>` :
-    `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 내 거래처" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}</div>
+  $("nRes").innerHTML = !L.length ? `<div class="pempty">${title === "★ 즐겨찾기" ? "아직 저장한 곳이 없습니다. 검색 결과 맨 왼쪽 ☆을 누르면 이 기기에 저장됩니다." : "찾은 기관이 없습니다. 이름 일부만 넣거나 범위를 넓혀 보세요."}</div>` :
+    `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 즐겨찾기" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}</div>
      <div class="nsub">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)} ${v.toLocaleString()}</span>`).join("")}</div>
-     <div class="ntbl"><table><thead><tr><th class="st" title="내 거래처 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("name","기관명")}${hasD ? th("dist","거리") : ""}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
-       V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="내 거래처 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
+     <div class="ntbl"><table><thead><tr><th class="st" title="즐겨찾기 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("name","기관명")}${hasD ? th("dist","거리") : ""}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
+       V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="즐겨찾기 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
      }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); });
   $("nRes").querySelectorAll(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const on = favToggle(NLIST[+b.dataset.s]); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
     if(!$("nOut").innerHTML.trim()) drawList(NFAVONLY ? NLIST.filter(isFav) : NLIST);   // 지도에 노란 별 바로 반영
-    if(title === "★ 내 거래처" && !on){ const it = NLIST[+b.dataset.s]; renderNList(NLIST.filter(x => x !== it), 0, title); drawList(NLIST); } });
+    if(title === "★ 즐겨찾기" && !on){ const it = NLIST[+b.dataset.s]; renderNList(NLIST.filter(x => x !== it), 0, title); drawList(NLIST); } });
   $("nRes").querySelectorAll("th[data-sk]").forEach(h => h.onclick = () => { const k = h.dataset.sk;
     NSORT = NSORT.k !== k ? {k, d: k === "estb" ? -1 : 1} : {k, d: -NSORT.d}; renderNList(NLIST, NTOTAL, NTITLE); });
   const fo = $("nFavOnly"); if(fo) fo.onchange = () => { NFAVONLY = fo.checked; renderNList(NLIST, NTOTAL, NTITLE); drawList(NFAVONLY ? NLIST.filter(isFav) : NLIST); };
-  $("nClear").style.display = L.length || title === "★ 내 거래처" ? "" : "none";
+  $("nClear").style.display = L.length || title === "★ 즐겨찾기" ? "" : "none";
 }
 let RAWY = {};
 async function nearSearch(){
@@ -1569,7 +1569,7 @@ const L_circleHere = () => L.circleMarker(HERE, {radius:8, color:"#fff", weight:
 function showFav(){
   const L = Object.values(FAV).filter(noHan).sort((a,b) => (a.yadmNm||"").localeCompare(b.yadmNm||"", "ko"));
   NFAVONLY = false; $("nOut").innerHTML = ""; RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r]));
-  renderNList(L, L.length, "★ 내 거래처"); drawList(L);
+  renderNList(L, L.length, "★ 즐겨찾기"); drawList(L);
   $("nRes").scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 async function pagedList(q, cap){
