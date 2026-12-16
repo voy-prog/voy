@@ -69,6 +69,7 @@ h1{font-size:20px;margin:0 0 4px}
 .nlist a.tel,.ntbl a.tel{color:var(--pri);text-decoration:none;font-weight:600}
 .dinfo a.tel{color:var(--pri);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}.nbox.same .v{color:var(--acc)}
 .ntbl td.nd{color:var(--acc);font-weight:700;white-space:nowrap}
+.chip .rk{display:inline-block;min-width:14px;margin-right:4px;font-size:11px;opacity:.7}
 .ntbl th.srt{cursor:pointer;user-select:none;white-space:nowrap}.ntbl th.srt i{font-style:normal;font-size:10px;margin-left:3px;color:var(--sub);opacity:.6}.ntbl th.srt.on{color:var(--pri)}.ntbl th.srt.on i{opacity:1;color:var(--pri)}
 .ntbl td.st,.ntbl th.st{width:30px;text-align:center;padding-left:4px;padding-right:2px}
 .star{border:0;background:none;cursor:pointer;font-size:19px;line-height:1;color:#c9cdd3;padding:0 2px}.star.on{color:#f5b301}
@@ -1603,6 +1604,14 @@ const ASM_NAME = {"24":"고혈압·당뇨병","17":"만성폐쇄성폐질환(COP
 const telA = v => { const n = String(v || "").replace(/[^0-9]/g, ""); return n.length >= 7 ? `<a class="tel" href="tel:${n}">📞 ${esc(v)}</a>` : esc(String(v || "")); };
 const SUBJ_NORM = {"소아과":"소아청소년과","비뇨기과":"비뇨의학과","흉부외과":"심장혈관흉부외과"};
 const subjOf = name => { const g = guessSubject(name || "", "__"); return SUBJ_NORM[g] || g; };
+/* 심평원 Top5: 고혈압은 '대사증후군' 묶음으로 집계됨 → 당뇨병과 함께 '고혈압·당뇨병'으로 합쳐 앞 순위에 표시 */
+function t5Merge(ds){
+  const iDm = ds.findIndex(d => /^당뇨/.test(d)), iMs = ds.findIndex(d => /대사증후군|고혈압/.test(d));
+  const out = ds.map((d, i) => [d, d, i + 1]);
+  if(iDm >= 0 && iMs >= 0){ const k = Math.min(iDm, iMs); out[k] = [ds[iDm], "고혈압·당뇨병 (대사증후군 포함)", 0]; out.splice(Math.max(iDm, iMs), 1); }
+  else if(iMs >= 0 && /대사증후군/.test(ds[iMs])) out[iMs][1] = "고혈압·이상지질 (대사증후군)";
+  return out;
+}
 async function showDetail(it){
   const ph = !!it._ph, r0 = RAWY[it.ykiho] || RAW.find(r => r.ykiho === it.ykiho);
   $("nOut").innerHTML = `<div class="pempty">${esc(it.yadmNm)} 정보를 불러오는 중…</div>`;
@@ -1629,7 +1638,7 @@ async function showDetail(it){
           return `<span class="${good ? "good" : ""}">${md ? `<span class="em ${md}" style="margin:0 2px 0 0">${MEDAL}</span>` : ""}${esc(ASM_NAME[c] || "평가항목 " + c)} <b>${n ? n + "등급" : esc(v === "0" ? "-" : v)}</b></span>`; }).join("")}</div>` : `<div class="sub">평가 기록이 없습니다 (평가 대상이 아니거나 신규 기관).</div>`}</div>`;
     }
     const ds = t5 ? [1,2,3,4,5].map(n => String(t5["mfrnIntrsIlnsCdNm"+n] ?? t5["mfrnIntrsIlnsNm"+n] ?? "").trim()).filter(Boolean) : [];
-    html += `<div class="dsec"><h4>진료 많은 질병 Top5${t5?.crtrYm ? ` <span class="sub">(${t5.crtrYm.slice(0,4)}년 ${+t5.crtrYm.slice(4,6)}월 기준${t5.shwSbjtCdNm ? " · 표시과목 " + esc(t5.shwSbjtCdNm) : ""})</span>` : ""}</h4>${ds.length ? `<div>${ds.map(d => { const t = ruleOf(d); return `<span class="chip ${t ? (t.tier === "core" ? "hit" : t.tier) : "unk"}">${esc(d)}</span>`; }).join(" ")}</div><div class="note">진한 테두리 = 비대면 만성질환 · 주황 = 조건부 · 흐림 = 비대면 부적합</div>` : `<div class="sub">${it.clCdNm === "의원" ? "자료가 없습니다." : "질병 Top5는 의원만 제공됩니다."}</div>`}</div>`;
+    html += `<div class="dsec"><h4>진료 많은 질병 5${t5?.crtrYm ? ` <span class="sub">(${t5.crtrYm.slice(0,4)}년 ${+t5.crtrYm.slice(4,6)}월 기준${t5.shwSbjtCdNm ? " · 표시과목 " + esc(t5.shwSbjtCdNm) : ""})</span>` : ""}</h4>${ds.length ? `<div>${t5Merge(ds).map(([d, lab, rk]) => { const t = ruleOf(d); return `<span class="chip ${t ? (t.tier === "core" ? "hit" : t.tier) : "unk"}" title="심평원 분류: ${esc(d)}">${esc(lab)}</span>`; }).join(" ")}</div><div class="note">진료량 상위 5개 질병을 <b>가나다순</b>으로 보여 줍니다 (심평원 제공 방식 · 순서는 순위가 아님) · 진한 테두리 = 비대면 만성질환 · 주황 = 조건부 · 흐림 = 비대면 부적합${ds.some(d => /대사증후군/.test(d)) ? "<br>※ 심평원 질병 분류에는 '고혈압'이 따로 없고 '대사증후군'(고혈압·이상지질혈증 등) 묶음으로 집계되는 것으로 보여, 고혈압·당뇨병을 한 묶음으로 표시합니다." : ""}</div>` : `<div class="sub">${it.clCdNm === "의원" ? "자료가 없습니다." : "질병 Top5는 의원만 제공됩니다."}</div>`}</div>`;
     const hr = parseHours(dtl);
     html += `<div class="dsec"><h4>진료시간</h4><div class="sub">${hr ? `평일 ${esc(hr.wk || "-")} · 야간진료 ${hr.night}일 · 토요일 ${hr.sat ? "진료" : "휴진"} · 일요일 ${hr.sun ? "진료" : "휴진"}` : "자료 없음 (의료기관별상세정보서비스 승인 필요)"}</div></div>`;
   }
