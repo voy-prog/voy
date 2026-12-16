@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>건강의 벗도 보이(VOY)나요?</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   :root {
     --teal: #1f6b3a;              /* 짙은 녹색 (메인) */
@@ -410,6 +409,13 @@
     border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px;
     font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
   }
+  .me-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; padding: 14px 16px; border-radius: 12px; background: #f4f7fb; border: 1px solid #e3e9f2; }
+  .me-box .label { margin-bottom: 2px; color: #7a869a; font-weight: 600; }
+  .me-box b { font-size: 15px; color: var(--navy); word-break: break-all; }
+  .ok-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #e3f6ec; color: #1f8a4c; font-size: 12px; font-weight: 700; }
+  .recv-note { font-size: 12.5px; color: #5b6b82; margin: 6px 2px 0; line-height: 1.5; }
+  .login-need { text-align: center; padding: 18px 10px; } .login-need .lock-icon { font-size: 30px; } .login-need b { display: block; margin: 6px 0 4px; color: var(--navy); }
+  @media (max-width: 560px) { .me-box { grid-template-columns: 1fr; } }
   .mail-note { font-size: 12.5px; color: #7a869a; margin-top: 10px; line-height: 1.6; text-align: center; }
   .delete-btn {
     background: #fff; border: 1.5px solid #e0c0c0; color: var(--danger);
@@ -507,15 +513,24 @@ const CONFIG = {
   CHANNEL_URL: "https://www.youtube.com/@health_f",
   SUPABASE_URL: "https://jiaccvnamqoshnxbyoud.supabase.co",
   SUPABASE_KEY: "sb_publishable_etPefDosp2zFZaUoqlFHNQ_n2gQQIyp",
-  EMAILJS_SERVICE_ID: "service_nm5snj8",
-  EMAILJS_TEMPLATE_ID: "template_45dgp8p",
-  EMAILJS_PUBLIC_KEY: "0iWQ2MVT_t4EydwyZ",
 };
 
 
 const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
 
-emailjs.init({ publicKey: CONFIG.EMAILJS_PUBLIC_KEY });
+/* VOY 로그인 회원 정보 (같은 주소의 VOY 로그인 세션을 그대로 사용) */
+let ME = null, ME_READY = false;
+async function loadMe() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { ME = null; return; }
+    const u = session.user;
+    const { data: pr } = await sb.from("profiles").select("real_name,dept,org_branch,status").eq("id", u.id).maybeSingle();
+    ME = { email: u.email || "", name: (pr && pr.real_name) || "", org: pr ? [pr.dept, pr.org_branch].filter((x, i, A) => x && A.indexOf(x) === i).join(" · ") : "", status: pr ? pr.status : "" };
+    if (!state.fRecvEmail) state.fRecvEmail = ME.email;
+  } catch (e) { console.error(e); ME = null; }
+  finally { ME_READY = true; }
+}
 
 const STORAGE_KEY = "voy-video-list";
 const PW_KEY = "voy-admin-pw-hash";
@@ -792,17 +807,28 @@ function renderUser() {
   html += '</section>';
 
   html += '<section class="card"><div class="section-head">' +
-    '<h2 class="section-title">✍️ 신청자 정보</h2></div>' +
-    '<div class="form-grid">' +
-      '<div><label class="label">이름</label><input class="txt" type="text" placeholder="유일한" value="' + esc(state.fName) + '" oninput="state.fName=this.value" /></div>' +
-      '<div><label class="label">소속</label><input class="txt" type="text" placeholder="부서 / 지점" value="' + esc(state.fOrg) + '" oninput="state.fOrg=this.value" /></div>' +
-      '<div><label class="label">회사 이메일 (직원인증)</label><input class="txt" type="email" placeholder="***@yuhan.co.kr" value="' + esc(state.fEmail) + '" oninput="state.fEmail=this.value" /></div>' +
-      '<div><label class="label">받으실 이메일 (변경가능)</label><input class="txt" type="email" placeholder="ex) yuhan, naver, gmail 모든 e-mail" value="' + esc(state.fRecvEmail) + '" oninput="state.fRecvEmail=this.value" /></div>' +
-      '<div style="grid-column:1/-1"><label class="label">특별한 요청사항 (선택)</label><textarea class="txt" placeholder="관리자에게 전달할 메시지가 있다면 자유롭게 적어주세요." oninput="state.fMemo=this.value">' + esc(state.fMemo) + '</textarea></div>' +
-    '</div>' +
-    '<button class="submit-btn" onclick="submitRequest()">📩 영상받기 요청 (' + totalSelected + '건)</button>' +
-    '<p class="mail-note">영상받기 요청을 하시면 받으실 이메일로 파일을 보내드립니다. 바로 활용 가능한 영상은 확인되는대로 받으실 수 있고 원하는 영상은 시일이 걸릴 수 있으니 참고 바랍니다.</p>' +
-    '</section>';
+    '<h2 class="section-title">✍️ 신청자 정보</h2></div>';
+  if (!ME_READY) {
+    html += '<p class="muted">로그인 정보를 확인하는 중…</p>';
+  } else if (!ME) {
+    html += '<div class="login-need"><div class="lock-icon">🔒</div><b>VOY에 로그인하면 영상을 신청할 수 있어요</b>' +
+      '<p class="muted">로그인한 회사 이메일로 직원 인증이 자동으로 됩니다.</p>' +
+      '<a class="submit-btn" style="display:inline-block;width:auto;padding:12px 22px;text-decoration:none" href="../" target="_top">VOY 로그인하러 가기</a></div>';
+  } else {
+    html += '<div class="me-box">' +
+        '<div><span class="label">이름</span><b>' + esc(ME.name || "-") + '</b></div>' +
+        '<div><span class="label">소속</span><b>' + esc(ME.org || "-") + '</b></div>' +
+        '<div style="grid-column:1/-1"><span class="label">회사 이메일</span><b>' + esc(ME.email) + '</b> <span class="ok-badge">✓ 인증됨</span></div>' +
+      '</div>' +
+      '<div class="form-grid" style="margin-top:14px">' +
+        '<div style="grid-column:1/-1"><label class="label">받으실 이메일</label><input class="txt" type="email" placeholder="' + esc(ME.email) + '" value="' + esc(state.fRecvEmail) + '" oninput="state.fRecvEmail=this.value" />' +
+          '<p class="recv-note">회사 메일 말고 <b>gmail · naver</b> 등 개인 메일로도 받을 수 있어요. 비워 두면 회사 이메일로 보내드립니다.</p></div>' +
+        '<div style="grid-column:1/-1"><label class="label">특별한 요청사항 (선택)</label><textarea class="txt" placeholder="관리자에게 전달할 메시지가 있다면 자유롭게 적어주세요." oninput="state.fMemo=this.value">' + esc(state.fMemo) + '</textarea></div>' +
+      '</div>' +
+      '<button class="submit-btn" onclick="submitRequest()">📩 영상받기 요청 (' + totalSelected + '건)</button>' +
+      '<p class="mail-note">영상받기 요청을 하시면 받으실 이메일로 파일을 보내드립니다. 바로 활용 가능한 영상은 확인되는대로 받으실 수 있고 원하는 영상은 시일이 걸릴 수 있으니 참고 바랍니다.</p>';
+  }
+  html += '</section>';
 
   html += '</div>';
   document.getElementById("userPage").innerHTML = html;
@@ -856,15 +882,10 @@ function removeCustom(idx) {
 }
 
 async function submitRequest() {
-  const name = state.fName.trim();
-  const org = state.fOrg.trim();
-  const email = state.fEmail.trim();
-  let recvEmail = state.fRecvEmail.trim();
+  if (!ME) { showAlert("VOY에 로그인한 뒤 신청해 주세요.", { icon: "🔒", title: "로그인 필요" }); return; }
+  const recvEmail = (state.fRecvEmail || "").trim() || ME.email;
   const memo = (state.fMemo || "").trim();
-  if (!recvEmail) recvEmail = email; 
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!name || !org || !email) { showAlert("이름, 소속, 회사 이메일을 모두 입력해 주세요.", { icon: "⚠️", title: "입력 확인" }); return; }
-  if (!emailRe.test(email)) { showAlert("올바른 회사 이메일 형식을 입력해 주세요.", { icon: "⚠️", title: "입력 확인" }); return; }
   if (!emailRe.test(recvEmail)) { showAlert("받으실 이메일 형식이 올바르지 않습니다.", { icon: "⚠️", title: "입력 확인" }); return; }
 
   const videos = getVideos();
@@ -872,78 +893,29 @@ async function submitRequest() {
   const selCustom = state.customUrls
     .map((u, i) => ({ url: u, meta: state.customMeta[i] }))
     .filter(x => x.url.trim() && x.meta);
-
   if (selReg.length === 0 && selCustom.length === 0) {
     showAlert("최소 한 개 이상의 영상을 선택하거나 URL을 입력해 주세요.", { icon: "⚠️", title: "입력 확인" }); return;
   }
+  const items = [
+    ...selReg.map(v => ({ title: v.title, video_id: v.videoId, category: v.category || "", duration: v.duration || "", custom: false })),
+    ...selCustom.map(x => ({ title: x.meta.title || "(제목 불러오기 실패)", video_id: x.meta.videoId, category: "", duration: "", custom: true })),
+  ];
 
-  
-  let body = "";
-  body += "===== 건강의 벗도 보이(VOY)나요? 영상받기 요청 =====\n\n";
-  body += "■ 이름: " + name + "\n";
-  body += "■ 소속: " + org + "\n";
-  body += "■ 회사 이메일 (직원인증): " + email + "\n";
-  body += "■ 받으실 이메일: " + recvEmail + "\n\n";
-  body += "-------------------------------\n";
-
-  let no = 1;
-  if (selReg.length) {
-    body += "\n[ 목록에서 선택한 영상 ]\n\n";
-    selReg.forEach(v => {
-      body += no + ". " + v.title + "\n";
-      if (v.category) body += "   분류: " + v.category + "\n";
-      if (v.duration) body += "   길이: " + v.duration + "\n";
-      body += "   URL: https://www.youtube.com/watch?v=" + v.videoId + "\n";
-      body += "   썸네일: " + thumbUrl(v.videoId) + "\n\n";
-      no++;
-    });
-  }
-  if (selCustom.length) {
-    body += "\n[ 직접 입력한 영상 ]\n\n";
-    selCustom.forEach(x => {
-      body += no + ". " + (x.meta.title || "(제목 불러오기 실패)") + "\n";
-      body += "   URL: https://www.youtube.com/watch?v=" + x.meta.videoId + "\n";
-      body += "   썸네일: " + thumbUrl(x.meta.videoId) + "\n\n";
-      no++;
-    });
-  }
-  body += "-------------------------------\n\n총 " + (no - 1) + "개 영상 신청\n";
-
-  if (memo) {
-    body += "\n-------------------------------\n";
-    body += "[ 특별한 요청사항 ]\n\n";
-    body += memo + "\n";
-  }
-
-  const subject = "[VOY 영상받기 요청] " + org + " " + name + " (" + (no - 1) + "건)";
-
-  
   const submitBtn = document.querySelector("#userPage .submit-btn");
-  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "📤 발송 중..."; }
-
-  
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "📤 보내는 중..."; }
   try {
-    await emailjs.send(
-      CONFIG.EMAILJS_SERVICE_ID,
-      CONFIG.EMAILJS_TEMPLATE_ID,
-      {
-        subject: subject,
-        message: body,
-        from_name: org + " " + name,
-        reply_to: recvEmail,
-      }
-    );
-    
-    await showAlert("관리자에게 메일이 전달되었으며, 영상은 입력하신 받으실 이메일(" + recvEmail + ")로 전달될 예정입니다.", { icon: "✅", title: "신청이 정상적으로 발송되었습니다" });
-    
+    const { error } = await sb.rpc("hf_request_submit", { recv_email_: recvEmail, items_: items, memo_: memo || null });
+    if (error) throw error;
+    await showAlert("관리자에게 요청이 전달되었습니다. 영상은 받으실 이메일(" + recvEmail + ")로 보내드립니다.", { icon: "✅", title: "신청이 접수되었습니다" });
     state.checked = {};
     state.customUrls = ["", "", "", "", ""];
     state.customMeta = {};
-    state.fName = ""; state.fOrg = ""; state.fEmail = ""; state.fRecvEmail = ""; state.fMemo = "";
+    state.fRecvEmail = ME.email; state.fMemo = "";
     renderUser();
   } catch (err) {
-    console.error("메일 발송 실패:", err);
-    showAlert("잠시 후 다시 시도해 주시거나, 관리자에게 직접 문의해 주세요.\n(오류: " + (err && err.text ? err.text : "알 수 없는 오류") + ")", { icon: "❌", title: "메일 발송에 실패했습니다" });
+    console.error("요청 실패:", err);
+    const m = (err && err.message) || "";
+    showAlert(/hf_request_submit|function/i.test(m) ? "요청 기능이 아직 준비되지 않았습니다. 관리자에게 문의해 주세요." : (m || "잠시 후 다시 시도해 주세요."), { icon: "❌", title: "요청을 보내지 못했습니다" });
     if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "📩 영상받기 요청"; }
   }
 }
@@ -1299,6 +1271,8 @@ document.getElementById("footerText").textContent =
   "ⓒ 2026 YUHAN Sales Strategic Planning Team. All rights reserved.";
 
 renderUser();
+loadMe().then(() => { if (state.page === "user") renderUser(); });
+sb.auth.onAuthStateChange(() => { loadMe().then(() => { if (state.page === "user") renderUser(); }); });
 (async () => {
   await loadVideos();
   if (state.page === "user") renderUser();

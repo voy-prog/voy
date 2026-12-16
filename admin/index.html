@@ -568,6 +568,13 @@ td.tt span{cursor:pointer}
 @media(max-width:900px){.cards3{grid-template-columns:1fr}.side{position:fixed;z-index:60}.layout:not(.mini) .main{margin-left:0}.content{padding:16px}.topbar{padding:12px 16px}.w-grid{grid-template-columns:1fr 1fr}.board-row{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){.layout .main{margin-left:72px}.layout:not(.mini) .side{box-shadow:var(--shadow)}}
 .duty-pick{display:flex;gap:6px}.duty-pick select{flex:1;min-width:0}.duty-pick input{flex:1.2;min-width:0}.duty-pick input[hidden]{display:none}
+.hf-list{display:flex;flex-direction:column;gap:12px;padding:4px 0}
+.hf-card{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:var(--surface)}.hf-card.done{opacity:.6}
+.hf-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hf-name{font-size:16px}.hf-top .pst{margin-left:6px}
+.hf-mails{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:8px 0;color:var(--muted)}.hf-mails b{color:var(--text)}.hf-mails b.c-acc{color:var(--accent)}.hf-ok{color:#1f8a4c;font-weight:700;font-size:12px}
+.hf-items{margin:6px 0 0;padding-left:22px;font-size:14px;line-height:1.75}.hf-items a{color:var(--text);text-decoration:none;font-weight:600}.hf-items a:hover{text-decoration:underline}.hf-tag{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--surface2)}
+.hf-memo{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:13px;white-space:pre-wrap}
+.hf-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.hf-acts a.btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -2353,7 +2360,7 @@ const root = document.getElementById('root');
 const A = { likeCounts: [], dtList: {}, dtView: {}, popups: [], me: null, page: 'posts', boards: [], settings: {}, posts: [], comments: [], profiles: [], events: [], sel: new Set(), pageNo: 1,
   f: { posts: { month: curMonth(), board: '', sort: 'new', q: '' }, comments: { month: curMonth(), q: '' }, members: { role: '', likeMonth: curMonth() }, rank: { month: curMonth(), inclAdmin: false }, events: { month: curMonth() } } };
 const PER = 30;
-const NAV = [['posts', 'doc', '게시글 관리'], ['comments', 'msg', '댓글 관리'], ['members', 'users', '회원 관리'], ['admins', 'shield', '권한·운영진'], ['rank', 'trophy', '순위·점수 관리'], ['review', 'clipboard', 'Voice 심사'], ['archive', 'download', '이전 VOY 글'], ['events', 'gift', '이벤트 관리'], ['popups', 'image', '팝업 관리'], ['research', 'clipboard', '리서치'], ['settings', 'settings', '설정']];
+const NAV = [['posts', 'doc', '게시글 관리'], ['comments', 'msg', '댓글 관리'], ['members', 'users', '회원 관리'], ['admins', 'shield', '권한·운영진'], ['rank', 'trophy', '순위·점수 관리'], ['review', 'clipboard', 'Voice 심사'], ['archive', 'download', '이전 VOY 글'], ['events', 'gift', '이벤트 관리'], ['popups', 'image', '팝업 관리'], ['hfreq', 'heart', '건강의 벗 파일요청'], ['research', 'clipboard', '리서치'], ['settings', 'settings', '설정']];
 const pmap = () => { const m = {}; A.profiles.forEach(p => m[p.id] = p); return m; };
 const boardOf = id => A.boards.find(b => b.id === id) || { name: '-', color: '#888' };
 const W = () => A.settings.score || { like: 1, comment: 2 };
@@ -2400,7 +2407,7 @@ function renderLogin(msg) {
   };
 }
 window.addEventListener('hashchange', () => { if (A.me) route(); });
-const navAllowed = () => NAV.filter(([k]) => k === 'admins' || k === 'review' || k === 'archive' ? A.me.role === 'super' : hasPerm(A.me, k));
+const navAllowed = () => NAV.filter(([k]) => k === 'admins' || k === 'review' || k === 'archive' || k === 'hfreq' ? A.me.role === 'super' : hasPerm(A.me, k));
 function route() {
   const p = location.hash.replace(/^#\/?/, '') || 'posts', allowed = navAllowed();
   if (!allowed.length) { root.innerHTML = `<div class="login"><div class="box"><h1>권한이 없습니다</h1><p class="hint">통합관리자에게 메뉴 권한을 요청하세요.</p><button class="btn block" data-act="logout" style="margin-top:14px">로그아웃</button></div></div>`; return; }
@@ -2424,7 +2431,7 @@ function layout() {
 function renderPage() {
   const c = document.getElementById('content'); if (!c) return;
   const fa = document.activeElement, keep = fa && fa.dataset && fa.dataset.tf ? { t: fa.dataset.tf, k: fa.dataset.k, pos: fa.selectionStart } : null;
-  ({ posts: pagePosts, comments: pageComments, members: pageMembers, admins: pageAdmins, rank: pageRank, review: pageReview, archive: pageArchive, events: pageEvents, popups: pagePopups, research: pageResearch, settings: pageSettings })[A.page](c);
+  ({ posts: pagePosts, comments: pageComments, members: pageMembers, admins: pageAdmins, rank: pageRank, review: pageReview, archive: pageArchive, events: pageEvents, popups: pagePopups, hfreq: pageHfReq, research: pageResearch, settings: pageSettings })[A.page](c);
   if (keep) { const n = document.querySelector(`[data-tf="${keep.t}"][data-k="${keep.k}"]`); if (n) { n.focus(); try { n.setSelectionRange(keep.pos, keep.pos); } catch (e) {} } }
 }
 /* 한 줄짜리 작은 통계 (회원 관리와 같은 모양) */
@@ -3286,6 +3293,49 @@ function eventView(ev) {
 
 /* ---------------- 팝업 관리 ---------------- */
 function popupTypeLabel(p) { if (p.media_type === 'video') return ['video', '동영상']; if (/\.gif$/i.test(p.media_name || '') || /image\/gif/.test(p.media_url.slice(0, 30))) return ['gif', 'GIF']; return ['image', '이미지']; }
+/* ───── 건강의 벗 파일요청 (통합관리자 전용) ─────
+   건강의 벗 USE 페이지에서 VOY 로그인 회원이 체크한 영상 요청이 여기로 모입니다 (메일 대신). */
+const HF = { list: null, f: 'new' };
+async function hfLoad() {
+  try {
+    if (LOCAL) { HF.list = []; } else {
+      const { data, error } = await sb.from('hf_requests').select('*').order('created_at', { ascending: false }).limit(500);
+      if (error) throw error; HF.list = data || [];
+    }
+  } catch (e) { HF.list = []; HF.err = /hf_requests|relation|does not exist/i.test(e.message || '') ? 'voy_patch_hf_requests.sql을 먼저 실행해 주세요.' : friendly(e); }
+  if (A.page === 'hfreq') renderPage();
+}
+const hfYt = id => 'https://www.youtube.com/watch?v=' + id;
+function hfText(r) {   // 예전 메일과 같은 형식의 요청 내용
+  const it = r.items || [];
+  return `===== 건강의 벗 영상받기 요청 =====\n\n■ 이름: ${r.real_name || '-'}\n■ 소속: ${[r.dept, r.org_branch].filter(Boolean).join(' · ') || '-'}\n■ 회사 이메일 (인증됨): ${r.email || '-'}\n■ 받으실 이메일: ${r.recv_email}\n■ 신청일: ${fmtDate(r.created_at)}\n\n` +
+    it.map((v, i) => `${i + 1}. ${v.title}${v.custom ? ' (직접 입력)' : ''}\n   ${v.category ? '분류: ' + v.category + (v.duration ? ' · 길이: ' + v.duration : '') + '\n   ' : ''}URL: ${hfYt(v.video_id)}`).join('\n\n') +
+    `\n\n총 ${it.length}개 영상 신청` + (r.memo ? `\n\n[ 특별한 요청사항 ]\n${r.memo}` : '');
+}
+function hfMailto(r) {
+  const it = r.items || [];
+  const body = `${r.real_name || ''}님, 요청하신 건강의 벗 영상 ${it.length}개를 보내드립니다.\n\n` + it.map((v, i) => `${i + 1}. ${v.title}`).join('\n') + '\n\n감사합니다.\n영업기획팀';
+  return `mailto:${encodeURIComponent(r.recv_email)}?subject=${encodeURIComponent('[건강의 벗] 요청하신 영상 ' + it.length + '개')}&body=${encodeURIComponent(body)}`;
+}
+function pageHfReq(c) {
+  if (HF.list === null) { c.innerHTML = '<div class="loading">불러오는 중…</div>'; hfLoad(); return; }
+  const all = HF.list, nw = all.filter(r => r.status !== 'done'), list = HF.f === 'new' ? nw : all;
+  c.innerHTML = `<div class="cards3">${stat('새 요청', nw.length, '건', 'heart')}${stat('처리 완료', all.length - nw.length, '건', 'check')}${stat('요청 영상 (새 요청)', nw.reduce((a, r) => a + (r.items || []).length, 0), '개', 'monitor')}</div>
+  <div class="panel"><div class="panel-head"><div><h2>건강의 벗 파일요청</h2><p>건강의 벗 USE에서 VOY 로그인 회원이 체크한 영상 목록입니다. 이름·소속·회사 이메일은 로그인 정보로 자동 인증돼요 · 받으실 이메일로 파일을 보낸 뒤 [처리 완료]를 눌러 주세요</p></div>
+    <div style="display:flex;gap:8px"><button class="btn sm ${HF.f === 'new' ? 'primary' : ''}" data-act="hf-f" data-id="new">새 요청 ${nw.length}</button><button class="btn sm ${HF.f === 'all' ? 'primary' : ''}" data-act="hf-f" data-id="all">전체 ${all.length}</button><button class="btn sm" data-act="hf-reload">${I('refresh', 15)} 새로고침</button></div></div>
+    ${HF.err ? `<div class="empty" style="color:#c0392b">${esc(HF.err)}</div>` : !list.length ? `<div class="empty">${HF.f === 'new' ? '새 요청이 없습니다' : '요청이 없습니다'}</div>` :
+    `<div class="hf-list">${list.map(r => { const it = r.items || []; return `<div class="hf-card ${r.status === 'done' ? 'done' : ''}">
+      <div class="hf-top"><div><b class="hf-name">${esc(r.real_name || '(이름 없음)')}</b> <span class="dim">${esc([r.dept, r.org_branch].filter(Boolean).join(' · '))}</span>
+        ${r.status === 'done' ? `<span class="pst off">처리 완료 ${r.done_at ? fmtDate(r.done_at) : ''}</span>` : '<span class="pst on">새 요청</span>'}</div><span class="dim">${fmtDate(r.created_at)}</span></div>
+      <div class="hf-mails"><span>회사 이메일 <b>${esc(r.email || '-')}</b> <span class="hf-ok">✓ 인증</span></span><span>받으실 이메일 <b class="c-acc">${esc(r.recv_email)}</b></span></div>
+      <ol class="hf-items">${it.map(v => `<li><a href="${esc(hfYt(v.video_id))}" target="_blank" rel="noopener">${esc(v.title)}</a>${v.custom ? ' <span class="hf-tag">직접 입력</span>' : ''}${v.category ? ` <span class="dim">· ${esc(v.category)}${v.duration ? ' · ' + esc(v.duration) : ''}</span>` : ''}</li>`).join('')}</ol>
+      ${r.memo ? `<div class="hf-memo"><b>요청사항</b> ${esc(r.memo)}</div>` : ''}
+      <div class="hf-acts"><a class="btn sm primary" href="${esc(hfMailto(r))}">${I('send', 14)} 받으실 이메일로 메일 쓰기</a>
+        <button class="btn sm" data-act="hf-copy" data-id="${r.id}">요청 내용 복사</button>
+        <button class="btn sm" data-act="hf-done" data-id="${r.id}">${r.status === 'done' ? '새 요청으로 되돌리기' : I('check', 14) + ' 처리 완료'}</button>
+        <button class="ib del" data-act="hf-del" data-id="${r.id}" title="삭제">${I('trash', 16)}</button></div></div>`; }).join('')}</div>`}
+  </div>`;
+}
 function pagePopups(c) {
   const list = A.popups, live = list.filter(popupActiveNow);
   c.innerHTML = `<div class="cards3">${stat('전체 팝업', list.length, '개', 'image')}${stat('현재 노출 중', live.length, '개', 'eye')}${stat('동영상 팝업', list.filter(p => p.media_type === 'video').length, '개', 'monitor')}</div>
@@ -3930,6 +3980,14 @@ document.addEventListener('click', async e => {
         toast(act === 'ql-bump' ? '업데이트 알림을 보냈습니다 (빨간 점 표시)' : '바로가기 메뉴를 저장했습니다'); } catch (er) { toast(friendly(er), 'err'); }
       break;
     }
+    case 'hf-f': HF.f = id; renderPage(); break;
+    case 'hf-reload': HF.list = null; HF.err = ''; renderPage(); break;
+    case 'hf-copy': { const r = (HF.list || []).find(x => x.id === +id); if (!r) break; try { await navigator.clipboard.writeText(hfText(r)); toast('요청 내용을 복사했습니다'); } catch (er) { toast('복사하지 못했습니다', 'err'); } break; }
+    case 'hf-done': { const r = (HF.list || []).find(x => x.id === +id); if (!r) break; const done = r.status !== 'done';
+      try { const patch = { status: done ? 'done' : 'new', done_at: done ? new Date().toISOString() : null }; const { error } = await sb.from('hf_requests').update(patch).eq('id', r.id); if (error) throw error; Object.assign(r, patch); renderPage(); toast(done ? '처리 완료로 표시했습니다' : '새 요청으로 되돌렸습니다'); } catch (er) { toast(friendly(er), 'err'); } break; }
+    case 'hf-del': { const r = (HF.list || []).find(x => x.id === +id); if (!r) break;
+      if (!(await confirmBox(`${r.real_name || ''}님의 요청(${(r.items || []).length}개)을 삭제할까요?`, '삭제', true))) break;
+      try { const { error } = await sb.from('hf_requests').delete().eq('id', r.id); if (error) throw error; HF.list = HF.list.filter(x => x !== r); renderPage(); toast('삭제했습니다'); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'pop-new': popupModal(null); break;
     case 'pop-edit': popupModal(A.popups.find(x => x.id === +id)); break;
     case 'pop-preview': { const p = A.popups.find(x => x.id === +id); if (p) showPopups([p], { preview: true }); break; }
