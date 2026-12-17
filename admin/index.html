@@ -396,6 +396,8 @@ td.tt span{cursor:pointer}
 .mem-stats .ms{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 14px;color:var(--text2);font-size:13px;font-weight:600}
 .mem-stats .ms svg{color:var(--muted)}.mem-stats .ms b{margin-left:auto;font-size:20px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums}.mem-stats .ms small{color:var(--muted)}
 .mem-stats .ms.warn b{color:var(--point)}
+.push-stats .ms{flex:0 1 210px;min-width:170px}.push-stats .ms.srv{flex:1 1 420px;min-width:300px}
+.push-stats .ms span{white-space:nowrap}.push-stats .ms.srv b{margin-left:10px;font-size:15px;white-space:nowrap}.push-stats .ms.srv small{margin-left:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .mem-compact{padding-top:16px}
 .mem-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 /* 회원 목록 도구줄: 버튼 · 조직 필터 · 상태 필터 · 좋아요 기준월을 한 줄에 */
@@ -572,6 +574,7 @@ td.tt span{cursor:pointer}
 .hf-card{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:var(--surface)}.hf-card.done{opacity:.6}
 .hf-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hf-name{font-size:16px}.hf-top .pst{margin-left:6px}
 .hf-mails{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:8px 0;color:var(--muted)}.hf-mails b{color:var(--text)}.hf-mails b.c-acc{color:var(--accent)}.hf-ok{color:#1f8a4c;font-weight:700;font-size:12px}
+.hf-cp{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;border-radius:7px;color:var(--muted);vertical-align:middle;border:1px solid var(--border);background:var(--surface)}.hf-cp:hover{color:var(--accent);border-color:var(--accent)}.hf-cp.ok{color:#1f8a4c;border-color:#1f8a4c}
 .hf-items{margin:6px 0 0;padding-left:22px;font-size:14px;line-height:1.75}.hf-items a{color:var(--text);text-decoration:none;font-weight:600}.hf-items a:hover{text-decoration:underline}.hf-tag{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--surface2)}
 .hf-memo{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:13px;white-space:pre-wrap}
 .hf-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.hf-acts a.btn{text-decoration:none}
@@ -619,6 +622,7 @@ const ICONS = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 7 10 7c1.9 0 3.5-.6 4.9-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
   download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>',
   palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8.3-10-8.3Z"/>',
@@ -3312,26 +3316,20 @@ function hfText(r) {   // 예전 메일과 같은 형식의 요청 내용
     it.map((v, i) => `${i + 1}. ${v.title}${v.custom ? ' (직접 입력)' : ''}\n   ${v.category ? '분류: ' + v.category + (v.duration ? ' · 길이: ' + v.duration : '') + '\n   ' : ''}URL: ${hfYt(v.video_id)}`).join('\n\n') +
     `\n\n총 ${it.length}개 영상 신청` + (r.memo ? `\n\n[ 특별한 요청사항 ]\n${r.memo}` : '');
 }
-function hfMailto(r) {
-  const it = r.items || [];
-  const body = `${r.real_name || ''}님, 요청하신 건강의 벗 영상 ${it.length}개를 보내드립니다.\n\n` + it.map((v, i) => `${i + 1}. ${v.title}`).join('\n') + '\n\n감사합니다.\n영업기획팀';
-  return `mailto:${encodeURIComponent(r.recv_email)}?subject=${encodeURIComponent('[건강의 벗] 요청하신 영상 ' + it.length + '개')}&body=${encodeURIComponent(body)}`;
-}
 function pageHfReq(c) {
   if (HF.list === null) { c.innerHTML = '<div class="loading">불러오는 중…</div>'; hfLoad(); return; }
   const all = HF.list, nw = all.filter(r => r.status !== 'done'), list = HF.f === 'new' ? nw : all;
   c.innerHTML = `<div class="cards3">${stat('새 요청', nw.length, '건', 'heart')}${stat('처리 완료', all.length - nw.length, '건', 'check')}${stat('요청 영상 (새 요청)', nw.reduce((a, r) => a + (r.items || []).length, 0), '개', 'monitor')}</div>
-  <div class="panel"><div class="panel-head"><div><h2>건강의 벗 파일요청</h2><p>건강의 벗 USE에서 VOY 로그인 회원이 체크한 영상 목록입니다. 이름·소속·회사 이메일은 로그인 정보로 자동 인증돼요 · 받으실 이메일로 파일을 보낸 뒤 [처리 완료]를 눌러 주세요</p></div>
+  <div class="panel"><div class="panel-head"><div><h2>건강의 벗 파일요청</h2><p>건강의 벗 USE에서 VOY 로그인 회원이 체크한 영상 목록입니다. 이름·소속·회사 이메일은 로그인 정보로 자동 인증돼요 · 이메일 옆 복사 아이콘으로 주소를 복사해 파일을 보낸 뒤 [처리 완료]를 눌러 주세요</p></div>
     <div style="display:flex;gap:8px"><button class="btn sm ${HF.f === 'new' ? 'primary' : ''}" data-act="hf-f" data-id="new">새 요청 ${nw.length}</button><button class="btn sm ${HF.f === 'all' ? 'primary' : ''}" data-act="hf-f" data-id="all">전체 ${all.length}</button><button class="btn sm" data-act="hf-reload">${I('refresh', 15)} 새로고침</button></div></div>
     ${HF.err ? `<div class="empty" style="color:#c0392b">${esc(HF.err)}</div>` : !list.length ? `<div class="empty">${HF.f === 'new' ? '새 요청이 없습니다' : '요청이 없습니다'}</div>` :
     `<div class="hf-list">${list.map(r => { const it = r.items || []; return `<div class="hf-card ${r.status === 'done' ? 'done' : ''}">
       <div class="hf-top"><div><b class="hf-name">${esc(r.real_name || '(이름 없음)')}</b> <span class="dim">${esc([r.dept, r.org_branch].filter(Boolean).join(' · '))}</span>
         ${r.status === 'done' ? `<span class="pst off">처리 완료 ${r.done_at ? fmtDate(r.done_at) : ''}</span>` : '<span class="pst on">새 요청</span>'}</div><span class="dim">${fmtDate(r.created_at)}</span></div>
-      <div class="hf-mails"><span>회사 이메일 <b>${esc(r.email || '-')}</b> <span class="hf-ok">✓ 인증</span></span><span>받으실 이메일 <b class="c-acc">${esc(r.recv_email)}</b></span></div>
+      <div class="hf-mails"><span>회사 이메일 <b>${esc(r.email || '-')}</b> <span class="hf-ok">✓ 인증</span>${r.email ? `<button class="hf-cp" data-act="hf-cpmail" data-id="${esc(r.email)}" title="회사 이메일 복사">${I('copy', 14)}</button>` : ''}</span><span>받으실 이메일 <b class="c-acc">${esc(r.recv_email)}</b><button class="hf-cp" data-act="hf-cpmail" data-id="${esc(r.recv_email)}" title="받으실 이메일 복사">${I('copy', 14)}</button></span></div>
       <ol class="hf-items">${it.map(v => `<li><a href="${esc(hfYt(v.video_id))}" target="_blank" rel="noopener">${esc(v.title)}</a>${v.custom ? ' <span class="hf-tag">직접 입력</span>' : ''}${v.category ? ` <span class="dim">· ${esc(v.category)}${v.duration ? ' · ' + esc(v.duration) : ''}</span>` : ''}</li>`).join('')}</ol>
       ${r.memo ? `<div class="hf-memo"><b>요청사항</b> ${esc(r.memo)}</div>` : ''}
-      <div class="hf-acts"><a class="btn sm primary" href="${esc(hfMailto(r))}">${I('send', 14)} 받으실 이메일로 메일 쓰기</a>
-        <button class="btn sm" data-act="hf-copy" data-id="${r.id}">요청 내용 복사</button>
+      <div class="hf-acts"><button class="btn sm" data-act="hf-copy" data-id="${r.id}">요청 내용 복사</button>
         <button class="btn sm" data-act="hf-done" data-id="${r.id}">${r.status === 'done' ? '새 요청으로 되돌리기' : I('check', 14) + ' 처리 완료'}</button>
         <button class="ib del" data-act="hf-del" data-id="${r.id}" title="삭제">${I('trash', 16)}</button></div></div>`; }).join('')}</div>`}
   </div>`;
@@ -3801,8 +3799,8 @@ function pushDiagHTML() {
   return `<div class="panel"><div class="panel-head"><div><h2>${I('bell', 19)} 알림 발송 점검</h2>
       <p>새 글이 올라오면 <b>글쓴이를 뺀</b> 알림 켠 회원(그 커뮤니티를 볼 수 있는 사람)의 기기로 보내요 · VOY™ 화면을 보고 있는 기기는 알림 대신 화면에 바로 보여요</p></div>
       <button class="btn sm" data-act="pd-refresh">${I('refresh', 15)} 새로고침</button></div>
-    <div class="mem-stats"><div class="ms">${I('bell', 17)}<span>알림 켠 회원</span><b>${D.users}</b><small>명</small></div><div class="ms">${I('monitor', 17)}<span>연결된 기기</span><b>${D.devices}</b><small>대</small></div>
-      <div class="ms">${I('settings', 17)}<span>알림 서버 연결</span><b style="font-size:15px">${D.configured ? '✅ 정상' : '❌ 미설정'}</b><small>${esc(D.push_url || '')}</small></div></div>
+    <div class="mem-stats push-stats"><div class="ms">${I('bell', 17)}<span>알림 켠 회원</span><b>${D.users}</b><small>명</small></div><div class="ms">${I('monitor', 17)}<span>연결된 기기</span><b>${D.devices}</b><small>대</small></div>
+      <div class="ms srv">${I('settings', 17)}<span>알림 서버 연결</span><b>${D.configured ? '✅ 정상' : '❌ 미설정'}</b><small title="${esc(D.push_url || '')}">${esc(D.push_url || '')}</small></div></div>
     <h3 class="rv-h">최근 발송 결과 <small>최근 6시간 · 새 글 알림 · 심사 요청 · 서버 테스트 포함</small></h3>
     ${(D.log || []).length ? `<div class="table-wrap"><table class="dt"><thead><tr><th>시각</th><th class="num">응답</th><th>결과</th></tr></thead><tbody>${D.log.map(row).join('')}</tbody></table></div>` : '<div class="empty">최근 발송 기록이 없어요 — 다른 계정으로 새 글을 올려 본 뒤 [새로고침]</div>'}
     <p class="hint" style="margin-top:8px">대상 0대 → 알림 켠 다른 회원이 없음 · 성공인데 안 옴 → 받는 기기의 절전·알림 설정 · 401/403/404 → voy-push 함수 설정 확인</p></div>`;
@@ -3982,6 +3980,7 @@ document.addEventListener('click', async e => {
     }
     case 'hf-f': HF.f = id; renderPage(); break;
     case 'hf-reload': HF.list = null; HF.err = ''; renderPage(); break;
+    case 'hf-cpmail': { try { await navigator.clipboard.writeText(id); toast('복사했습니다 · ' + id); t.classList.add('ok'); setTimeout(() => t.classList.remove('ok'), 1200); } catch (er) { toast('복사하지 못했습니다', 'err'); } break; }
     case 'hf-copy': { const r = (HF.list || []).find(x => x.id === +id); if (!r) break; try { await navigator.clipboard.writeText(hfText(r)); toast('요청 내용을 복사했습니다'); } catch (er) { toast('복사하지 못했습니다', 'err'); } break; }
     case 'hf-done': { const r = (HF.list || []).find(x => x.id === +id); if (!r) break; const done = r.status !== 'done';
       try { const patch = { status: done ? 'done' : 'new', done_at: done ? new Date().toISOString() : null }; const { error } = await sb.from('hf_requests').update(patch).eq('id', r.id); if (error) throw error; Object.assign(r, patch); renderPage(); toast(done ? '처리 완료로 표시했습니다' : '새 요청으로 되돌렸습니다'); } catch (er) { toast(friendly(er), 'err'); } break; }
