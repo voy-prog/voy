@@ -946,8 +946,12 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes fxHeart{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}
 .fx-pop{animation:fxPopA .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxPopA{40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .fx-gulp{animation:fxGulp .5s ease}@keyframes fxGulp{30%{transform:scale(1.12)}60%{transform:scale(.96)}100%{transform:none}}
-.fx-plane{position:fixed;font-size:30px;animation:fxPlane .9s cubic-bezier(.5,0,.8,.4) both}
-@keyframes fxPlane{0%{transform:translate(0,0) rotate(0) scale(1)}20%{transform:translate(-10px,8px) rotate(-10deg) scale(1.1)}100%{transform:translate(var(--tx),var(--ty)) rotate(-25deg) scale(.5);opacity:0}}
+.fx-plane{position:fixed;font-size:90px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxPlane 2.7s ease-in-out both}
+@keyframes fxPlane{0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}
+  10%{transform:translate(-14px,14px) rotate(-4deg) scale(1);opacity:1}
+  40%{transform:translate(var(--mx),var(--my)) rotate(-10deg) scale(1.05)}
+  75%{transform:translate(var(--tx),var(--ty)) rotate(-6deg) scale(.95);opacity:1}
+  100%{transform:translate(var(--ex),var(--ey)) rotate(-20deg) scale(.7);opacity:0}}
 .fx-fly{position:fixed;font-size:28px;animation:fxFly .65s cubic-bezier(.5,-.3,.7,1) both}
 @keyframes fxFly{to{transform:translate(var(--tx),var(--ty)) scale(.4);opacity:.3}}
 .fx-in{animation:fxIn .6s cubic-bezier(.2,1.3,.4,1) both}@keyframes fxIn{0%{transform:translateY(-18px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
@@ -1061,7 +1065,7 @@ const FX = {
     const S_ = {
       fanfare: () => { this.tone([[523, 0, .14], [659, .12, .14], [784, .24, .14], [1047, .36, .5]], 'triangle', .18); this.tone([[262, .36, .5], [392, .36, .5]], 'sine', .08); },
       success: () => this.tone([[784, 0, .1], [1175, .09, .28]], 'triangle', .16),
-      whoosh:  () => this.tone([[300, 0, .32, 1400]], 'sine', .09),
+      whoosh:  () => this.tone([[260, 0, 1.1, 1500]], 'sine', .08),
       ding:    () => this.tone([[1319, 0, .35], [1760, .06, .4]], 'sine', .12),
       click:   () => this.tone([[1800, 0, .03], [900, .05, .05]], 'square', .05),
       flame:   () => this.tone([[440, 0, .1], [660, .08, .1], [880, .16, .25]], 'triangle', .14),
@@ -1127,9 +1131,12 @@ const FX = {
     this.play('whoosh'); this.vib(15); if (this.calm) return;
     const r = (from && from.getBoundingClientRect()) || { left: innerWidth / 2, top: innerHeight - 80, width: 0, height: 0 };
     const p = document.createElement('div'); p.className = 'fx-plane'; p.textContent = '✈️';
-    p.style.left = (r.left + r.width / 2 - 16) + 'px'; p.style.top = (r.top + r.height / 2 - 16) + 'px';
-    p.style.setProperty('--tx', (innerWidth * .35) + 'px'); p.style.setProperty('--ty', (-r.top - 60) + 'px');
-    this.layer().appendChild(p); setTimeout(() => p.remove(), 950);
+    const sx = Math.min(Math.max(r.left + r.width / 2 - 45, 10), innerWidth - 100), sy = Math.min(r.top + r.height / 2 - 45, innerHeight - 110);
+    p.style.left = sx + 'px'; p.style.top = sy + 'px';
+    p.style.setProperty('--tx', (innerWidth - sx - 130) + 'px'); p.style.setProperty('--ty', (90 - sy) + 'px');   // 오른쪽 위에서 잠깐 보였다가
+    p.style.setProperty('--ex', (innerWidth - sx + 60) + 'px'); p.style.setProperty('--ey', (-sy - 160) + 'px');   // 화면 밖으로
+    p.style.setProperty('--mx', (innerWidth * .5 - sx - 45) + 'px'); p.style.setProperty('--my', (innerHeight * .42 - sy - 45) + 'px');
+    this.layer().appendChild(p); setTimeout(() => p.remove(), 2800);
   },
   /* 날아가 담기기 (Digital Hub 저장) */
   flyTo(fromRect, target, emoji = '📦') {
