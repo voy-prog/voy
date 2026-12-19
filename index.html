@@ -722,7 +722,8 @@ body:has(.policy) .theme-fab{display:none}
 @media(min-width:700px){.box-chips{flex-wrap:nowrap}.bx-br{display:none}}.box-chips button{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:4px 10px 4px 6px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}.box-chips button:first-child{padding-left:10px}
 .bxi{display:inline-block;width:20px;height:20px;flex-shrink:0;font-style:normal}.bxi.lg{width:28px;height:28px}.bxi svg,.bx-ic svg{display:block}
 .box-chips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
-.box-list{list-style:none;margin:0;padding:0;max-height:430px;overflow-y:auto}.box-list li{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)}
+.box-list{list-style:none;margin:0;padding:0}.box-list.fold>li:nth-child(n+6){display:none}.box-list.exp{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-bottom:1px solid var(--border)}.box-list.exp::-webkit-scrollbar{width:6px}.box-list.exp::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:9px}
+.bx-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:6px;padding:9px;border:0;border-radius:10px;background:var(--surface2);color:var(--text2);font-weight:700;font-size:13px}.bx-toggle small{font-weight:500;color:var(--muted)}.bx-toggle[hidden]{display:none}.box-list li{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)}
 .bx-main{flex:1;min-width:0;display:flex;align-items:center;gap:9px;border:0;background:none;padding:11px 2px;cursor:pointer;text-align:left;color:var(--text)}
 .bx-ic{flex-shrink:0;width:36px;height:36px}
 .bx-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:600}.bx-d{flex-shrink:0;color:var(--muted);font-size:12px}
@@ -942,12 +943,12 @@ body:has(.policy) .theme-fab{display:none}
 .fx-chip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 18px 9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:auto;white-space:nowrap;max-width:92vw}
 .fx-chip.on{transform:translate(-50%,0)}.fx-chip span:last-child{overflow:hidden;text-overflow:ellipsis}.fx-chip-e{font-size:24px}
 .a-pulse{animation:fxPulse .9s ease 2}@keyframes fxPulse{50%{transform:scale(1.35)}}
-.fx-thumb{position:fixed;width:225px;height:225px;pointer-events:none;display:grid;place-items:center}
-.fx-tb{font-size:168px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxThumb 1.9s ease-in-out both;transform-origin:50% 85%}
+.fx-thumb{position:fixed;width:150px;height:150px;pointer-events:none;display:grid;place-items:center}
+.fx-tb{font-size:112px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxThumb 1.9s ease-in-out both;transform-origin:50% 85%}
 @keyframes fxThumb{0%{transform:scale(.2) rotate(-35deg);opacity:0}12%{transform:scale(1.25) rotate(0);opacity:1}20%{transform:scale(1) rotate(-16deg)}29%{transform:rotate(14deg)}38%{transform:rotate(-12deg)}47%{transform:rotate(10deg)}56%{transform:rotate(-7deg)}65%{transform:rotate(5deg)}74%{transform:translateY(-6px) rotate(0) scale(1.05);opacity:1}100%{transform:translateY(-110px) scale(.7);opacity:0}}
 .fx-tl{position:absolute;bottom:-6px;font-size:22px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff922b,#e8590c);padding:3px 14px;border-radius:99px;box-shadow:0 6px 14px rgba(232,89,12,.4);letter-spacing:1px;animation:fxTl 1.6s ease both}
 @keyframes fxTl{0%,14%{transform:scale(0);opacity:0}24%{transform:scale(1.25);opacity:1}34%{transform:scale(1)}74%{transform:translateY(-10px);opacity:1}100%{transform:translateY(-90px) scale(.8);opacity:0}}
-.fx-ring{position:absolute;inset:22px;border-radius:50%;border:6px solid #ff922b;animation:fxRing .8s ease-out .18s both}.fx-ring.r2{border-color:#ffd43b;border-width:3px;animation-delay:.34s}
+.fx-ring{position:absolute;inset:15px;border-radius:50%;border:5px solid #ff922b;animation:fxRing .8s ease-out .18s both}.fx-ring.r2{border-color:#ffd43b;border-width:3px;animation-delay:.34s}
 @keyframes fxRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 .fx-pc{position:fixed;pointer-events:none;animation:fxPcX 1.2s linear var(--d) both}.fx-pk{display:block;width:100%;height:100%;animation:fxPcY 1.2s var(--d) both}
 @keyframes fxPcX{0%{transform:translateX(0)}100%{transform:translateX(var(--dx))}}
@@ -999,7 +1000,7 @@ const ICONS = {
   link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
   file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
-  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', chev: '<path d="m6 9 6 6 6-6"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', down2: '<path d="m6 9 6 6 6-6"/>', up2: '<path d="m6 15 6-6 6 6"/>', chev: '<path d="m6 9 6 6 6-6"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="m5 12 5 5L20 7"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
@@ -1134,19 +1135,20 @@ const FX = {
   /* 따봉! (좋아요) — 버튼 위로 큰 엄지가 꾹→팡 튀어오르고 작은 따봉·반짝이가 사방으로 */
   thumbs(btn) {
     if (!btn) return; this.pop(btn); this.play('thumb'); this.vib([18, 40, 30]); if (this.calm) return;
-    const r = btn.getBoundingClientRect(), l = this.layer(), z = 225;
+    const r = btn.getBoundingClientRect(), l = this.layer(), z = 150;
     const cx = Math.min(Math.max(r.left + r.width / 2, z / 2 + 10), innerWidth - z / 2 - 10), cy = Math.max(r.top - z * .55, z / 2 + 20);
     const t = document.createElement('div'); t.className = 'fx-thumb'; t.style.left = (cx - z / 2) + 'px'; t.style.top = (cy - z / 2) + 'px';
     t.innerHTML = '<i class="fx-ring"></i><i class="fx-ring r2"></i><span class="fx-tb">👍</span>';
     l.appendChild(t); setTimeout(() => t.remove(), 2000);
     const K = '<svg viewBox="0 0 40 40" width="100%" height="100%"><g stroke="#e0b450" stroke-width="1.6"><circle cx="14" cy="17" r="9" fill="#fffaf0"/><circle cx="25" cy="14" r="9" fill="#fff6e0"/><circle cx="26" cy="25" r="9" fill="#fffaf0"/><circle cx="14" cy="27" r="8" fill="#fff3d4"/></g><circle cx="20" cy="21" r="4" fill="#f2c14e"/></svg>';
-    for (let i = 0; i < 22; i++) {   // 🍿 팝콘이 톡톡 튀어 올랐다 떨어지듯
-      const o = document.createElement('i'), k = document.createElement('i'), sz = 18 + Math.random() * 18, side = (Math.random() - .5);
+    for (let i = 0; i < 30; i++) {   // 🍿 화면 전체 여기저기서 팝콘이 톡톡 튀어 올랐다 떨어지듯
+      const o = document.createElement('i'), k = document.createElement('i'), sz = 20 + Math.random() * 20;
       o.className = 'fx-pc'; k.className = 'fx-pk'; k.innerHTML = K; o.appendChild(k);
-      o.style.left = (cx - sz / 2) + 'px'; o.style.top = (cy - sz / 2) + 'px'; o.style.width = o.style.height = sz + 'px';
-      o.style.setProperty('--dx', (side < 0 ? -1 : 1) * (40 + Math.random() * 200) + 'px'); o.style.setProperty('--d', 200 + Math.random() * 700 + 'ms');
-      k.style.setProperty('--up', -(90 + Math.random() * 170) + 'px'); k.style.setProperty('--fall', (120 + Math.random() * 160) + 'px'); k.style.setProperty('--d', o.style.getPropertyValue('--d')); k.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
-      l.appendChild(o); setTimeout(() => o.remove(), 2200); }
+      const px = innerWidth * (.04 + .92 * ((i * .618) % 1)), py = innerHeight * (.12 + Math.random() * .72);
+      o.style.left = (px - sz / 2) + 'px'; o.style.top = (py - sz / 2) + 'px'; o.style.width = o.style.height = sz + 'px';
+      o.style.setProperty('--dx', (Math.random() - .5) * 120 + 'px'); o.style.setProperty('--d', 150 + Math.random() * 800 + 'ms');
+      k.style.setProperty('--up', -(70 + Math.random() * 110) + 'px'); k.style.setProperty('--fall', (60 + Math.random() * 120) + 'px'); k.style.setProperty('--d', o.style.getPropertyValue('--d')); k.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      l.insertBefore(o, t); setTimeout(() => o.remove(), 2300); }
   },
   pop(el, cls = 'fx-pop') { if (!el || this.calm) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 600); },
   /* 종이비행기 (글 등록) */
@@ -3483,7 +3485,7 @@ function boxRender() {
   el.innerHTML = `<div class="my-h"><h4>📦 Digital Hub <small class="hub-sub">${d.box.length}개 · 백업·복원 가능</small></h4><span class="my-hr">${d.box.length ? `<button class="my-del" data-act="box-clear" title="Digital Hub 전체 삭제" aria-label="Digital Hub 전체 삭제">${I('trash', 15)}<span class="md-t"> 전체 삭제</span></button>` : ''}<button class="btn primary sm" data-act="box-new">${I('plus', 14)} 추가</button></span></div>
     <div class="box-tools"><div class="box-q">${I('search', 15)}<input id="boxQ" autocomplete="off" value="${esc(f.q)}" placeholder="제목·키워드 검색"></div>
     <div class="box-chips">${[['', '전체'], ...Object.entries(BOX_T).map(([k, v]) => [k, `<i class="bxi">${v[0]}</i>${v[1]}`])].map(([k, l]) => `<button class="${f.t === k ? 'on' : ''}" data-act="box-f" data-t="${k}">${l}</button>${k === 'web' ? '<span class="bx-br"></span>' : ''}`).join('')}</div></div>
-    <ul class="box-list" id="boxList"></ul>`;
+    <ul class="box-list" id="boxList"></ul><button class="bx-toggle" id="boxTog" data-act="box-tog" hidden></button>`;
   boxList();
   const q = document.getElementById('boxQ'); q.oninput = () => { f.q = q.value; boxList(); };
 }
@@ -3499,6 +3501,7 @@ function boxList() {
       <button class="bx-more" data-act="box-more" data-id="${x.id}" aria-label="더보기">⋯</button>
       ${x.type === 'memo' && S.boxOpen === x.id ? `<div class="bx-memo">${linkify(x.text || '')}<div class="bx-mimg" data-imgs="${(x.imgs || []).join(',')}"></div></div>` : ''}</li>`; }).join('')
     : `<li class="bx-empty">${d.box.length ? '찾는 항목이 없어요' : '유튜브·인스타·웹 주소나 메모를 저장해 보세요.<br><small>글에 첨부된 PDF는 <b>📦 자료함</b>을 누르면 이 기기에 담겨요</small><br><small>안드로이드: 유튜브·블로그 등에서 <b>공유 → VOY™</b>로 바로 저장돼요</small>'}</li>`;
+  boxFold(l.length);
 }
 /* Digital Hub 전체 삭제 — 확인 창: [백업 받고 지우기] [바로 모두 지우기] [취소] */
 function boxClearAll() {
@@ -3587,7 +3590,15 @@ async function ytTitle(url) {   // 유튜브 제목 가져오기 (실패하면 �
     const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url), { signal: c.signal }); if (!r.ok) return '';
     const j = await r.json(); return String(j.title || '').trim(); } catch (e) { return ''; }
 }
+/* 기본 5개만 · [더보기]를 누르면 10개 높이 안에서 스크롤 */
+function boxFold(n) {
+  const ul = document.getElementById('boxList'), b = document.getElementById('boxTog'); if (!ul || !b) return;
+  const exp = !!S.boxExp && n > 5; ul.classList.toggle('fold', n > 5 && !exp); ul.classList.toggle('exp', exp); ul.style.maxHeight = '';
+  b.hidden = n <= 5; b.innerHTML = exp ? `접기 ${I('up2', 15)}` : `더보기 <small>(${n - 5}개 더)</small> ${I('down2', 15)}`;
+  if (exp) { const li = [...ul.children].slice(0, 10); ul.style.maxHeight = li.reduce((h, x) => h + x.offsetHeight, 0) + 2 + 'px'; }
+}
 function boxFlash(id) {   // 방금 저장한(또는 이미 있던) 항목을 잠깐 강조
+  if (!S.boxExp) { const d = MY.load(), k = d.box.slice().sort((a, b) => b.at - a.at).findIndex(x => x.id === id); if (k >= 5) { S.boxExp = true; boxList(); } }
   setTimeout(() => { const el = document.querySelector(`#myBox [data-id="${CSS.escape(id)}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('bx-flash'); setTimeout(() => el.classList.remove('bx-flash'), 2200); }, 150);
 }
 function shareSaved(x) {   // "Digital Hub에 저장했어요 · [수정]" 알림
@@ -5363,6 +5374,7 @@ document.addEventListener('click', async e => {
       MY.save(); todoRender(); break; }
     case 'box-new': boxForm(); break;
     case 'box-f': S.boxF.t = t.dataset.t; boxRender(); break;
+    case 'box-tog': { S.boxExp = !S.boxExp; boxList(); const ul = document.getElementById('boxList'); if (ul) { ul.scrollTop = 0; if (!S.boxExp) document.getElementById('myBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } break; }
     case 'pdf-show': openPdfShow({ url: t.dataset.url, name: t.dataset.name, title: t.dataset.title, pid: +t.dataset.pid || null }); break;
     case 'pdf-dl': pdfDownload(t, t.dataset.url, t.dataset.name); break;
     case 'pdf-keep': boxKeepPdf(t, { url: t.dataset.url, name: t.dataset.name, title: t.dataset.title, pid: +t.dataset.pid || null }); break;
