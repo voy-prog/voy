@@ -585,7 +585,9 @@ body:has(.policy) .theme-fab{display:none}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
 .pmode{display:flex;align-items:center;gap:10px;margin:10px 0 2px}.pmode>span{font-size:13px;font-weight:700;white-space:nowrap}.pmode .seg{flex:1;margin:0;padding:3px}.pmode .seg button{padding:6px;font-size:13px}
 .pmode-hint{display:block;font-size:11.5px;margin:2px 0 8px}
-.pd-list{display:flex;flex-direction:column;gap:8px}.pd-info{flex:1;min-width:0}.pd-edit{border:0;background:none;cursor:pointer;font-size:13px;padding:2px 4px;opacity:.55;vertical-align:1px}.pd-edit:hover{opacity:1}.pd-ren{display:flex;gap:6px}.pd-ren input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-size:14px}.pd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px}.pd-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.pd-me{font-size:11px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:1px 6px;border-radius:6px}
+.pd-list{display:flex;flex-direction:column;gap:8px}.pd-info{flex:1;min-width:0}.pd-edit{border:0;background:none;cursor:pointer;font-size:13px;padding:2px 4px;opacity:.55;vertical-align:1px}.pd-edit:hover{opacity:1}.pd-ren{display:flex;gap:6px}.pd-ren input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-size:14px}.pd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px}.pd-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.pd-ua+.pd-last::before{content:' · '}.pd-last{white-space:nowrap}
+@media(max-width:699px){.pd-info>b{display:block}.pd-ua,.pd-last{display:block}.pd-ua+.pd-last::before{content:none}.pd-tags{display:flex;align-items:center;gap:6px;margin-top:4px}.pd-tags .pd-edit{padding:0 2px}.pd-row small{margin-top:4px}}
+.pd-me{font-size:11px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:1px 6px;border-radius:6px}
 .rule{font-size:12.5px;color:var(--muted);margin:0 4px 12px}
 .podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;align-items:end;margin-bottom:14px}
 .pod{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 8px;text-align:center}
@@ -950,9 +952,9 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes fxTl{0%,14%{transform:scale(0);opacity:0}24%{transform:scale(1.25);opacity:1}34%{transform:scale(1)}74%{transform:translateY(-10px);opacity:1}100%{transform:translateY(-90px) scale(.8);opacity:0}}
 .fx-ring{position:absolute;inset:15px;border-radius:50%;border:5px solid #ff922b;animation:fxRing .8s ease-out .18s both}.fx-ring.r2{border-color:#ffd43b;border-width:3px;animation-delay:.34s}
 @keyframes fxRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.9);opacity:0}}
-.fx-pc{position:fixed;pointer-events:none;animation:fxPcX 1.2s linear var(--d) both}.fx-pk{display:block;width:100%;height:100%;animation:fxPcY 1.2s var(--d) both}
-@keyframes fxPcX{0%{transform:translateX(0)}100%{transform:translateX(var(--dx))}}
-@keyframes fxPcY{0%{transform:translateY(0) scale(.1) rotate(0);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.4,1)}8%{transform:translateY(calc(var(--up)*.3)) scale(1.25);opacity:1}40%{transform:translateY(var(--up)) scale(1) rotate(calc(var(--r)*.4));animation-timing-function:cubic-bezier(.5,0,.9,.5)}85%{opacity:1}100%{transform:translateY(var(--fall)) rotate(var(--r));opacity:0}}
+.fx-pcorn{position:fixed;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(120,80,20,.25))}
+.fx-pcorn svg{display:block}.fx-pcorn .pc-seed{display:none;position:absolute;inset:30%;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%,#ffe08a,#e8a325 60%,#a8650f)}
+.fx-pcorn.seed svg{display:none}.fx-pcorn.seed .pc-seed{display:block}
 .fx-heart{position:fixed;color:#ff4d6d;animation:fxHeart 1.3s cubic-bezier(.15,.7,.3,1) var(--d) both;pointer-events:none;text-shadow:0 2px 6px rgba(255,77,109,.35)}
 @keyframes fxHeart{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
 .fx-pop{animation:fxPopA .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxPopA{40%{transform:scale(1.28)}100%{transform:scale(1)}}
@@ -977,7 +979,7 @@ body:has(.policy) .theme-fab{display:none}
 .ptr.land img{animation:fxLand .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxLand{0%{transform:scale(.5) rotate(-90deg)}100%{transform:none}}
 .lock-anim{font-size:56px;display:inline-block;animation:fxLock .9s ease both}@keyframes fxLock{0%{transform:translateY(-8px) rotate(-12deg)}50%{transform:translateY(0) rotate(8deg)}70%{transform:scale(1.15)}100%{transform:none}}
 .fx-seg button{min-width:48px;font-weight:800;font-size:12.5px;letter-spacing:.3px}.fx-lbl small{font-weight:400}@media(max-width:699px){.set-row>.fx-lbl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.35}.fx-lbl small{font-size:12px}}
-@media (prefers-reduced-motion: reduce){.fx-heart,.fx-thumb *,.fx-pc,.fx-pk,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.fx-heart,.fx-thumb *,.fx-pcorn,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1084,6 +1086,7 @@ const FX = {
       ding:    () => this.tone([[1319, 0, .35], [1760, .06, .4]], 'sine', .12),
       click:   () => this.tone([[1800, 0, .03], [900, .05, .05]], 'square', .05),
       thumb:   () => { this.tone([[150, 0, .12, 70]], 'sine', .22); this.tone([[660, .1, .09], [880, .18, .09], [1320, .26, .3]], 'triangle', .14); },
+      pop:     () => { this.tone([[900 + Math.random() * 500, 0, .035, 220]], 'square', .045); this.tone([[180, 0, .05, 90]], 'sine', .08); },
       flame:   () => this.tone([[440, 0, .1], [660, .08, .1], [880, .16, .25]], 'triangle', .14),
     }; try { (S_[k] || (() => {}))(); } catch (e) {}
   },
@@ -1140,15 +1143,47 @@ const FX = {
     const t = document.createElement('div'); t.className = 'fx-thumb'; t.style.left = (cx - z / 2) + 'px'; t.style.top = (cy - z / 2) + 'px';
     t.innerHTML = '<i class="fx-ring"></i><i class="fx-ring r2"></i><span class="fx-tb">👍</span>';
     l.appendChild(t); setTimeout(() => t.remove(), 2000);
-    const K = '<svg viewBox="0 0 40 40" width="100%" height="100%"><g stroke="#e0b450" stroke-width="1.6"><circle cx="14" cy="17" r="9" fill="#fffaf0"/><circle cx="25" cy="14" r="9" fill="#fff6e0"/><circle cx="26" cy="25" r="9" fill="#fffaf0"/><circle cx="14" cy="27" r="8" fill="#fff3d4"/></g><circle cx="20" cy="21" r="4" fill="#f2c14e"/></svg>';
-    for (let i = 0; i < 30; i++) {   // 🍿 화면 전체 여기저기서 팝콘이 톡톡 튀어 올랐다 떨어지듯
-      const o = document.createElement('i'), k = document.createElement('i'), sz = 20 + Math.random() * 20;
-      o.className = 'fx-pc'; k.className = 'fx-pk'; k.innerHTML = K; o.appendChild(k);
-      const px = innerWidth * (.04 + .92 * ((i * .618) % 1)), py = innerHeight * (.12 + Math.random() * .72);
-      o.style.left = (px - sz / 2) + 'px'; o.style.top = (py - sz / 2) + 'px'; o.style.width = o.style.height = sz + 'px';
-      o.style.setProperty('--dx', (Math.random() - .5) * 120 + 'px'); o.style.setProperty('--d', 150 + Math.random() * 800 + 'ms');
-      k.style.setProperty('--up', -(70 + Math.random() * 110) + 'px'); k.style.setProperty('--fall', (60 + Math.random() * 120) + 'px'); k.style.setProperty('--d', o.style.getPropertyValue('--d')); k.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
-      l.insertBefore(o, t); setTimeout(() => o.remove(), 2300); }
+    this.popcorn(t);
+  },
+  /* 🍿 팝콘 — 노란 알갱이가 '톡!' 하고 하얗게 부풀며 튀어 올랐다가 중력으로 떨어짐 (화면 전체 여기저기) */
+  popKernel() {
+    const n = 5 + Math.floor(Math.random() * 3), lobes = [], id = 'pk' + Math.random().toString(36).slice(2, 7);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .6, d = 6 + Math.random() * 5; lobes.push([24 + Math.cos(a) * d, 24 + Math.sin(a) * d, 8 + Math.random() * 5]); }
+    lobes.push([24, 24, 10]);
+    const cir = (f, add) => lobes.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + add).toFixed(1)}" fill="${f}"/>`).join('');
+    const hx = 24 + (Math.random() - .5) * 10, hy = 30 + Math.random() * 6, hr = Math.random() * 60 - 30;
+    return `<svg viewBox="0 0 48 48" width="100%" height="100%"><defs><radialGradient id="${id}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffffb"/><stop offset=".6" stop-color="#fff4d8"/><stop offset="1" stop-color="#efd59a"/></radialGradient></defs>
+      ${cir('#d9b76a', 1.4)}${cir(`url(#${id})`, 0)}
+      ${lobes.slice(0, 3).map(([x, y, r]) => `<circle cx="${(x - r * .3).toFixed(1)}" cy="${(y - r * .35).toFixed(1)}" r="${(r * .32).toFixed(1)}" fill="#fff" opacity=".85"/>`).join('')}
+      <g transform="rotate(${hr.toFixed(0)} ${hx.toFixed(1)} ${hy.toFixed(1)})"><ellipse cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" rx="5.2" ry="3.4" fill="#c27c25" stroke="#8a5212" stroke-width=".9"/><ellipse cx="${(hx - 1.4).toFixed(1)}" cy="${(hy - 1).toFixed(1)}" rx="1.8" ry="1" fill="#f0b45c"/></g></svg>`;
+  },
+  popcorn(before) {
+    const l = this.layer(), W = innerWidth, H = innerHeight, N = 34, P = [], t0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      const el = document.createElement('i'), sz = 24 + Math.random() * 20;
+      el.className = 'fx-pcorn'; el.style.width = el.style.height = sz + 'px';
+      el.innerHTML = '<b class="pc-seed"></b>' + this.popKernel(); el.style.opacity = 0;
+      before && before.parentNode === l ? l.insertBefore(el, before) : l.appendChild(el);
+      P.push({ el, sz, x: W * (.03 + .94 * ((i * .618 + Math.random() * .08) % 1)), y: H * (.15 + Math.random() * .75), vx: (Math.random() - .5) * 260, vy: -(520 + Math.random() * 420),
+        r: Math.random() * 360, vr: (Math.random() - .5) * 900, at: 120 + Math.random() * 1100, st: 0 });
+    }
+    let snd = 0;
+    const tick = now => {
+      const T = now - t0; let live = 0;
+      for (const p of P) {
+        if (p.st === 2) continue; live++;
+        if (T < p.at) continue;
+        if (p.st === 0) { p.st = 1; p.t = T; p.el.style.opacity = 1; if (snd++ < 14) this.play('pop'); }
+        const s = (T - p.t) / 1000, pre = .09;   // 0.09초: 노란 알갱이 → 톡!
+        if (s < pre) { p.el.classList.add('seed'); p.el.style.transform = `translate(${p.x - p.sz / 2}px,${p.y - p.sz / 2}px) scale(.35)`; continue; }
+        p.el.classList.remove('seed');
+        const u = s - pre, g = 1500, x = p.x + p.vx * u, y = p.y + p.vy * u + g * u * u / 2, sc = u < .08 ? .35 + (u / .08) * .95 : u < .16 ? 1.3 - (u - .08) / .08 * .3 : 1;
+        p.el.style.transform = `translate(${x - p.sz / 2}px,${y - p.sz / 2}px) rotate(${p.r + p.vr * u}deg) scale(${sc})`;
+        if (y > H + 60) { p.st = 2; p.el.remove(); }
+      }
+      if (live && T < 4500) requestAnimationFrame(tick); else P.forEach(p => p.el.remove());
+    };
+    requestAnimationFrame(tick);
   },
   pop(el, cls = 'fx-pop') { if (!el || this.calm) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 600); },
   /* 종이비행기 (글 등록) */
@@ -5077,9 +5112,9 @@ async function pushDevices() {
     try { const reg = await Promise.race([swReg(), new Promise(r => setTimeout(() => r(null), 2500))]); const sub = reg && await reg.pushManager.getSubscription(); mine = sub ? sub.endpoint : ''; } catch (e) {}
     box.innerHTML = !list.length ? '<p class="hint" style="text-align:center;padding:16px 0">연결된 기기가 없어요. 이 계정으로는 알림이 가지 않아요.</p>'
       : `<p class="hint" style="margin:0 0 10px">알림은 아래 기기로 모두 보내져요. 지운 앱이나 안 쓰는 브라우저가 남아 있으면 <b>[끊기]</b>를 눌러 주세요.</p>
-        <div class="pd-list">${list.map((d, i) => `<div class="pd-row" data-i="${i}"><div class="pd-info"><b>${esc(d.label || uaName(d.ua))}</b>${d.endpoint === mine ? ' <span class="pd-me">이 기기</span>' : ''}
-            <button type="button" class="pd-edit" data-ren="${i}" aria-label="기기 이름 붙이기" title="기기 이름 붙이기">✏️</button>
-            <small>${d.label ? esc(uaName(d.ua)) + ' · ' : ''}${d.last_used_at ? '마지막 사용 ' + pdDate(d.last_used_at) + ' ' + pdTime(d.last_used_at) : pdDate(d.created_at) + ' 연결'}</small></div>
+        <div class="pd-list">${list.map((d, i) => `<div class="pd-row" data-i="${i}"><div class="pd-info"><b>${esc(d.label || uaName(d.ua))}</b><span class="pd-tags">${d.endpoint === mine ? ' <span class="pd-me">이 기기</span>' : ''}
+            <button type="button" class="pd-edit" data-ren="${i}" aria-label="기기 이름 붙이기" title="기기 이름 붙이기">✏️</button></span>
+            <small>${d.label ? `<span class="pd-ua">${esc(uaName(d.ua))}</span>` : ''}<span class="pd-last">${d.last_used_at ? '마지막 사용 ' + pdDate(d.last_used_at) + ' ' + pdTime(d.last_used_at) : pdDate(d.created_at) + ' 연결'}</span></small></div>
           <button type="button" class="btn sm" data-ep="${esc(d.endpoint)}">끊기</button></div>`).join('')}</div>`;
     box.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => {   // ✏️ → 그 자리에서 이름 입력
       const d = list[+b.dataset.ren], info = b.closest('.pd-info');

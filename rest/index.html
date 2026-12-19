@@ -121,6 +121,7 @@ input,textarea{font-family:var(--bfont)}
 .lp.done .av{opacity:.5;box-shadow:0 1px 0 var(--ink);transform:translateY(2.5px)}
 .ladsvg{width:100%;height:auto;display:block;margin:1.5px 0}
 .pz{margin:0 1.5px;min-height:45px;border:3px solid var(--ink);border-radius:9.5px;background:var(--yel);display:grid;place-items:center;text-align:center;padding:3px 1.5px;font-size:12px;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.board.many .lp .av{width:28px;height:28px;font-size:13px;border-width:2.5px}.board.many .lp .nm{font-size:10.5px}.board.many .pz{font-size:10.5px;border-width:2.5px;margin:0 1px;min-height:40px}.board.many .pz .who{font-size:10px}.board.lots .lp .av{width:25px;height:25px;font-size:12px}.board.lots .lp .nm,.board.lots .pz{font-size:9.5px}.board.lots .pz{padding:2px 0}
 .pz.q{font-family:var(--hfont);font-size:19px}
 .pz.open{background:#fff;border-color:var(--c);box-shadow:inset 0 0 0 2.5px var(--ink);animation:flip .45s ease}
 .pz .who{display:block;font-size:12px;color:var(--slate);margin-top:1.5px}
@@ -156,6 +157,10 @@ input,textarea{font-family:var(--bfont)}
 #v-draw{background:#e3f5ff}
 .slotbox{height:120px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#2fa8e0 0 13px,#46b5ea 13px 25.5px);border:4px solid var(--ink);border-radius:21px;box-shadow:0 5px 0 var(--ink);margin-bottom:17.5px;padding:0 14.5px;position:relative}
 .slotname{background:#fff;border:4px solid var(--ink);border-radius:16px;padding:8px 17.5px 9.5px;font-family:var(--hfont);font-size:clamp(22.5px,7.2vw,33.5px);min-width:66%;text-align:center;box-shadow:0 4px 0 var(--ink);word-break:keep-all}
+.seg.sm button{font-size:13px;padding:6.5px 0}
+.numgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:11px 0 6.5px}
+.numgrid span{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;background:#fff;font-family:var(--hfont);font-size:12.5px;transition:transform .2s}
+.numgrid span.hit{background:var(--c);transform:scale(1.15);box-shadow:0 2px 0 var(--ink);animation:pop2 .45s cubic-bezier(.3,1.7,.5,1)}
 .slotname.pop{animation:pop2 .5s cubic-bezier(.3,1.7,.5,1);background:var(--yel)}
 @keyframes pop2{0%{transform:scale(.6)}100%{transform:scale(1)}}
 textarea.inp{min-height:77px;resize:vertical;line-height:1.4}
@@ -332,7 +337,17 @@ textarea.inp{min-height:77px;resize:vertical;line-height:1.4}
     <div class="slotbox"><div class="slotname" id="slotName">누가 될까?</div></div>
     <div class="panel">
       <div class="ptitle">👥 참가자 <span class="cnt" id="drawCnt"></span></div>
+      <div class="seg sm" id="drawSrc" style="margin-bottom:9.5px"><button data-s="name" class="on">✍️ 이름으로</button><button data-s="num">🔢 번호로</button></div>
       <textarea class="inp" id="drawNames" placeholder="이름을 쉼표나 줄바꿈으로 구분해 입력"></textarea>
+      <div id="numSet" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:center;gap:11px;flex-wrap:wrap">
+          <span style="font-size:14px;font-weight:700">1번 ~</span>
+          <div class="step"><button id="nMinus">−</button><b id="nTot">30</b><button id="nPlus">+</button></div>
+          <span style="font-size:14px;font-weight:700">번까지</span>
+        </div>
+        <div class="numgrid" id="numGrid"></div>
+        <div class="hint" style="text-align:center">번호표·좌석 번호로 뽑을 때 써요 · 최대 99번 · <b>+/−</b> 길게 누르면 빨리 바뀌어요</div>
+      </div>
       <div id="winSet" style="margin-top:11px;display:flex;align-items:center;gap:11px">
         <span style="font-size:13.5px">당첨 인원</span>
         <div class="step"><button id="dMinus">−</button><b id="dN">1</b><button id="dPlus">+</button></div>
@@ -590,11 +605,11 @@ renderMenu();
 /* =========================================================
    2. 사다리타기
 ========================================================= */
-const LCOL=['#ff6b6b','#4dabf7','#ffd43b','#69db7c','#b197fc','#ffa94d','#f783ac','#3bc9db'];
-const LAD={n:store.get('ln',4),names:store.get('lnames',[]),prizes:store.get('lprizes',[]),rungs:[],rows:11,done:{},busy:false};
+const LCOL=['#ff6b6b','#4dabf7','#ffd43b','#69db7c','#b197fc','#ffa94d','#f783ac','#3bc9db','#a9e34b','#d0bfff'],LMAX=10;
+const LAD={n:Math.min(10,store.get('ln',4)),names:store.get('lnames',[]),prizes:store.get('lprizes',[]),rungs:[],rows:11,done:{},busy:false};
 const NS='http://www.w3.org/2000/svg',LW=360,LH=380,LT=6,LB=374;
 function ladDefaults(){
-  for(let i=0;i<8;i++){
+  for(let i=0;i<LMAX;i++){
     if(LAD.names[i]==null)LAD.names[i]=`참가자${i+1}`;
     if(LAD.prizes[i]==null)LAD.prizes[i]=i===0?'☕ 커피쏘기':'통과';
   }
@@ -607,7 +622,7 @@ function renderLadSetup(){
   $$('[data-lp]').forEach(e=>e.oninput=()=>{LAD.prizes[+e.dataset.lp]=e.value;store.set('lprizes',LAD.prizes)});
 }
 $('#lMinus').onclick=()=>{if(LAD.n>2){LAD.n--;store.set('ln',LAD.n);renderLadSetup();beep(500,.04)}};
-$('#lPlus').onclick=()=>{if(LAD.n<8){LAD.n++;store.set('ln',LAD.n);renderLadSetup();beep(700,.04)}};
+$('#lPlus').onclick=()=>{if(LAD.n<LMAX){LAD.n++;store.set('ln',LAD.n);renderLadSetup();beep(700,.04)}else toast('최대 10명까지예요')};
 const lx=i=>LW/LAD.n*(i+.5), ly=r=>34+r*((LB-LT-62)/(LAD.rows-1));
 function genRungs(){
   const n=LAD.n,R=LAD.rows,g=[];
@@ -631,7 +646,7 @@ function trace(i){
 function buildLadder(){
   ladDefaults();genRungs();LAD.done={};LAD.busy=false;
   const n=LAD.n,hide=$('#lHide').checked;
-  const board=$('#ladPlay .board');board.style.setProperty('--n',n);
+  const board=$('#ladPlay .board');board.style.setProperty('--n',n);board.classList.toggle('many',n>7);board.classList.toggle('lots',n>8);
   $('#lNames').innerHTML=Array.from({length:n},(_,i)=>`<button class="lp" data-pl="${i}"><span class="av" style="--c:${LCOL[i]}">${i+1}</span><span class="nm">${esc(LAD.names[i]||'')}</span></button>`).join('');
   $('#lPrizes').innerHTML=Array.from({length:n},(_,i)=>`<div class="pz q" data-pz="${i}">?</div>`).join('');
   const svg=$('#ladSvg');svg.setAttribute('viewBox',`0 0 ${LW} ${LH}`);
@@ -738,16 +753,26 @@ emptyTray();renderHist();
 /* =========================================================
    4. 랜덤 뽑기
 ========================================================= */
-let drawMode='win',drawK=store.get('dk',1),drawBusy=false;
+let drawMode='win',drawK=store.get('dk',1),drawBusy=false,drawSrc=store.get('dsrc','name'),numTot=Math.min(99,Math.max(2,store.get('dnum',30)));
 $('#drawNames').value=store.get('dnames','유일한, 호미리, 유재라, 서재필, 유특한, 유명한');
-const getNames=()=>[...new Set($('#drawNames').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean))];
+const getNames=()=>drawSrc==='num'?Array.from({length:numTot},(_,i)=>`${i+1}번`):[...new Set($('#drawNames').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean))];
+function renderNumGrid(win){
+  win=win||[];$('#numGrid').innerHTML=Array.from({length:numTot},(_,i)=>{const k=win.indexOf(`${i+1}번`);return `<span class="${k>=0?'hit':''}" ${k>=0?`style="--c:${PAL[k%PAL.length]}"`:''}>${i+1}</span>`}).join('');
+}
 function syncDraw(){
+  $$('#drawSrc button').forEach(x=>x.classList.toggle('on',x.dataset.s===drawSrc));
+  $('#drawNames').style.display=drawSrc==='num'?'none':'';$('#numSet').style.display=drawSrc==='num'?'block':'none';
+  $('#nTot').textContent=numTot;if(drawSrc==='num')renderNumGrid();
   const n=getNames().length;$('#drawCnt').textContent=`${n}명`;
   drawK=Math.max(1,Math.min(drawK,Math.max(1,n-1)));$('#dN').textContent=drawK;store.set('dk',drawK);
   $('#winSet').style.display=drawMode==='win'?'flex':'none';
   $('#drawBtn').textContent=drawMode==='win'?'뽑기 시작! ✨':'순서 정하기! 🔢';
 }
 $('#drawNames').addEventListener('input',()=>{store.set('dnames',$('#drawNames').value);syncDraw()});
+$$('#drawSrc button').forEach(b=>b.onclick=()=>{if(drawBusy)return;drawSrc=b.dataset.s;store.set('dsrc',drawSrc);syncDraw();beep(600,.04)});
+const numStep=d=>{const v=Math.min(99,Math.max(2,numTot+d));if(v===numTot)return;numTot=v;store.set('dnum',numTot);syncDraw();beep(500+numTot*4,.03)};
+[['#nMinus',-1],['#nPlus',1]].forEach(([id,d])=>{const b=$(id);let tm,iv;const stop=()=>{clearTimeout(tm);clearInterval(iv)};
+  b.onpointerdown=e=>{e.preventDefault();numStep(d);tm=setTimeout(()=>iv=setInterval(()=>numStep(d),70),380)};b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault()});
 $('#dMinus').onclick=()=>{drawK--;syncDraw();beep(500,.04)};
 $('#dPlus').onclick=()=>{drawK++;syncDraw();beep(700,.04)};
 $$('#drawSeg button').forEach(b=>b.onclick=()=>{if(drawBusy)return;$$('#drawSeg button').forEach(x=>x.classList.toggle('on',x===b));drawMode=b.dataset.m;syncDraw();beep(600,.04)});
@@ -766,13 +791,14 @@ function roll(pool){
 $('#drawBtn').onclick=async()=>{
   if(drawBusy)return;
   const names=getNames();if(names.length<2){toast('참가자를 2명 이상 입력해주세요');return}
+  if(drawSrc==='num')renderNumGrid();
   drawBusy=true;$('#drawBtn').disabled=true;
   const list=$('#drawRes');list.innerHTML='';$('#drawResPanel').style.display='block';
   if(drawMode==='win'){
     $('#drawResTitle').textContent='🏆 당첨자';
     let pool=names.slice();const win=[];const medal=['🥇','🥈','🥉'];
     for(let k=0;k<drawK;k++){
-      const w=await roll(pool);pool=pool.filter(x=>x!==w);win.push(w);
+      const w=await roll(pool);pool=pool.filter(x=>x!==w);win.push(w);if(drawSrc==='num')renderNumGrid(win);
       list.insertAdjacentHTML('beforeend',`<li><span class="no" style="--c:${PAL[k%PAL.length]}">${k+1}</span>${esc(w)} ${medal[k]||'🎉'}</li>`);
     }
     fanfare();confetti();
