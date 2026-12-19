@@ -942,13 +942,16 @@ body:has(.policy) .theme-fab{display:none}
 .fx-chip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 18px 9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:auto;white-space:nowrap;max-width:92vw}
 .fx-chip.on{transform:translate(-50%,0)}.fx-chip span:last-child{overflow:hidden;text-overflow:ellipsis}.fx-chip-e{font-size:24px}
 .a-pulse{animation:fxPulse .9s ease 2}@keyframes fxPulse{50%{transform:scale(1.35)}}
-.fx-thumb{position:fixed;width:150px;height:150px;pointer-events:none;display:grid;place-items:center}
-.fx-tb{font-size:112px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxThumb 1.6s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 80%}
-@keyframes fxThumb{0%{transform:scale(.2) rotate(-35deg);opacity:0}16%{transform:scale(1.3) rotate(12deg);opacity:1}26%{transform:scale(.92) rotate(-6deg)}36%{transform:scale(1.12) rotate(4deg)}46%{transform:scale(1) rotate(0)}74%{transform:translateY(-10px) scale(1.04);opacity:1}100%{transform:translateY(-90px) scale(.7);opacity:0}}
+.fx-thumb{position:fixed;width:225px;height:225px;pointer-events:none;display:grid;place-items:center}
+.fx-tb{font-size:168px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxThumb 1.9s ease-in-out both;transform-origin:50% 85%}
+@keyframes fxThumb{0%{transform:scale(.2) rotate(-35deg);opacity:0}12%{transform:scale(1.25) rotate(0);opacity:1}20%{transform:scale(1) rotate(-16deg)}29%{transform:rotate(14deg)}38%{transform:rotate(-12deg)}47%{transform:rotate(10deg)}56%{transform:rotate(-7deg)}65%{transform:rotate(5deg)}74%{transform:translateY(-6px) rotate(0) scale(1.05);opacity:1}100%{transform:translateY(-110px) scale(.7);opacity:0}}
 .fx-tl{position:absolute;bottom:-6px;font-size:22px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff922b,#e8590c);padding:3px 14px;border-radius:99px;box-shadow:0 6px 14px rgba(232,89,12,.4);letter-spacing:1px;animation:fxTl 1.6s ease both}
 @keyframes fxTl{0%,14%{transform:scale(0);opacity:0}24%{transform:scale(1.25);opacity:1}34%{transform:scale(1)}74%{transform:translateY(-10px);opacity:1}100%{transform:translateY(-90px) scale(.8);opacity:0}}
-.fx-ring{position:absolute;inset:15px;border-radius:50%;border:5px solid #ff922b;animation:fxRing .8s ease-out .18s both}.fx-ring.r2{border-color:#ffd43b;border-width:3px;animation-delay:.34s}
+.fx-ring{position:absolute;inset:22px;border-radius:50%;border:6px solid #ff922b;animation:fxRing .8s ease-out .18s both}.fx-ring.r2{border-color:#ffd43b;border-width:3px;animation-delay:.34s}
 @keyframes fxRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.fx-pc{position:fixed;pointer-events:none;animation:fxPcX 1.2s linear var(--d) both}.fx-pk{display:block;width:100%;height:100%;animation:fxPcY 1.2s var(--d) both}
+@keyframes fxPcX{0%{transform:translateX(0)}100%{transform:translateX(var(--dx))}}
+@keyframes fxPcY{0%{transform:translateY(0) scale(.1) rotate(0);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.4,1)}8%{transform:translateY(calc(var(--up)*.3)) scale(1.25);opacity:1}40%{transform:translateY(var(--up)) scale(1) rotate(calc(var(--r)*.4));animation-timing-function:cubic-bezier(.5,0,.9,.5)}85%{opacity:1}100%{transform:translateY(var(--fall)) rotate(var(--r));opacity:0}}
 .fx-heart{position:fixed;color:#ff4d6d;animation:fxHeart 1.3s cubic-bezier(.15,.7,.3,1) var(--d) both;pointer-events:none;text-shadow:0 2px 6px rgba(255,77,109,.35)}
 @keyframes fxHeart{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
 .fx-pop{animation:fxPopA .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxPopA{40%{transform:scale(1.28)}100%{transform:scale(1)}}
@@ -958,8 +961,8 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes fxPlane{0%{transform:translate(0,0) rotate(var(--rot)) scale(.9);opacity:0}8%{opacity:1}
   50%{transform:translate(calc(var(--tx) * .5),calc(var(--ty) * .5)) rotate(var(--rot)) scale(1)}
   92%{opacity:1}100%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(.85);opacity:0}}
-.fx-bubble{position:fixed;width:120px;height:120px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.22));animation:fxBubble 1.8s cubic-bezier(.2,.9,.3,1) both;z-index:10000}
-@keyframes fxBubble{0%{transform:translateY(30px) scale(.2) rotate(-10deg);opacity:0}18%{transform:translateY(0) scale(1.12) rotate(4deg);opacity:1}30%{transform:translateY(-8px) scale(1) rotate(-2deg)}75%{transform:translateY(-120px) rotate(3deg);opacity:1}100%{transform:translateY(-200px) scale(.85) rotate(0);opacity:0}}
+.fx-bubble{position:fixed;width:180px;height:180px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.22));animation:fxBubble 1.8s cubic-bezier(.2,.9,.3,1) both;z-index:10000}
+@keyframes fxBubble{0%{transform:translateY(30px) scale(.2) rotate(-10deg);opacity:0}18%{transform:translateY(0) scale(1.12) rotate(4deg);opacity:1}30%{transform:translateY(-8px) scale(1) rotate(-2deg)}75%{transform:translateY(-160px) rotate(3deg);opacity:1}100%{transform:translateY(-260px) scale(.85) rotate(0);opacity:0}}
 .fx-bubble circle{animation:fxDot .6s ease-in-out infinite;transform-box:fill-box}.fx-bubble .d2{animation-delay:.15s}.fx-bubble .d3{animation-delay:.3s}@keyframes fxDot{50%{transform:translateY(-6px)}}
 .fx-bubble.calm{animation:fxPlaneCalm 1.6s ease both}.fx-bubble.calm circle{animation:none}
 .fx-fly{position:fixed;font-size:28px;animation:fxFly .65s cubic-bezier(.5,-.3,.7,1) both}
@@ -973,7 +976,7 @@ body:has(.policy) .theme-fab{display:none}
 .ptr.land img{animation:fxLand .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxLand{0%{transform:scale(.5) rotate(-90deg)}100%{transform:none}}
 .lock-anim{font-size:56px;display:inline-block;animation:fxLock .9s ease both}@keyframes fxLock{0%{transform:translateY(-8px) rotate(-12deg)}50%{transform:translateY(0) rotate(8deg)}70%{transform:scale(1.15)}100%{transform:none}}
 .fx-seg button{min-width:48px;font-weight:800;font-size:12.5px;letter-spacing:.3px}.fx-lbl small{font-weight:400}@media(max-width:699px){.set-row>.fx-lbl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.35}.fx-lbl small{font-size:12px}}
-@media (prefers-reduced-motion: reduce){.fx-heart,.fx-thumb *,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.fx-heart,.fx-thumb *,.fx-pc,.fx-pk,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1131,17 +1134,19 @@ const FX = {
   /* 따봉! (좋아요) — 버튼 위로 큰 엄지가 꾹→팡 튀어오르고 작은 따봉·반짝이가 사방으로 */
   thumbs(btn) {
     if (!btn) return; this.pop(btn); this.play('thumb'); this.vib([18, 40, 30]); if (this.calm) return;
-    const r = btn.getBoundingClientRect(), l = this.layer(), z = 150;
+    const r = btn.getBoundingClientRect(), l = this.layer(), z = 225;
     const cx = Math.min(Math.max(r.left + r.width / 2, z / 2 + 10), innerWidth - z / 2 - 10), cy = Math.max(r.top - z * .55, z / 2 + 20);
     const t = document.createElement('div'); t.className = 'fx-thumb'; t.style.left = (cx - z / 2) + 'px'; t.style.top = (cy - z / 2) + 'px';
-    t.innerHTML = '<i class="fx-ring"></i><i class="fx-ring r2"></i><span class="fx-tb">👍</span><b class="fx-tl">따봉!</b>';
-    l.appendChild(t); setTimeout(() => t.remove(), 1700);
-    for (let i = 0; i < 16; i++) { const h = document.createElement('i'); h.className = 'fx-heart'; h.textContent = i % 3 === 2 ? '✨' : '👍';
-      const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7, dist = 110 + Math.random() * 120;
-      h.style.left = (cx - 14) + 'px'; h.style.top = (cy - 10) + 'px';
-      h.style.setProperty('--dx', Math.cos(a) * dist + 'px'); h.style.setProperty('--dy', Math.sin(a) * dist + 'px');
-      h.style.setProperty('--d', 260 + i * 22 + 'ms'); h.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); h.style.fontSize = (20 + Math.random() * 16) + 'px';
-      l.appendChild(h); setTimeout(() => h.remove(), 1900); }
+    t.innerHTML = '<i class="fx-ring"></i><i class="fx-ring r2"></i><span class="fx-tb">👍</span>';
+    l.appendChild(t); setTimeout(() => t.remove(), 2000);
+    const K = '<svg viewBox="0 0 40 40" width="100%" height="100%"><g stroke="#e0b450" stroke-width="1.6"><circle cx="14" cy="17" r="9" fill="#fffaf0"/><circle cx="25" cy="14" r="9" fill="#fff6e0"/><circle cx="26" cy="25" r="9" fill="#fffaf0"/><circle cx="14" cy="27" r="8" fill="#fff3d4"/></g><circle cx="20" cy="21" r="4" fill="#f2c14e"/></svg>';
+    for (let i = 0; i < 22; i++) {   // 🍿 팝콘이 톡톡 튀어 올랐다 떨어지듯
+      const o = document.createElement('i'), k = document.createElement('i'), sz = 18 + Math.random() * 18, side = (Math.random() - .5);
+      o.className = 'fx-pc'; k.className = 'fx-pk'; k.innerHTML = K; o.appendChild(k);
+      o.style.left = (cx - sz / 2) + 'px'; o.style.top = (cy - sz / 2) + 'px'; o.style.width = o.style.height = sz + 'px';
+      o.style.setProperty('--dx', (side < 0 ? -1 : 1) * (40 + Math.random() * 200) + 'px'); o.style.setProperty('--d', 200 + Math.random() * 700 + 'ms');
+      k.style.setProperty('--up', -(90 + Math.random() * 170) + 'px'); k.style.setProperty('--fall', (120 + Math.random() * 160) + 'px'); k.style.setProperty('--d', o.style.getPropertyValue('--d')); k.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      l.appendChild(o); setTimeout(() => o.remove(), 2200); }
   },
   pop(el, cls = 'fx-pop') { if (!el || this.calm) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 600); },
   /* 종이비행기 (글 등록) */
@@ -1160,7 +1165,7 @@ const FX = {
   bubble(from) {
     this.play('ding'); this.vib(15);
     const r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : { left: innerWidth - 90, top: innerHeight * .6, width: 50, height: 50 };
-    const z = 120, b = document.createElement('div'); b.className = 'fx-bubble' + (this.calm ? ' calm' : '');
+    const z = 180, b = document.createElement('div'); b.className = 'fx-bubble' + (this.calm ? ' calm' : '');
     b.innerHTML = '<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M20 14h80a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14H58L34 108l4-20H20A14 14 0 0 1 6 74V28a14 14 0 0 1 14-14Z" fill="#fff" stroke="#1d5f3a" stroke-width="5" stroke-linejoin="round"/><circle class="d1" cx="38" cy="51" r="7" fill="#1d5f3a"/><circle class="d2" cx="60" cy="51" r="7" fill="#1d5f3a"/><circle class="d3" cx="82" cy="51" r="7" fill="#1d5f3a"/></svg>';
     const x = Math.min(Math.max(r.left + r.width / 2 - z * .75, 8), innerWidth - z - 8), y = Math.min(r.top - z * .5, innerHeight - z - 20);
     b.style.left = x + 'px'; b.style.top = y + 'px';
