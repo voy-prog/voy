@@ -72,6 +72,8 @@ h1{font-size:20px;margin:0 0 4px}
 .chip .rk{display:inline-block;min-width:14px;margin-right:4px;font-size:11px;opacity:.7}
 .ntbl th.srt{cursor:pointer;user-select:none;white-space:nowrap}.ntbl th.srt i{font-style:normal;font-size:10px;margin-left:3px;color:var(--sub);opacity:.6}.ntbl th.srt.on{color:var(--pri)}.ntbl th.srt.on i{opacity:1;color:var(--pri)}
 .ntbl td.st,.ntbl th.st{width:30px;text-align:center;padding-left:4px;padding-right:2px}
+.star.spin{animation:starSpin .55s cubic-bezier(.2,1.6,.4,1)}@keyframes starSpin{0%{transform:scale(.5) rotate(-180deg)}70%{transform:scale(1.35) rotate(15deg)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){.star.spin{animation:none}}
 .star{border:0;background:none;cursor:pointer;font-size:19px;line-height:1;color:#c9cdd3;padding:0 2px}.star.on{color:#f5b301}
 .nfilt{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;margin-left:8px;font-weight:600;color:var(--sub);cursor:pointer}
 .nev{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.nev .em{margin:0;font-size:11px;display:inline-flex;align-items:center;gap:1px;color:var(--ink)}
@@ -1495,6 +1497,7 @@ function renderNList(L, total, title){
      }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); });
   $("nRes").querySelectorAll(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const on = favToggle(NLIST[+b.dataset.s]); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
+    if(on){ b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); try{ if(!matchMedia("(prefers-reduced-motion: reduce)").matches && navigator.vibrate) navigator.vibrate(12); }catch(e){} }
     if(!$("nOut").innerHTML.trim()) drawList(NFAVONLY ? NLIST.filter(isFav) : NLIST);   // 지도에 노란 별 바로 반영
     if(title === "★ 즐겨찾기" && !on){ const it = NLIST[+b.dataset.s]; renderNList(NLIST.filter(x => x !== it), 0, title); drawList(NLIST); } });
   $("nRes").querySelectorAll("th[data-sk]").forEach(h => h.onclick = () => { const k = h.dataset.sk;
