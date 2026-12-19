@@ -2981,7 +2981,7 @@ async function maybeShowPopups() {
     if (list.length) setTimeout(() => showPopups(list), 300);
   } catch (e) {}
 }
-function refreshQL() { const r = document.getElementById('qlRail'), s = document.getElementById('qlStrip'); if (r) r.innerHTML = QL.railHTML(); if (s) s.innerHTML = QL.stripHTML(); try { Badge.setQL(QL.newCount()); } catch (e) {} }
+function refreshQL() { const r = document.getElementById('qlRail'), s = document.getElementById('qlStrip'); if (r) r.innerHTML = r._h = QL.railHTML(); if (s) s.innerHTML = s._h = QL.stripHTML(); try { Badge.setQL(QL.newCount()); } catch (e) {} }
 
 /* ---------------- 앱 아이콘 설치 (PWA) — 브라우저마다 가장 짧은 방법으로 ----------------
    · Chrome / Edge / 삼성인터넷 (안드로이드·PC): [설치] 한 번 → 브라우저 확인창 → 끝 (메뉴 안 열어도 됨)
@@ -3239,7 +3239,7 @@ function route() {
   if (S.me && needAppGate()) return renderGate();
   const h = location.hash.replace(/^#\/?/, '') || 'feed';
   const [view, arg] = h.split('/');
-  document.documentElement.dataset.view = view;   // 모바일 글 보기: 바로가기 줄 숨김 (CSS)
+  S.prevView = document.documentElement.dataset.view; document.documentElement.dataset.view = view;   // 모바일 글 보기: 바로가기 줄 숨김 (CSS)
   window.scrollTo(0, 0);
   if (S.me) API.touchMenu({ post: '글 보기', write: '글쓰기', edit: '글 수정', rank: '랭킹', me: '내 정보', guide: '이용 안내', privacy: '개인정보 안내', myposts: '내가 쓴 글', review: 'Voice 심사', research: 'VOY Research' }[view] || '피드');
   if (view === 'post' && arg) return viewPost(arg);
@@ -3276,23 +3276,39 @@ async function switchRoom(org) {
   if (location.hash === '#/feed' || !location.hash) route(); else location.hash = '#/feed';
   maybeShowPopups();
 }
+/* 잠깐(3분) 기억해 두는 서버 응답 — 같은 메뉴를 다시 열 때 기다리지 않게 */
+const MEMO = {};
+function memo(k, fn, ttl = 180e3) { const m = MEMO[k]; if (m && Date.now() - m.t < ttl) return m.p; const p = fn(); MEMO[k] = { t: Date.now(), p }; p.catch(() => delete MEMO[k]); return p; }
 function shell(inner, tab, fab = true) {
   const me = S.me; document.body.classList.add('has-bnav');
-  root.innerHTML = `<div class="app">
-    <header class="top"><div class="top-row">
-      <div class="brand" data-act="home"><img class="logo-img" src="icons/voy-mark.png?v=2" alt="VOY"><div class="brand-txt"><small>Voice of</small><b>YUHAN</b></div></div>
+  const top = `<div class="brand" data-act="home"><img class="logo-img" src="icons/voy-mark.png?v=2" alt="VOY"><div class="brand-txt"><small>Voice of</small><b>YUHAN</b></div></div>
       ${roomSwitchHTML()}
       <div class="top-pill" data-act="go" data-to="#/me" title="${monthLabel(curMonth())} 이달의 닉네임 · 내 정보"><span class="tp-m">20${curMonth().slice(0, 2)}.${+curMonth().slice(2)}월</span><b>${esc(me.nickname)}</b></div>
-</div>
-      <nav class="ql-strip" id="qlStrip" aria-label="바로가기">${QL.stripHTML()}</nav>
+`, strip = QL.stripHTML(), rail = QL.railHTML(), fabHTML = fab ? `<button class="fab ${tab === 'feed' ? '' : 'sm'}" data-act="go" data-to="#/write" aria-label="글쓰기">${I('pen', 26)}</button>` : '';
+  /* ⚡ 메뉴 이동 때 화면 전체를 다시 만들지 않고 가운데(본문)만 바꿈 → 머리·바로가기 아이콘·아래 메뉴는 그대로 (깜빡임·버벅임 줄임) */
+  const app = root.firstElementChild, main = app && app.classList.contains('app') && app.dataset.uid === String(me.id) ? app.querySelector('#main') : null;
+  if (main) {
+    const set = (el, h) => { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
+    set(app.querySelector('.top-row'), top); set(document.getElementById('qlStrip'), strip); set(document.getElementById('qlRail'), rail);
+    main.innerHTML = inner;
+    const f = app.querySelector(':scope > .fab'), fk = fab ? tab : '-';
+    if (!f || f.dataset.k !== fk) { if (f) f.remove(); if (fab) { app.querySelector('.cols').insertAdjacentHTML('afterend', fabHTML); app.querySelector(':scope > .fab').dataset.k = fk; } }
+    app.querySelectorAll('.bnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + tab));
+    return;
+  }
+  root.innerHTML = `<div class="app" data-uid="${esc(String(me.id))}">
+    <header class="top"><div class="top-row">${top}</div>
+      <nav class="ql-strip" id="qlStrip" aria-label="바로가기">${strip}</nav>
     </header>
-    <div class="cols"><main id="main">${inner}</main><aside class="ql-rail" id="qlRail" aria-label="바로가기">${QL.railHTML()}</aside></div>
-    ${fab ? `<button class="fab ${tab === 'feed' ? '' : 'sm'}" data-act="go" data-to="#/write" aria-label="글쓰기">${I('pen', 26)}</button>` : ''}
+    <div class="cols"><main id="main">${inner}</main><aside class="ql-rail" id="qlRail" aria-label="바로가기">${rail}</aside></div>
+    ${fabHTML}
     <nav class="bnav">
       <a href="#/feed" class="${tab === 'feed' ? 'on' : ''}">${I('home', 22)}피드</a>
       <a href="#/rank" class="${tab === 'rank' ? 'on' : ''}">${I('trophy', 22)}랭킹</a>
       <a href="#/me" class="${tab === 'me' ? 'on' : ''}">${I('user', 22)}내 정보</a>
     </nav></div>`;
+  const ap = root.firstElementChild; ap.querySelector('.top-row')._h = top; ap.querySelector('#qlStrip')._h = strip; ap.querySelector('#qlRail')._h = rail;
+  const f = ap.querySelector(':scope > .fab'); if (f) f.dataset.k = tab;
 }
 
 /* 소속 표시: 모든 글(관리자 글 포함)의 소속은 통합관리자(admin) 화면에만 — 서버도 다른 사람에게는 값을 보내지 않음 */
@@ -3794,29 +3810,37 @@ function viewFeed() {
   document.getElementById('fqGo').onclick = goNow;
   q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); goNow(); } });
   document.getElementById('fmonth').onchange = e => { f.month = e.target.value; loadFeed(true); };
-  loadFeed(true); loadReviewBanner();
+  const key = [f.board, f.month, f.q, API.room].join('|');
+  if (f.items.length && f.key === key && Date.now() - (f.at || 0) < 5 * 60e3) { feedPaint(); if (S.prevView === 'post') requestAnimationFrame(() => { if (f.y) window.scrollTo(0, f.y); });   /* 글 보고 돌아오면 보던 자리로 */ setTimeout(() => loadFeed(true, true), 400); }   // ⚡ 방금 본 피드는 바로 보여주고 뒤에서 조용히 새로고침
+  else loadFeed(true);
+  loadReviewBanner();
 }
-async function loadFeed(reset) {
+addEventListener('scroll', () => { if (document.documentElement.dataset.view === 'feed' && S.feed) S.feed.y = scrollY; }, { passive: true });
+function feedPaint() {
+  const f = S.feed, pe = document.getElementById('pinned'), le = document.getElementById('list'), me = document.getElementById('more');
+  if (!le) return;
+  pe.innerHTML = f.pinned.map(cardHTML).join('');
+  le.innerHTML = f.items.length ? f.items.map(cardHTML).join('') : `<div class="empty">${f.q ? '검색 결과가 없어요' : '아직 글이 없어요.<br>첫 번째 목소리를 들려주세요!'}</div>`;
+  me.innerHTML = f.done ? '' : `<button class="btn more-btn" data-act="more">더 보기</button>`;
+}
+async function loadFeed(reset, quiet) {
   const f = S.feed;
   const seq = f.seq = (f.seq || 0) + 1;   // 동시에 두 번 불리면(화면 전환·새로고침이 겹칠 때) 늦게 도착한 이전 요청은 버림 → 같은 글이 두 번 보이던 문제 방지
+  const keep = quiet && f.items.length > PAGE ? f.items.length : 0;   // 조용한 새로고침: '더 보기'로 펼쳐 둔 만큼 다시 가져옴
   if (reset) { f.offset = 0; f.items = []; f.done = false; }
   try {
     const showPins = f.showPinned && !f.q && (!f.board || boardOf(f.board).admin_only);
     const [pins, rows] = await Promise.all([
       reset && showPins ? API.listPosts({ pinned: true, board: f.board, limit: 5 }) : Promise.resolve(reset ? [] : f.pinned),
-      API.listPosts({ pinned: false, month: f.month, board: f.board, q: f.q, limit: PAGE, offset: f.offset })
+      API.listPosts({ pinned: false, month: f.month, board: f.board, q: f.q, limit: keep || PAGE, offset: f.offset })
     ]);
     if (seq !== f.seq) return;
     const seen = new Set(f.items.map(x => x.id));
-    f.pinned = pins; f.items = f.items.concat(rows.filter(x => !seen.has(x.id))); f.offset += rows.length; f.done = rows.length < PAGE;
+    f.pinned = pins; f.items = f.items.concat(rows.filter(x => !seen.has(x.id))); f.offset += rows.length; f.done = rows.length < (keep || PAGE); f.key = [f.board, f.month, f.q, API.room].join('|'); f.at = Date.now();
     Object.assign(S.react, await API.myReactions([...pins, ...rows].map(p => p.id)));
   } catch (e) { toast(friendly(e), 'err'); }
   if (seq !== f.seq) return;
-  const pe = document.getElementById('pinned'), le = document.getElementById('list'), me = document.getElementById('more');
-  if (!le) return;
-  pe.innerHTML = f.pinned.map(cardHTML).join('');
-  le.innerHTML = f.items.length ? f.items.map(cardHTML).join('') : `<div class="empty">${f.q ? '검색 결과가 없어요' : '아직 글이 없어요.<br>첫 번째 목소리를 들려주세요!'}</div>`;
-  me.innerHTML = f.done ? '' : `<button class="btn more-btn" data-act="more">더 보기</button>`;
+  const y = scrollY; feedPaint(); if (quiet && y) window.scrollTo(0, y);
 }
 
 /* ---------------- 상세 ---------------- */
@@ -4498,11 +4522,11 @@ async function viewRank() {
   const target = prevMonth(curMonth());
   shell(`<div class="page voice"><div id="vbody"><div class="loading">불러오는 중…</div></div></div>`, 'rank');
   let months = [];
-  try { months = await API.voiceAwardMonths(); } catch (e) {}
+  try { months = await memo('vam', () => API.voiceAwardMonths()); } catch (e) {}
   const opts = [...new Set([target, ...months])].sort().reverse();
   const mk = RANK.month && opts.includes(RANK.month) ? RANK.month : target;
   let list = [];
-  try { list = await API.voiceAwardsPublic(mk); } catch (e) {}
+  try { list = await memo('vap' + mk, () => API.voiceAwardsPublic(mk)); } catch (e) {}
   const el = document.getElementById('vbody'); if (!el) return;
   const pub = list.length > 0, w = S.settings.score, admin = isAdminRole(S.me.role);
   const ad = voiceAnnounceDate(mk), adTxt = `${ad.getUTCDate()}일(${'일월화수목금토'[ad.getUTCDay()]})`, am = +nextMonth(mk).slice(2), tm = +mk.slice(2);
@@ -4628,8 +4652,9 @@ function meRoleLabel(me) {
   return k === 'admin' ? 'ETC·OTC 통합관리자' : k === 'cross' ? 'ETC·OTC 총괄자' : k === 'e_admin' ? 'ETC 서브관리자' : k === 'o_admin' ? 'OTC 서브관리자'
     : me.role === 'admin' ? `${ORG_NAME[orgOf(me)]} 관리자` : `${ORG_NAME[orgOf(me)]} 회원`;
 }
-async function viewMe() {
-  const me = S.me = await API.me().catch(() => S.me);
+async function viewMe(fresh) {
+  if (!fresh) API.me().then(m => { if (!m || location.hash !== '#/me') return; const J = x => JSON.stringify(x, (k, v) => /^last_|_at$/.test(k) ? undefined : v), a = J(S.me), b = J(m); S.me = m; if (a !== b) viewMe(true); }).catch(() => {});   // ⚡ 먼저 바로 보여주고 최신 정보는 뒤에서
+  const me = S.me;
   const changed = me.nickname_month === curMonth(), pref = themePref();
   shell(`<div class="page">
     ${me.status === 'blocked' ? `<div class="blocked">관리자에 의해 글쓰기·댓글이 제한된 계정입니다.</div>` : ''}
