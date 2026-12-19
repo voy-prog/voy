@@ -946,7 +946,8 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes fxHeart{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}
 .fx-pop{animation:fxPopA .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxPopA{40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .fx-gulp{animation:fxGulp .5s ease}@keyframes fxGulp{30%{transform:scale(1.12)}60%{transform:scale(.96)}100%{transform:none}}
-.fx-plane{position:fixed;font-size:90px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxPlane 2.7s ease-in-out both}
+.fx-plane{position:fixed;width:90px;height:90px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:fxPlane 2.7s ease-in-out both;z-index:10000}
+.fx-plane.calm{left:50%!important;top:40%!important;margin:-45px 0 0 -45px;animation:fxPlaneCalm 1.6s ease both}@keyframes fxPlaneCalm{0%,100%{opacity:0}20%,75%{opacity:1}}
 @keyframes fxPlane{0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}
   10%{transform:translate(-14px,14px) rotate(-4deg) scale(1);opacity:1}
   40%{transform:translate(var(--mx),var(--my)) rotate(-10deg) scale(1.05)}
@@ -963,7 +964,7 @@ body:has(.policy) .theme-fab{display:none}
 .ptr.land img{animation:fxLand .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxLand{0%{transform:scale(.5) rotate(-90deg)}100%{transform:none}}
 .lock-anim{font-size:56px;display:inline-block;animation:fxLock .9s ease both}@keyframes fxLock{0%{transform:translateY(-8px) rotate(-12deg)}50%{transform:translateY(0) rotate(8deg)}70%{transform:scale(1.15)}100%{transform:none}}
 .fx-seg button{min-width:44px;font-weight:700}
-@media (prefers-reduced-motion: reduce){.fx-heart,.fx-plane,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.fx-heart,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1128,9 +1129,10 @@ const FX = {
   pop(el, cls = 'fx-pop') { if (!el || this.calm) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 600); },
   /* 종이비행기 (글 등록) */
   plane(from) {
-    this.play('whoosh'); this.vib(15); if (this.calm) return;
-    const r = (from && from.getBoundingClientRect()) || { left: innerWidth / 2, top: innerHeight - 80, width: 0, height: 0 };
-    const p = document.createElement('div'); p.className = 'fx-plane'; p.textContent = '✈️';
+    this.play('whoosh'); this.vib(15);
+    const r = (from && from.isConnected && from.getBoundingClientRect && from.getBoundingClientRect().width) ? from.getBoundingClientRect() : { left: innerWidth / 2 - 30, top: innerHeight - 160, width: 60, height: 40 };
+    const p = document.createElement('div'); p.className = 'fx-plane' + (this.calm ? ' calm' : '');
+    p.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M6 46 94 8 64 92 46 60Z" fill="#fff" stroke="#1d5f3a" stroke-width="3.5" stroke-linejoin="round"/><path d="M94 8 46 60 40 86 30 54Z" fill="#dcefe3" stroke="#1d5f3a" stroke-width="3.5" stroke-linejoin="round"/><path d="M94 8 46 60" stroke="#1d5f3a" stroke-width="2.5"/></svg>';
     const sx = Math.min(Math.max(r.left + r.width / 2 - 45, 10), innerWidth - 100), sy = Math.min(r.top + r.height / 2 - 45, innerHeight - 110);
     p.style.left = sx + 'px'; p.style.top = sy + 'px';
     p.style.setProperty('--tx', (innerWidth - sx - 130) + 'px'); p.style.setProperty('--ty', (90 - sy) + 'px');   // 오른쪽 위에서 잠깐 보였다가
