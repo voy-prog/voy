@@ -942,6 +942,13 @@ body:has(.policy) .theme-fab{display:none}
 .fx-chip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 18px 9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:auto;white-space:nowrap;max-width:92vw}
 .fx-chip.on{transform:translate(-50%,0)}.fx-chip span:last-child{overflow:hidden;text-overflow:ellipsis}.fx-chip-e{font-size:24px}
 .a-pulse{animation:fxPulse .9s ease 2}@keyframes fxPulse{50%{transform:scale(1.35)}}
+.fx-thumb{position:fixed;width:150px;height:150px;pointer-events:none;display:grid;place-items:center}
+.fx-tb{font-size:112px;line-height:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));animation:fxThumb 1.6s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 80%}
+@keyframes fxThumb{0%{transform:scale(.2) rotate(-35deg);opacity:0}16%{transform:scale(1.3) rotate(12deg);opacity:1}26%{transform:scale(.92) rotate(-6deg)}36%{transform:scale(1.12) rotate(4deg)}46%{transform:scale(1) rotate(0)}74%{transform:translateY(-10px) scale(1.04);opacity:1}100%{transform:translateY(-90px) scale(.7);opacity:0}}
+.fx-tl{position:absolute;bottom:-6px;font-size:22px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff922b,#e8590c);padding:3px 14px;border-radius:99px;box-shadow:0 6px 14px rgba(232,89,12,.4);letter-spacing:1px;animation:fxTl 1.6s ease both}
+@keyframes fxTl{0%,14%{transform:scale(0);opacity:0}24%{transform:scale(1.25);opacity:1}34%{transform:scale(1)}74%{transform:translateY(-10px);opacity:1}100%{transform:translateY(-90px) scale(.8);opacity:0}}
+.fx-ring{position:absolute;inset:15px;border-radius:50%;border:5px solid #ff922b;animation:fxRing .8s ease-out .18s both}.fx-ring.r2{border-color:#ffd43b;border-width:3px;animation-delay:.34s}
+@keyframes fxRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 .fx-heart{position:fixed;color:#ff4d6d;animation:fxHeart 1.3s cubic-bezier(.15,.7,.3,1) var(--d) both;pointer-events:none;text-shadow:0 2px 6px rgba(255,77,109,.35)}
 @keyframes fxHeart{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
 .fx-pop{animation:fxPopA .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxPopA{40%{transform:scale(1.28)}100%{transform:scale(1)}}
@@ -965,8 +972,8 @@ body:has(.policy) .theme-fab{display:none}
 .ptr img{width:26px;height:26px;border-radius:6px}.ptr.go img{animation:fxSpin .8s linear infinite}@keyframes fxSpin{to{transform:rotate(360deg)}}
 .ptr.land img{animation:fxLand .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxLand{0%{transform:scale(.5) rotate(-90deg)}100%{transform:none}}
 .lock-anim{font-size:56px;display:inline-block;animation:fxLock .9s ease both}@keyframes fxLock{0%{transform:translateY(-8px) rotate(-12deg)}50%{transform:translateY(0) rotate(8deg)}70%{transform:scale(1.15)}100%{transform:none}}
-.fx-seg button{min-width:44px;font-weight:700}
-@media (prefers-reduced-motion: reduce){.fx-heart,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
+.fx-seg button{min-width:48px;font-weight:800;font-size:12.5px;letter-spacing:.3px}.fx-lbl small{font-weight:400}@media(max-width:699px){.set-row>.fx-lbl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.35}.fx-lbl small{font-size:12px}}
+@media (prefers-reduced-motion: reduce){.fx-heart,.fx-thumb *,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
 </style>
 </head>
 <body>
@@ -980,6 +987,7 @@ const ICONS = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
   pen: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
   heart: '<path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 4 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4 20 4 22.4 7.3 21.2 10.7 19.5 15.4 12 20 12 20Z"/>',
+  up: '<path d="M7 10v11H4V10h3Zm0 0 4.5-7c1.4 0 2.4 1.2 2.1 2.6L13 9h5.6a2 2 0 0 1 2 2.3l-1.1 7A2 2 0 0 1 17.5 20H7"/>',
   down: '<path d="M7 14V3H4v11h3Zm0 0 4.5 7c1.4 0 2.4-1.2 2.1-2.6L13 15h5.6a2 2 0 0 0 2-2.3l-1.1-7A2 2 0 0 0 17.5 4H7"/>',
   msg: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -1071,6 +1079,7 @@ const FX = {
       whoosh:  () => this.tone([[260, 0, 1.1, 1500]], 'sine', .08),
       ding:    () => this.tone([[1319, 0, .35], [1760, .06, .4]], 'sine', .12),
       click:   () => this.tone([[1800, 0, .03], [900, .05, .05]], 'square', .05),
+      thumb:   () => { this.tone([[150, 0, .12, 70]], 'sine', .22); this.tone([[660, .1, .09], [880, .18, .09], [1320, .26, .3]], 'triangle', .14); },
       flame:   () => this.tone([[440, 0, .1], [660, .08, .1], [880, .16, .25]], 'triangle', .14),
     }; try { (S_[k] || (() => {}))(); } catch (e) {}
   },
@@ -1119,17 +1128,20 @@ const FX = {
     el.onclick = () => el.remove(); setTimeout(() => { el.classList.remove('on'); setTimeout(() => el.remove(), 300); }, 3200);
     if (sound) this.play(sound); this.vib(20);
   },
-  /* 하트 튀어나가기 (좋아요) */
-  hearts(btn) {
-    if (!btn) return; this.pop(btn); this.vib(12); if (this.calm) return;
-    const r = btn.getBoundingClientRect(), l = this.layer();
-    for (let i = 0; i < 14; i++) { const h = document.createElement('i'); h.className = 'fx-heart'; h.textContent = '❤';
-      const a = -Math.PI / 2 + (.5 - (r.left + r.width / 2) / innerWidth) * 1.3 + (Math.random() - .5) * Math.PI * 1.05, dist = 90 + Math.random() * 110;   // 위쪽 부채꼴로 넓게 (화면 가장자리면 안쪽으로)
-      h.style.left = (r.left + 22 + (Math.random() * 20 - 10)) + 'px'; h.style.top = (r.top + r.height / 2 - 16) + 'px';
+  /* 따봉! (좋아요) — 버튼 위로 큰 엄지가 꾹→팡 튀어오르고 작은 따봉·반짝이가 사방으로 */
+  thumbs(btn) {
+    if (!btn) return; this.pop(btn); this.play('thumb'); this.vib([18, 40, 30]); if (this.calm) return;
+    const r = btn.getBoundingClientRect(), l = this.layer(), z = 150;
+    const cx = Math.min(Math.max(r.left + r.width / 2, z / 2 + 10), innerWidth - z / 2 - 10), cy = Math.max(r.top - z * .55, z / 2 + 20);
+    const t = document.createElement('div'); t.className = 'fx-thumb'; t.style.left = (cx - z / 2) + 'px'; t.style.top = (cy - z / 2) + 'px';
+    t.innerHTML = '<i class="fx-ring"></i><i class="fx-ring r2"></i><span class="fx-tb">👍</span><b class="fx-tl">따봉!</b>';
+    l.appendChild(t); setTimeout(() => t.remove(), 1700);
+    for (let i = 0; i < 16; i++) { const h = document.createElement('i'); h.className = 'fx-heart'; h.textContent = i % 3 === 2 ? '✨' : '👍';
+      const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7, dist = 110 + Math.random() * 120;
+      h.style.left = (cx - 14) + 'px'; h.style.top = (cy - 10) + 'px';
       h.style.setProperty('--dx', Math.cos(a) * dist + 'px'); h.style.setProperty('--dy', Math.sin(a) * dist + 'px');
-      h.style.setProperty('--d', i * 35 + 'ms'); h.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg'); h.style.fontSize = (22 + Math.random() * 16) + 'px';
-      h.style.color = ['#ff4d6d', '#ff6b81', '#ff8fa3', '#f03e3e', '#ff922b'][i % 5];
-      l.appendChild(h); setTimeout(() => h.remove(), 1500); }
+      h.style.setProperty('--d', 260 + i * 22 + 'ms'); h.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg'); h.style.fontSize = (20 + Math.random() * 16) + 'px';
+      l.appendChild(h); setTimeout(() => h.remove(), 1900); }
   },
   pop(el, cls = 'fx-pop') { if (!el || this.calm) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 600); },
   /* 종이비행기 (글 등록) */
@@ -2055,9 +2067,9 @@ const API = {
     if (LOCAL) {
       const db = Local.db, mk = curMonth(), room = this.room, evs = db.events.filter(e => orgOf(e) === room), ev = evs.find(e => e.month_key === mk);
       const isWin = (p, e) => orgOf(p) === orgOf(e) && p.month_key === e.month_key && e.numbers.includes(p.month_seq) && p.author_role !== 'admin';
-      const winners = [];
-      evs.forEach(e => db.posts.forEach(p => { if (isWin(p, e)) winners.push({ post_id: p.id, month_key: p.month_key, month_seq: p.month_seq, rank: e.numbers.filter(n => n <= p.month_seq).length }); }));
-      return { current: ev ? { month_key: mk, active: ev.status === 'active', total: ev.numbers.length, found: db.posts.filter(p => isWin(p, ev)).length } : null, winners };
+      const winners = [], okWin = (p, e) => isWin(p, e) && !db.posts.some(q => q.id !== p.id && q.user_id && q.user_id === p.user_id && isWin(q, e) && q.month_seq < p.month_seq);   // 같은 달 중복 당첨 제외
+      evs.forEach(e => db.posts.forEach(p => { if (okWin(p, e)) winners.push({ post_id: p.id, month_key: p.month_key, month_seq: p.month_seq, rank: e.numbers.filter(n => n <= p.month_seq).length }); }));
+      return { current: ev ? { month_key: mk, active: ev.status === 'active', total: ev.numbers.length, found: db.posts.filter(p => okWin(p, ev)).length } : null, winners };
     }
     const r = await sb.rpc('get_hidden_info', { org_: this.room }); if (r.error) return { current: null, winners: [] };
     return r.data || { current: null, winners: [] };
@@ -3318,7 +3330,7 @@ function cardHTML(p) {
         </div>
         <div class="tags"><span class="tag" style="--c:${b.color}">${esc(b.name)}</span>${p.link_url ? `<span class="link-mini">${I('link', 13)} ${esc(p.link_title || host)}</span>` : ''}</div>
         <div class="foot"><span>${p.author_role === 'archive' ? fmtDate(p.created_at) : timeAgo(p.created_at)}</span>
-          <span class="stats"><span class="${S.react[p.id] === 'like' ? 'liked' : ''}">${I('heart', 16)} ${p.like_count}</span><span>${I('msg', 16)} ${p.comment_count}</span></span></div>
+          <span class="stats"><span class="${S.react[p.id] === 'like' ? 'liked' : ''}">${I('up', 16)} ${p.like_count}</span><span>${I('msg', 16)} ${p.comment_count}</span></span></div>
       </div>
     </div></article>`;
 }
@@ -3653,7 +3665,7 @@ async function viewReview(rid) {
     ${D.items.map(p => `<article class="box rv-item" id="rv${p.post_id}" data-pid="${p.post_id}">
       <div class="rv-top"><span class="rv-no">V${p.seq}</span><h3>${esc(p.title)}</h3></div>
       <div class="body-full">${linkify(p.body || '')}</div>${media(p)}
-      <div class="rv-stats"><span>${I('heart', 15)} 좋아요 ${p.like_count}</span><span>${I('msg', 15)} 댓글 ${p.comment_count}</span></div>
+      <div class="rv-stats"><span>${I('up', 15)} 좋아요 ${p.like_count}</span><span>${I('msg', 15)} 댓글 ${p.comment_count}</span></div>
       ${p.comments.length ? `<details class="rv-cmts"><summary>댓글 ${p.comments.length}개 보기</summary>${p.comments.map(c => `<div class="rv-cmt"><p>${linkify(c.body || '')}</p>${(c.images || []).length ? `<div class="cmt-imgs">${c.images.map(i => `<img src="${esc(i.url)}" alt="" data-act="lightbox" data-src="${esc(i.url)}" data-orig="${esc(i.orig || i.url)}" data-name="${esc(i.name || 'voy_comment.jpg')}" loading="lazy">`).join('')}</div>` : ''}<small>${timeAgo(c.created_at)}</small></div>`).join('')}</details>` : ''}
       <div class="rv-score" role="group" aria-label="점수">${[3, 2, 1].map(n => `<button type="button" data-act="rv-pt" data-pid="${p.post_id}" data-pt="${n}" ${open ? '' : 'disabled'}>${n}점</button>`).join('')}<button type="button" class="rv-x" data-act="rv-pt" data-pid="${p.post_id}" data-pt="0" ${open ? '' : 'disabled'}>선택 안 함</button></div>
     </article>`).join('')}
@@ -3839,7 +3851,7 @@ async function viewPost(id) {
 }
 function reactHTML(p) {
   const r = S.react[p.id], w = S.settings.score;
-  return `<button class="rbtn like ${r === 'like' ? 'on' : ''}" data-act="react" data-id="${p.id}" title="좋아요">${I('heart', 17)} ${p.like_count}</button>
+  return `<button class="rbtn like ${r === 'like' ? 'on' : ''}" data-act="react" data-id="${p.id}" title="좋아요">${I('up', 17)} ${p.like_count}</button>
     <span class="rbtn">${I('msg', 17)} ${p.comment_count}</span><span class="score-pill">점수 ${scoreOf(p, w)}점</span>`;
 }
 function commentsHTML(list) {
@@ -4581,8 +4593,8 @@ async function viewMe() {
     <div class="box"><button class="menu-row" data-act="go" data-to="#/myposts"><div class="mi">${I('doc', 20)}</div><div><b>내가 쓴 글</b><small>월별로 내 게시글과 반응을 확인하세요</small></div>${I('right')}</button></div>
     <div class="box"><div class="set-row"><span>${I('palette', 19)} 화면 모드 (눈 보호)</span><div class="theme-seg">
       ${[['light', 'sun', '화이트'], ['dark', 'moon', '블랙']].map(([k, ic, t]) => `<button class="${pref === k ? 'on' : ''}" data-act="theme" data-v="${k}" aria-label="${t}" title="${t}">${I(ic, 16)}</button>`).join('')}</div></div></div>
-    <div class="box"><div class="set-row"><span>🔊 효과음 <small class="muted" style="font-weight:400">(축하·완료 순간 소리)</small></span><div class="theme-seg fx-seg">
-      ${[['0', '끔'], ['1', '켬']].map(([k, t]) => `<button class="${(FX.sound ? '1' : '0') === k ? 'on' : ''}" data-act="fx-sound" data-v="${k}">${t}</button>`).join('')}</div></div></div>
+    <div class="box"><div class="set-row"><span class="fx-lbl"><span>🔊 효과음</span> <small class="muted">(축하·완료 순간 소리)</small></span><div class="theme-seg fx-seg">
+      ${[['0', 'OFF'], ['1', 'ON']].map(([k, t]) => `<button class="${(FX.sound ? '1' : '0') === k ? 'on' : ''}" data-act="fx-sound" data-v="${k}">${t}</button>`).join('')}</div></div></div>
     <div class="box" id="meInst">${meInstallHTML()}</div>
     <div class="box" id="pushBox">${pushBoxHTML()}</div>
     <div class="box"><button class="menu-row" data-act="pw"><div class="mi">${I('lock', 19)}</div><div><b>비밀번호 변경</b><small>로그인 비밀번호를 바꿉니다</small></div>${I('right')}</button></div>
@@ -5256,7 +5268,7 @@ document.addEventListener('click', async e => {
     case 'react': {
       t.disabled = true;
       try { const r = await API.react(id); S.react[id] = r.mine ? 'like' : null; document.getElementById('react').innerHTML = reactHTML({ id: +id, ...r }); t.disabled = false;
-        if (r.mine) FX.hearts(document.querySelector('#react .rbtn.like')); }
+        if (r.mine) FX.thumbs(document.querySelector('#react .rbtn.like')); }
       catch (er) { toast(friendly(er), 'err'); t.disabled = false; }
       break;
     }

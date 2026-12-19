@@ -578,6 +578,9 @@ td.tt span{cursor:pointer}
 .hf-items{margin:6px 0 0;padding-left:22px;font-size:14px;line-height:1.75}.hf-items a{color:var(--text);text-decoration:none;font-weight:600}.hf-items a:hover{text-decoration:underline}.hf-tag{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--surface2)}
 .hf-memo{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:13px;white-space:pre-wrap}
 .hf-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.hf-acts a.btn{text-decoration:none}
+.no-chip.dupc{background:#fff0f0;color:#e03131;border:1px dashed #e03131}.dup-t{color:#e03131;font-weight:700;font-size:12.5px}
+.dup-warn{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:14px 16px;border:1.5px solid #e03131;border-radius:14px;background:color-mix(in srgb,#e03131 7%,var(--surface));font-size:20px}
+.dup-warn>div{flex:1;min-width:0;font-size:13px;line-height:1.5}.dup-warn>div>b{display:block;font-size:14.5px;color:#e03131}.dup-warn .btn{flex:none}
 </style>
 </head>
 <body>
@@ -592,6 +595,7 @@ const ICONS = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
   pen: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
   heart: '<path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 4 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4 20 4 22.4 7.3 21.2 10.7 19.5 15.4 12 20 12 20Z"/>',
+  up: '<path d="M7 10v11H4V10h3Zm0 0 4.5-7c1.4 0 2.4 1.2 2.1 2.6L13 9h5.6a2 2 0 0 1 2 2.3l-1.1 7A2 2 0 0 1 17.5 20H7"/>',
   down: '<path d="M7 14V3H4v11h3Zm0 0 4.5 7c1.4 0 2.4-1.2 2.1-2.6L13 15h5.6a2 2 0 0 0 2-2.3l-1.1-7A2 2 0 0 0 17.5 4H7"/>',
   msg: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -2515,7 +2519,7 @@ function postCols() {
     { k: 'name', l: '성명 🔒', sup: true, v: p => (P[p.user_id] || {}).real_name || (p.user_id ? '' : '탈퇴'), cls: 'nowrap' },
     { k: 'dept', l: '소속 🔒', sup: true, v: p => p.author_dept, r: p => pill(p.author_dept) },
     { k: 'title', l: '제목', v: p => p.title, cls: 'tt', r: p => `<span data-act="preview" data-id="${p.id}">${p.is_pinned ? '📌 ' : ''}${esc(p.title)}</span>` },
-    { k: 'like', l: I('heart', 16), v: p => p.like_count, cls: 'num c-like', ns: true },
+    { k: 'like', l: I('up', 16), v: p => p.like_count, cls: 'num c-like', ns: true },
     { k: 'cmt', l: I('msg', 16), v: p => p.comment_count, cls: 'num c-cmt', ns: true },
     { k: 'score', l: '점수', v: p => scoreOf(p, w), cls: 'num', ns: true, r: p => `<span class="score">${scoreOf(p, w)}점</span>` },
     { k: 'at', l: '작성일시', v: p => p.created_at, s: p => fmtDT(p.created_at), r: p => dtCell2(p.created_at) },
@@ -2623,7 +2627,7 @@ function pageMembers(c) {
     { k: 'created', l: '가입일', v: p => p.created_at, s: p => fmtDT(p.created_at), r: p => dtCell2(p.created_at) },
     { k: 'posts', l: '게시글 🔒', sup: true, v: p => pc[p.id] || 0, cls: 'num', ns: true, r: p => pc[p.id] ? `<button class="cnt-btn" data-act="mem-posts" data-id="${p.id}" title="이 회원이 쓴 글 보기">${pc[p.id]}</button>` : '0' },
     { k: 'cmts', l: '댓글 🔒', sup: true, v: p => cc[p.id] || 0, cls: 'num', ns: true, r: p => cc[p.id] ? `<button class="cnt-btn" data-act="mem-cmts" data-id="${p.id}" title="이 회원이 쓴 댓글 보기">${cc[p.id]}</button>` : '0' },
-    { k: 'likes', l: `${I('heart', 14)} 누른 좋아요<br><small style="font-weight:500">${f.likeMonth ? monthLabel(f.likeMonth, true) : '누적'}</small>`, v: p => likesOf(p.id, f.likeMonth), cls: 'num c-like', ns: true },
+    { k: 'likes', l: `${I('up', 14)} 누른 좋아요<br><small style="font-weight:500">${f.likeMonth ? monthLabel(f.likeMonth, true) : '누적'}</small>`, v: p => likesOf(p.id, f.likeMonth), cls: 'num c-like', ns: true },
     { k: 'lastm', l: '최근 접속', v: p => p.last_ql_at || '', s: p => p.last_ql ? `${qlMenuName(p.last_ql)} ${fmtYMDHM(p.last_ql_at)}` : '', r: p => p.last_ql ? `<div class="lastm"><b>${esc(qlMenuName(p.last_ql))}</b><small>${fmtYMDHM(p.last_ql_at)}</small></div>` : '<span class="dim">-</span>' },
     { k: 'lastr', l: '마지막 읽은 글 🔒', sup: true, v: p => p.last_read_at || '', s: p => p.last_read_post ? `${lastReadNo(p)} ${p.last_read_title || ''}` : '', r: p => p.last_read_post ? `<div class="lastm"><button class="linkish" data-act="preview" data-id="${p.last_read_post}" title="${esc(p.last_read_title || '글 열어보기')}"><b>${esc(lastReadNo(p))}</b></button><small>${fmtYMDHM(p.last_read_at)}</small></div>` : '<span class="dim">-</span>' },
     { k: 'act', l: '관리', nosort: true, ns: true, v: () => '', r: p => `<div class="acts"><button class="ib" data-act="edit-member" data-id="${p.id}" title="회원 수정">${I('edit', 16)}</button></div>` }
@@ -2637,7 +2641,7 @@ function pageMembers(c) {
       <div class="pills sm">${[['', 'ETC+OTC'], ['etc', 'ETC'], ['otc', 'OTC']].map(([k, t]) => `<button class="${(f.org || '') === k ? 'on' : ''}" data-act="morg" data-v="${k}">${t}</button>`).join('')}</div>
       <span class="mb-sep"></span>
       <div class="pills sm">${[['', '전체'], ['active', '정상'], ['pw', '비밀번호 미변경'], ['blocked', '이용 제한']].map(([k, t]) => `<button class="${f.role === k ? 'on' : ''}" data-act="mrole" data-v="${k}">${t}</button>`).join('')}</div>
-      <label class="mem-like" title="'누른 좋아요' 칸의 기준월">${I('heart', 15)}<select data-f="likeMonth">${monthOpts(f.likeMonth).replace('전체 기간', '누적 전체')}</select></label>
+      <label class="mem-like" title="'누른 좋아요' 칸의 기준월">${I('up', 15)}<select data-f="likeMonth">${monthOpts(f.likeMonth).replace('전체 기간', '누적 전체')}</select></label>
     </div>
     ${t.html}</div><input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden>`;
   document.getElementById('xlsFile').onchange = e => { const f0 = e.target.files[0]; e.target.value = ''; if (f0) xlsImport(f0); };
@@ -2960,7 +2964,7 @@ function pageRank(c) {
     { k: 'work', l: '근무지점 🔒', sup: true, v: o => o.u.work_branch, cls: 'nowrap' },
     { k: 'pos', l: '직위 🔒', sup: true, v: o => o.u.position, cls: 'nowrap' },
     { k: 'posts', l: '게시글', v: o => o.posts, cls: 'num', ns: true },
-    { k: 'likes', l: I('heart', 16), v: o => o.likes, cls: 'num c-like', ns: true },
+    { k: 'likes', l: I('up', 16), v: o => o.likes, cls: 'num c-like', ns: true },
     { k: 'cmts', l: I('msg', 16), v: o => o.comments, cls: 'num c-cmt', ns: true },
     { k: 'score', l: '점수', v: o => o.score, cls: 'num', ns: true, r: o => `<span class="score">${o.score}점</span>` }
   ]), { per: 100, empty: '집계할 글이 없습니다' });
@@ -3014,7 +3018,7 @@ function awardsHTML(mk) {
   const P = pmap(), rv = VOICE_CATS.filter(c => c.g === 'review');
   const review = `<div class="aw-sec"><h3>① 심사 시상 <small>본사 심의 후 글을 보고 선정 · 한 항목에 여러 명 가능</small></h3>
     <div class="dt-search" style="max-width:420px">${I('search', 17)}<input id="awQ" value="${esc(A.awQ || '')}" placeholder="글번호·제목·본문·닉네임으로 찾기"></div>
-    <div class="table-wrap"><table class="dt aw-tbl"><thead><tr><th>글번호</th><th>제목</th><th>닉네임</th>${sup ? '<th>성명 🔒</th>' : ''}<th class="num">♥</th><th class="num">💬</th><th class="num">점수</th>${rv.map(c => `<th class="num">${c.e} ${c.t.replace(' Voice', '')}</th>`).join('')}</tr></thead>
+    <div class="table-wrap"><table class="dt aw-tbl"><thead><tr><th>글번호</th><th>제목</th><th>닉네임</th>${sup ? '<th>성명 🔒</th>' : ''}<th class="num">👍</th><th class="num">💬</th><th class="num">점수</th>${rv.map(c => `<th class="num">${c.e} ${c.t.replace(' Voice', '')}</th>`).join('')}</tr></thead>
     <tbody>${plist.slice(0, A.awMore ? 500 : 30).map(({ p, sc }) => `<tr><td><span class="no-chip">${postNo(p) || '-'}</span></td><td class="tt"><span data-act="preview" data-id="${p.id}">${esc(p.title)}</span></td><td class="b nowrap">${esc(p.author_nickname || '')}</td>${sup ? `<td class="nowrap">${esc((P[p.user_id] || {}).real_name || '')}</td>` : ''}
       <td class="num">${p.like_count}</td><td class="num">${p.comment_count}</td><td class="num b">${sc}</td>
       ${rv.map(c => `<td class="num"><input type="checkbox" class="ck" data-awp="${c.k}" data-pid="${p.id}" data-mk="${mk}" ${picked(c.k, a => a.post_id === p.id) ? 'checked' : ''} ${can ? '' : 'disabled'}></td>`).join('')}</tr>`).join('') || `<tr><td colspan="9"><div class="empty">${monthLabel(mk)}에 회원이 쓴 글이 없습니다</div></td></tr>`}</tbody></table></div>
@@ -3100,7 +3104,7 @@ function rvNewRender(c, V) {
     <label class="lbl" style="margin-top:10px">심사자 안내 문구 (선택)</label><textarea id="rvMemo" rows="2" placeholder="예) 현장 적용 가능성과 아이디어의 참신함을 중심으로 심사해 주세요.">${esc(D.memo)}</textarea>
     <h3 class="rv-h">① 심사할 Voice <small>${D.posts.size} / ${posts.length}개 선택 · 글번호가 있는 회원 글만</small>
       <span style="flex:1"></span><button class="btn sm ghost" data-act="rv-all" data-on="1">전체 선택</button><button class="btn sm ghost" data-act="rv-all" data-on="0">전체 해제</button></h3>
-    <div class="table-wrap" style="max-height:420px"><table class="dt"><thead><tr><th style="width:36px"></th><th>글번호</th><th>제목</th><th>닉네임</th><th>성명 🔒</th><th class="num">♥</th><th class="num">💬</th></tr></thead><tbody>
+    <div class="table-wrap" style="max-height:420px"><table class="dt"><thead><tr><th style="width:36px"></th><th>글번호</th><th>제목</th><th>닉네임</th><th>성명 🔒</th><th class="num">👍</th><th class="num">💬</th></tr></thead><tbody>
       ${posts.map(p => `<tr><td><input type="checkbox" class="ck" data-rvp="${p.id}" ${D.posts.has(p.id) ? 'checked' : ''}></td><td><span class="no-chip">${postNo(p)}</span></td><td class="tt"><span data-act="preview" data-id="${p.id}">${esc(p.title)}</span></td>
         <td class="nowrap">${esc(p.author_nickname || '')}</td><td class="nowrap dim">${esc((P[p.user_id] || {}).real_name || '')}</td><td class="num">${p.like_count}</td><td class="num">${p.comment_count}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty">${monthLabel(D.mk)} 회원 글이 없습니다</div></td></tr>`}</tbody></table></div>
     <h3 class="rv-h">② 심사자 <small>${D.judges.length}명 · 이름·${MEMBER_LITE ? '' : '사번·'}닉네임·아이디로 검색해 추가</small></h3>
@@ -3231,27 +3235,33 @@ function slotsFor(ev) {
   return [...ev.numbers].sort((a, b) => a - b).map((n, i) => {
     const p = A.posts.find(x => x.month_key === ev.month_key && x.month_seq === n);
     return { n, rank: i + 1, post: p, excluded: p && p.author_role === 'admin', win: p && p.author_role !== 'admin' };
+  }).map((s, i, all) => {   // 같은 달 앞 번호로 이미 당첨된 회원 → 중복 (당첨 아님 · 번호 재설정 필요)
+    const first = s.win && s.post.user_id && all.slice(0, i).find(x => x.win && !x.dup && x.post.user_id === s.post.user_id);
+    if (first) { s.win = false; s.dup = first.rank; }
+    return s;
   });
 }
+const evChip = s => `<span class="no-chip ${s.win ? 'gold' : s.dup ? 'dupc' : 'dash'}" ${s.dup ? `title="${s.dup}번째 당첨자와 중복"` : ''}>${s.win ? '✓ ' : s.dup ? '⚠ ' : ''}#${s.n}</span>`;
 function pageEvents(c) {
   const mk = curMonth(), ev = A.events.find(e => e.month_key === mk), P = pmap();
   const slots = ev ? slotsFor(ev) : [], winners = slots.filter(s => s.win);
   const counter = A.posts.filter(p => p.month_key === mk).reduce((m, p) => Math.max(m, p.month_seq), 0);
   c.innerHTML = `<div class="cards3">
     <div class="stat"><div class="sl">이번 달 이벤트</div><div style="margin-top:12px;display:flex;gap:10px;align-items:center">${ev ? `<span class="tag-st ${ev.status}">${ev.status === 'active' ? '진행 중' : '종료'}</span><span class="dim" style="color:var(--text2)">${ev.numbers.length}개 번호 설정</span>` : '<span class="dim">미설정</span>'}</div><div class="si">${I('gift', 20)}</div></div>
-    <div class="stat"><div class="sl">당첨 번호</div><div class="chips" style="margin-top:12px">${ev ? slots.map(s => `<span class="no-chip ${s.win ? 'gold' : 'dash'}">${s.win ? '✓ ' : ''}#${s.n}</span>`).join('') : '<span class="dim">-</span>'}</div><div class="si">${I('hash', 20)}</div></div>
+    <div class="stat"><div class="sl">당첨 번호</div><div class="chips" style="margin-top:12px">${ev ? slots.map(evChip).join('') : '<span class="dim">-</span>'}</div><div class="si">${I('hash', 20)}</div></div>
     ${stat('이번 달 당첨자', winners.length, '명', 'trophy')}</div>
+  ${slots.some(s => s.dup) ? `<div class="dup-warn">⚠️ <div><b>히든보이스 중복 당첨이 있어요</b><span>${slots.filter(s => s.dup).map(s => `${s.rank}번째(#${s.n}) 글쓴이가 이미 ${s.dup}번째 당첨자예요`).join(' · ')}. 회원에게는 당첨으로 표시되지 않으니, <b>[수정]</b>에서 아직 도달하지 않은 번호로 다시 설정해 주세요.</span></div>${ev ? `<button class="btn primary" data-act="edit-event" data-id="${ev.id}">${I('edit', 15)} 번호 다시 설정</button>` : ''}</div>` : ''}
   <div class="panel"><div class="panel-head"><div><h2>${I('sparkle', 19)} 이번 달 당첨자 현황</h2><p>${monthLabel(mk)} · 현재 이번 달 ${counter}번째 글까지 작성됨 · 관리자 글은 당첨에서 제외</p></div></div>
     ${ev ? `<div class="tbl-wrap"><table><thead><tr><th>당첨 순서</th><th>글 번호</th><th>제목</th><th>이름</th><th>닉네임</th><th>부서</th><th>작성일</th></tr></thead><tbody>
       ${slots.map(s => { const u = s.post ? (P[s.post.user_id] || {}) : {}; return `<tr><td class="b">${s.rank}번째 히든보이스</td>
-        <td><span class="no-chip ${s.win ? 'gold' : 'dash'}">${s.post ? postNo(s.post) : `${mk}_${String(s.n).padStart(2, '0')}`}</span></td>
+        <td><span class="no-chip ${s.win ? 'gold' : s.dup ? 'dupc' : 'dash'}">${s.post ? postNo(s.post) : `${mk}_${String(s.n).padStart(2, '0')}`}</span></td>
         <td class="tt" ${s.post ? `data-act="preview" data-id="${s.post.id}"` : ''}><span>${s.post ? esc(s.post.title) : `<span class="dim">${counter >= s.n ? '삭제된 글' : `아직 미도달 (${s.n - counter}개 남음)`}</span>`}</span></td>
-        <td class="b">${s.excluded ? '<span class="dim">관리자 글 · 제외</span>' : s.post && !SUP() ? '<span class="dim">🔒 통합관리자만</span>' : esc(u.real_name || '')}</td><td>${s.post ? esc(s.post.author_nickname) : ''}</td><td class="dim">${s.post && SUP() ? esc(s.post.author_dept || '') : ''}</td><td class="dim">${s.post ? fmtDate(s.post.created_at) : ''}</td></tr>`; }).join('')}
+        <td class="b">${s.dup ? `<span class="dup-t">⚠️ ${s.dup}번째 당첨자와 같은 회원 · 당첨 아님</span>${SUP() ? ` <small class="dim">(${esc(u.real_name || '')})</small>` : ''}` : s.excluded ? '<span class="dim">관리자 글 · 제외</span>' : s.post && !SUP() ? '<span class="dim">🔒 통합관리자만</span>' : esc(u.real_name || '')}</td><td>${s.post ? esc(s.post.author_nickname) : ''}</td><td class="dim">${s.post && SUP() ? esc(s.post.author_dept || '') : ''}</td><td class="dim">${s.post ? fmtDate(s.post.created_at) : ''}</td></tr>`; }).join('')}
       </tbody></table></div>` : `<div class="empty">이번 달 이벤트가 없습니다. 아래에서 새 이벤트를 만들어주세요.</div>`}</div>
   <div class="panel"><div class="panel-head"><div><h2>이벤트 설정 목록</h2><p>매월 관리자가 지정한 N번째 글 작성자에게 'Hidden Voice' 당첨 배지가 표시됩니다. 번호는 일반 회원에게 공개되지 않습니다.</p></div><button class="btn primary" data-act="new-event">${I('plus', 16)} 새 이벤트</button></div>
     <div class="tbl-wrap"><table><thead><tr><th>월</th><th>상태</th><th>당첨 번호</th><th class="num">당첨자</th><th>메모</th><th>생성일</th><th class="num">관리</th></tr></thead><tbody>
       ${A.events.map(e => { const s = slotsFor(e); return `<tr><td class="b">${+e.month_key.slice(0, 2)}년 ${+e.month_key.slice(2)}월</td><td><span class="tag-st ${e.status}">${e.status === 'active' ? '진행 중' : '종료'}</span></td>
-        <td><div class="chips">${s.map(x => `<span class="no-chip ${x.win ? 'gold' : 'dash'}">${x.win ? '✓ ' : ''}#${x.n}</span>`).join('')}</div></td><td class="num">${s.filter(x => x.win).length}</td>
+        <td><div class="chips">${s.map(evChip).join('')}</div></td><td class="num">${s.filter(x => x.win).length}</td>
         <td class="dim">${esc(e.memo || '')}</td><td class="dim">${fmtDate(e.created_at)}</td>
         <td><div class="acts"><button class="ib" data-act="view-event" data-id="${e.id}" title="당첨자 보기">${I('eye', 16)}</button><button class="ib" data-act="edit-event" data-id="${e.id}" title="수정">${I('edit', 16)}</button><button class="ib del" data-act="del-event" data-id="${e.id}" title="삭제">${I('trash', 16)}</button></div></td></tr>`; }).join('') || `<tr><td colspan="7"><div class="empty">설정된 이벤트가 없습니다</div></td></tr>`}
     </tbody></table></div></div>`;
