@@ -20,6 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%B0%3C/text%3E%3C/svg%3E">
 <script>
 /* 저장된 테마를 그리기 전에 적용 (깜빡임 방지) */
+(function(){try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-on");}catch(e){}})();
 (function(){var t="light";try{t=localStorage.getItem("pbnews-theme")||"light";}catch(e){}if(t!=="system")document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,7 +134,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .card.flash{box-shadow:0 0 0 3px var(--cb)}
 .card.top{grid-column:1/-1;border:2px solid var(--top);border-top-width:4px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px 28px}
 .card.top .main{min-width:0}
-.card.top .pts{align-self:center;margin:0;background:var(--top-bg);border-radius:12px;padding:14px 16px}
+.card.top .side{align-self:center;min-width:0}
+.card.top .pts{margin:0;background:var(--top-bg);border-radius:12px;padding:14px 16px}
 .card.top .pts li{border-top-color:transparent}
 .khead{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .cat{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:5px;color:var(--c);background:var(--cb)}
@@ -249,6 +251,77 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   .src a{white-space:normal}
   .footrow{margin-top:5mm}
 }
+
+/* ===== 재미 액션 (yhdbt와 동일 규칙) ===== */
+:root{--fx-pop:2;--fx-pop-badge:4}
+.num-badge{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border-radius:6px;background:var(--c);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em;transform-origin:center}
+.card.top .num-badge{background:var(--top)}
+/* 미니 차트 */
+.mchart{margin-top:12px;border:1px solid var(--rule-soft);border-radius:12px;padding:10px 14px 10px;background:var(--surface)}
+.mc-t{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.mc-bars{display:flex;align-items:flex-end;gap:14px;height:118px}
+.mc-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mc-v{font-size:15px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:3px;display:inline-block;transform-origin:center bottom}
+.mc-bar{display:block;width:100%;max-width:54px;height:calc(var(--h) * .68);min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,var(--top),color-mix(in srgb,var(--top) 55%,transparent))}
+.mc-col:last-child .mc-bar{box-shadow:0 0 0 3px var(--top-bg)}
+.mc-y{font-size:12px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums;display:inline-block}
+.mc-d{margin-top:8px;font-size:12.5px;color:var(--muted);text-align:right}
+.mc-d b.up{color:var(--top)} .mc-d b.down{color:var(--earn)}
+
+/* 카드 떠오름 */
+html.fx-on .card{opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1),box-shadow .6s}
+html.fx-on .card.in{opacity:1;transform:none}
+html.fx-on .card .pts li{opacity:0;transform:translateY(-4px);transition:opacity .35s,transform .35s}
+html.fx-on .card.in .pts li{opacity:1;transform:none}
+html.fx-on .card .mc-bar{height:0;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+html.fx-on .card.in .mc-bar{height:calc(var(--h) * .68)}
+html.fx-on .card.in .mc-col:nth-child(2) .mc-bar{transition-delay:.15s}
+html.fx-on .card.in .mc-col:nth-child(3) .mc-bar{transition-delay:.3s}
+@keyframes fxBadge{0%{transform:scale(1)}35%{transform:scale(var(--fx-pop-badge))}70%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(var(--fx-pop))}75%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes fxTok{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fxWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+html.fx-on .card.in .num-badge{animation:fxBadge .7s cubic-bezier(.3,1.4,.5,1) .15s both;position:relative;z-index:2}
+html.fx-on .card.in .cat,html.fx-on .card.in .yh{display:inline-block;animation:fxTok .4s ease .45s both}
+html.fx-on .card.in .topb{display:inline-block;animation:fxWiggle .7s ease .35s both}
+.fx-pop{animation:fxPop .6s cubic-bezier(.3,1.4,.5,1) both;position:relative;z-index:2}
+.stat b{transform-origin:center bottom}
+
+/* 완독 도장 */
+.fx-stamp{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none}
+.fx-stamp .st{pointer-events:auto;cursor:pointer;text-align:center;padding:22px 34px;border:4px double var(--top);border-radius:22px;color:var(--top);background:var(--surface);box-shadow:0 18px 50px rgba(16,22,28,.22);transform:rotate(-8deg) scale(2.6);opacity:0;animation:fxStamp .5s cubic-bezier(.2,1.3,.4,1) forwards}
+.fx-stamp .st b{display:block;font-size:26px;font-weight:700;letter-spacing:-.01em}
+.fx-stamp .st span{display:block;margin-top:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.fx-stamp.out .st{animation:fxStampOut .45s ease forwards}
+@keyframes fxStamp{to{transform:rotate(-8deg) scale(1);opacity:1}}
+@keyframes fxStampOut{from{transform:rotate(-8deg) scale(1);opacity:1}to{transform:rotate(-8deg) scale(.85);opacity:0}}
+.fx-confetti{position:fixed;inset:0;z-index:89;pointer-events:none}
+
+/* 모션 줄이기 · 인쇄: 최종 상태 */
+@media (prefers-reduced-motion:reduce){
+  html.fx-on .card,html.fx-on .card .pts li{opacity:1!important;transform:none!important;transition:none!important}
+  html.fx-on .card .mc-bar{height:calc(var(--h) * .68)!important;transition:none!important}
+  .num-badge,.cat,.yh,.topb,.fx-pop{animation:none!important}
+}
+html.news-final .card,html.news-final .card .pts li{opacity:1!important;transform:none!important;transition:none!important}
+html.news-final .card .mc-bar{height:calc(var(--h) * .68)!important;transition:none!important}
+html.news-final .num-badge,html.news-final .cat,html.news-final .yh,html.news-final .topb,html.news-final .fx-pop{animation:none!important}
+@media print{
+  html.fx-on .card,html.fx-on .card .pts li{opacity:1!important;transform:none!important;transition:none!important}
+  html.fx-on .card .mc-bar{height:calc(var(--h) * .68)!important}
+  .fx-stamp,.fx-confetti{display:none!important}
+  .mchart{break-inside:avoid;padding:2mm 3mm}
+  .mc-bars{height:70px}
+}
+@media (max-width:760px){
+  .mchart{margin-top:8px;padding:6px 12px 6px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:end}
+  .mc-t{grid-column:1;font-size:11.5px;margin:0;align-self:center;max-width:7.5em;line-height:1.35}
+  .mc-bars{grid-column:2;grid-row:1/3;height:64px;gap:8px}
+  .mc-d{grid-column:1;margin:0;text-align:left;font-size:11.5px}
+  .mc-v{font-size:12.5px;margin-bottom:1px}
+  .mc-y{font-size:10.5px;margin-top:2px}
+  .fx-stamp .st b{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -319,73 +392,74 @@ const MEDIA = [
 
 const WEEKS = [
   {
-    id:"2026-12-w1", label:"12월 1주차", pub:"2026-12-07",
+    id:"2026-12-w3", label:"12월 3주차", pub:"2026-12-21",
     items:[
-      {top:true,cat:"rnd",kick:"비만치료제 시장 탑이슈",
-       title:["비만 신약, '감량의 질' 경쟁","근육 보존·투약 지속성이 관건"],
-       sum:"차세대 비만 신약의 경쟁력은 체중을 얼마나 많이 줄이느냐뿐 아니라 어떤 체성분을 줄이고, 어떤 부작용을 감수해야 하며, 환자가 얼마나 오래 치료를 지속할 수 있느냐에 따라 달라질 것으로 보인다. 시장 리더인 릴리와 노보에 이어 후발 제약사들도 체중 감량에만 집중하지 않고, 근육 손실을 최소화하거나 투약 횟수를 줄이는 한편, 서로 다른 기전의 약물을 결합해 체지방과 근육의 변화, 치료 지속성 등으로 경쟁 축을 넓히고 있다.",
-       pts:[["양강 vs 후발","릴리·노보 양강 속 로슈·화이자 등 차별화 경쟁, '감량의 질' 본격화"],["차세대 전략","아밀린 병용요법, 근육 보존·경구제 등 치료전략 부상"],["국내 기업","한미약품·디앤디파마텍·알테오젠 가세, 임상 검증이 향후 관건"]],
-       url:"https://www.medipana.com/news/articleView.html?idxno=422877"},
+      {top:true,cat:"market",yh:true,kick:"의약품 생산 탑이슈",
+       title:["상위 20개 품목 커트라인 996억","1000억 이상 품목 19개로 늘어"],
+       sum:"국가통계포털(KOSIS)에 등재된 국내 상위 20개 의약품 생산액과 제약업체 생산액 현황을 분석한 결과, 2024년 821억원이던 생산액 20위 품목의 생산액이 지난해 996억원을 기록하며 상위 20위권 진입에 필요한 생산 규모가 1000억원 수준으로 높아졌다. 1000억원 이상 생산실적을 기록한 품목도 2023년 10개에서 2024년 15개, 지난해 19개로 늘었다. 유한양행 렉라자정80mg은 1502억원으로 7위에 올랐다.",
+       pts:[["20위 커트라인","759억원(2023) → 821억원(2024) → 996억원(2025)"],["유한양행","렉라자정80mg 1502억원 7위, 업체 생산액 8694억원"]],
+       chart:{title:"1000억원 이상 생산 품목 수",unit:"개",data:[["2023",10],["2024",15],["2025",19]]},
+       url:"https://www.monews.co.kr/news/articleView.html?idxno=416336"},
 
-      {cat:"market",kick:"글로벌 M&A",
-       title:["사노피, 인스메드 410억달러 인수","포스트 듀피젠트 호흡기 승부수"],
-       sum:"사노피가 미국 인스메드를 주당 175달러, 총 410억달러(약 55조원)에 현금 인수한다. 핵심 자산은 비낭성섬유증 기관지확장증 첫 치료제인 경구 DPP1 억제제 '브린수프리'로, 듀피젠트 의존도를 낮추고 호흡기 매출원을 넓히려는 전략이다. 아리케이스와 흡입형 후보물질 TPIP도 함께 확보하며, 거래는 내년 상반기 마무리 목표다.",
-       pts:[["인수 규모","410억달러(약 55조원) 전액 현금"],["브린수프리","지난해 8월 美 출시, 올해 3분기 누적 매출 10.9억달러"]],
-       url:"https://dailypharm.com/user/news/345174"},
+      {cat:"policy",kick:"CSO 규제",
+       title:["CSO 신고제→사실상 등록제 전환","제약사 제재는 위법행위 동반 시"],
+       sum:"복지부가 약 2만 곳에 달하는 CSO의 신고 요건을 강화해 사실상 등록제 수준으로 높이고, 내부통제 책임자를 의무화한다. 제약사 관리의무 위반은 CSO의 불법 리베이트 등 위법행위가 함께 있을 때만 제재하며, 재위탁은 횟수 제한 대신 제약사 사전동의를 우선 적용한다. 관련 약사법 개정은 내년 1분기 추진된다.",
+       pts:[["핵심 변화","신고제 → 등록제 수준, 1인 업체 정리"],["재위탁","횟수 제한 대신 제약사 사전동의 의무화"]],
+       url:"https://www.medipana.com/news/articleView.html?idxno=424353"},
 
-      {cat:"earn",yh:true,kick:"유한양행 2027 전망",
-       title:["2027년 제약 12곳 승부처","유한양행, 글로벌 상업화 주목"],
-       sum:"주요 증권사 전망을 종합해 12개 제약사의 2027년 성장동력과 경영 변수를 짚었다. 유한양행은 J&J를 통해 해외에 진출한 레이저티닙이 판매 로열티로 수익구조를 바꿀 대표 사례로 꼽혔고, 유한화학 원료의약품 사업 성장도 국내 판매 의존도를 낮출 요인으로 평가됐다.",
-       pts:[["레이저티닙","반복 수익인 로열티 확대 시 R&D 투자 여력도 증가"],["공통 변수","신약은 결실, 약가인하 대응력이 실적 좌우"]],
-       url:"https://www.medipana.com/news/articleView.html?idxno=423263"},
-
-      {cat:"rnd",yh:true,kick:"유한양행 R&D",
-       title:["R&D 이력관리 50개사 분석","유한양행 36개 최다 등록"],
-       sum:"주요 제약바이오 50개사의 3분기 보고서 R&D 이력관리 분석 결과, 항암은 신약, 순환기는 개량신약·제네릭 중심으로 개발 전략이 갈렸다. 유한양행은 36개 ID로 가장 많았고, 순환기 분야 개량신약 과제 중 AD-218은 국내 3상, AD-232·AD-228은 1상이 진행 중이다.",
-       pts:[["기업별","유한양행 36개 > 종근당 31개 > 광동제약 27개"],["항암 신약","개발 중 신약 90개 중 38개(42.2%)"]],
-       url:"https://www.monews.co.kr/news/articleView.html?idxno=415886"},
-
-      {cat:"market",kick:"CSO 영업 전략",
-       title:["제네릭 약가인하 앞두고","CSO 수수료 양극화"],
-       sum:"제네릭 약가인하를 앞두고 제약사들의 CSO 수수료 전략이 갈리고 있다. 수수료를 낮추고 저수익 품목을 정리하는 곳이 있는 반면, 신규 처방 확보를 위해 100% 수수료를 내건 곳도 등장했다. 수수료를 낮추면 처방을 뺏기고 높이면 수익성이 악화되는 딜레마다.",
-       pts:[["극단 사례","신규 처방 확보 위해 수수료 100% 제시"],["전망","품목별 수수료 격차 확대 가능성"]],
-       url:"https://www.dailypharm.com/user/news/345190"},
-
-      {cat:"market",kick:"처방 데이터 분석",
-       title:["CSO 2품목 이상 처방전","3건 중 1건은 같은 제약사"],
-       sum:"BRP인사이트가 11월 1~28일 원외 ETC 처방전 97만여건을 분석한 결과, 처방 품목의 53.8%가 CSO 품목이었다. CSO 품목끼리 동일 제약사 제품이 함께 처방되는 비중은 기대치의 5.9배로 비CSO(3.7배)보다 뚜렷했다. 위장운동촉진제·소염진통제 조합 10쌍 중 3쌍이 동일사 제품이었다.",
-       pts:[["동일사 동반","CSO 2품목 이상 처방전 중 33.1%"],["CSO 비중","처방 품목의 53.8%, CSO 포함 처방전 75.5%"]],
-       url:"https://www.medipana.com/news/articleView.html?idxno=423219"},
-
-      {cat:"market",kick:"고혈압 복합제 시장",
-       title:["종근당 텔미누보","조기 약가인하 일단 모면"],
-       sum:"지엘팜텍이 종근당과의 특허분쟁으로 텔미누보 첫 제네릭 '텔미엘탄정'의 급여결정 신청을 취하하고 발매를 내년으로 미뤘다. 첫 제네릭 진입에 따른 조기 약가인하를 당분간 피하게 됐지만, 특허 결과에 따라 내년 다시 인하 압박이 올 수 있다.",
-       pts:[["원외처방액","지난해 629억원, 종근당 주력 품목"],["재평가 인하","기존 일정상 2030년 10월 예정"]],
-       url:"https://www.hitnews.co.kr/news/articleView.html?idxno=81201"},
-
-      {cat:"market",kick:"만성콩팥병 제네릭",
-       title:["케렌디아 특허 도전 64개사","일동제약, 제네릭 개발 착수"],
-       sum:"바이엘 만성콩팥병 치료제 케렌디아(피네레논) 특허에 국내 64개사가 도전한 가운데, 일동제약이 국내 최초로 제네릭 생동시험 계획을 승인받았다. 결정형 특허 회피 시 물질특허 만료(2032년) 이후 제네릭 출시가 가능하다. 급여 이후 처방이 빠르게 늘고 있다.",
-       pts:[["원외처방","올 상반기 133억원, 전년 동기 대비 74%↑"],["특허 심판","64개사, 무효·권리범위확인심판 156건"]],
-       url:"https://www.monews.co.kr/news/articleView.html?idxno=415954"},
+      {cat:"earn",yh:true,kick:"유한양행 처방 동향",
+       title:["리알트리스 1~9월 처방액 52억","소아 급여 효과, 전년비 58% 급증"],
+       sum:"유한양행 알레르기 비염 치료제 리알트리스의 올해 1~9월 원외처방액이 52억500만원으로 전년 동기보다 58.4% 늘었다. 9개월 만에 지난해 연간 처방액(45억9300만원)을 넘어섰고, 3월 6~11세 소아 급여 적용 이후 증가분이 전체의 91.3%를 차지했다. 경쟁 비강분무제(아바미스·나조넥스·딜라스틴)보다 성장세가 뚜렷하다.",
+       pts:[["처방 증가","52억500만원 (전년 동기 32억8700만원)"],["9월 단월","9억4300만원, 전년 대비 96.5% 증가"]],
+       url:"https://dailypharm.com/user/news/345907"},
 
       {cat:"rnd",kick:"비만치료제 시장",
-       title:["비만약 + RNAi 병용","내장지방 감소 3배"],
-       sum:"애로우헤드가 WCIRDC 2026에서 지방조직 표적 RNAi 'ARO-ALK7'과 터제파타이드 병용 1/2a상 중간 결과를 공개했다. 병용군은 단독군 대비 체중과 내장지방이 크게 줄었고 혈당 개선 폭도 컸다. 국내 올릭스도 ALK7 표적 'OLX501A'로 내년 상반기 IND를 목표로 한다.",
-       pts:[["내장지방","24주 병용 약 32% vs 단독 약 11% 감소"],["체중감량","24주 병용 약 11% vs 단독 약 5%"]],
-       url:"https://www.medipana.com/news/articleView.html?idxno=423453"},
+       title:["美 노보 '카그리세마' FDA 허가","상품명 글렘웨이, 비만약 반격 시동"],
+       sum:"FDA가 노보 노디스크의 세마글루티드·카그릴린타이드 복합 주 1회 주사제 카그리세마를 '글렘웨이'라는 상품명으로 허가했다. 노보는 내년 1월 노보케어·원격의료·소매약국 등을 통해 미국에 공급할 계획이다. 다만 릴리 터제파타이드와의 직접 비교(REDEFINE 4)에서 비열등성을 충족하지 못해 시장 우위로 직결되진 않는다는 평가다.",
+       pts:[["68주 체중 감소","복합제 20.4% vs 위약 3.0% (REDEFINE 1, 3,417명)"],["당뇨 동반","13.7% vs 3.4% (REDEFINE 2, 1,206명)"]],
+       url:"https://www.medipana.com/news/articleView.html?idxno=424496"},
 
-      {cat:"rnd",kick:"폐암 표적치료",
-       title:["타그리소 내성 극복","사볼리티닙 병용 FDA 우선심사"],
-       sum:"FDA가 아스트라제네카의 MET 억제제 '오르파티스'(사볼리티닙)와 타그리소 병용요법 NDA를 우선심사로 접수했다. 타그리소 치료 후 진행된 MET 과발현·증폭 EGFR 변이 비소세포폐암이 대상이며, 허가 시 바이오마커 기반 첫 완전 경구 요법이 된다. 레이저티닙과 경쟁하는 EGFR 폐암 시장의 후속 치료 판도에 영향이 예상된다.",
-       pts:[["SAFFRON 3상","질병 진행·사망 위험 45%↓, 사망 위험 32%↓"],["허가 결정","2027년 2분기 예상"]],
-       url:"https://www.medipana.com/news/articleView.html?idxno=422992"},
+      {cat:"market",kick:"글로벌 M&A",
+       title:["AZ, 리듬파마 인수 초읽기","LG화학 희귀비만 후보물질 확보"],
+       sum:"아스트라제네카가 미국 희귀비만 치료제 개발사 리듬파마슈티컬스 인수 협상의 막바지에 이른 것으로 알려졌다. 성사되면 LG화학이 기술수출한 경구 후보물질 비바멜라곤의 글로벌 개발·상업화 권리도 함께 확보한다. 리듬은 연내 허가용 3상 개시를 목표로 하고 있다.",
+       pts:[["예상 규모","조건부 지급액 포함 100억달러 초과 전망"],["비바멜라곤","2상 600mg군 14주차 BMI 평균 10.1% 감소"]],
+       url:"https://dailypharm.com/user/news/345733"},
 
-      {cat:"policy",kick:"폐섬유증 급여",
-       title:["오페브 이어 자스케이드","베링거, 폐섬유증 급여 확장"],
-       sum:"한국베링거인겔하임이 오페브의 IPF 급여 확대에 이어 지난달 허가받은 신약 자스케이드(네란도밀라스트)의 IPF·PPF 급여 신청서를 제출했다. 선택적 PDE4B 억제제로 항섬유화와 면역조절 효과를 갖는 경구제다. 닌테다닙 제네릭사들의 IPF 적응증 확보 경쟁도 함께 주목된다.",
-       pts:[["FIBRONEER-IPF","1177명 대상, 52주 FVC 감소 유의하게 억제"],["오페브","IPF 급여 확대 약가협상 마무리 단계, 연내 적용 전망"]],
-       url:"https://www.monews.co.kr/news/articleView.html?idxno=416057"}
+      {cat:"market",kick:"P-CAB 시장 경쟁",
+       title:["보노프라잔 후발약 90품목 육박","염변경·제형 차별화 경쟁 본격화"],
+       sum:"국내 허가 보노프라잔 성분 의약품은 46개사 89품목으로 늘었고, 오리지널 보신티는 11월 급여 등재됐다. 후발사들은 염변경과 구강붕해정 개발로 차별화에 나서며, 보신티 일부 특허(2028년 11월 만료 예정)를 둘러싼 무효심판과 가처분 신청도 변수다.",
+       pts:[["P-CAB 시장","최근 1년 원외 유통액 약 4,899억원 (+27.0%)"],["후발약","45개사 87품목, 케이캡 점유율 약 37.7%"]],
+       url:"https://www.monews.co.kr/news/articleView.html?idxno=416471"},
+
+      {cat:"market",kick:"안구건조증 시장",
+       title:["디쿠아포솔 5% 고용량 급성장","출시 1년여 만에 성분 2위 안착"],
+       sum:"하루 점안 횟수를 6회에서 3회로 줄인 디쿠아포솔 5% 고함량 제품이 빠르게 성장하고 있다. 3% 제제는 처방액이 정체된 반면 5%는 후발주자(삼천당·휴비스트)의 가세로 경쟁이 본격화될 전망이다. 두 후발 제품 모두 태준제약이 위탁생산한다.",
+       pts:[["디쿠아데이5%","1~9월 처방액 51억4천만원, 점유율 11.4%"],["3% 제제","398억원대로 전년과 사실상 동일"]],
+       url:"https://m.dailypharm.com/user/news/345865"},
+
+      {cat:"policy",kick:"약가 정책",
+       title:["건보공단, RSA 약가유연계약 확대 검토","적용 시점은 미확정, 의견수렴 단계"],
+       sum:"건보공단이 위험분담제(RSA) 약제에 약가유연계약제 확대 적용을 긍정적으로 검토 중이나 구체적 시점은 정해지지 않았다. RSA의 만성질환 확대와 GLP-1 적용에는 형평성과 재정 영향을 고려해 신중한 입장이며, 수급 불안정 필수의약품은 약가 인상과 공급의무 강화를 병행한다.",
+       pts:[["약가유연계약","올해 3월 도입, 66개 품목 계약 체결"],["약가협상","올해 결렬 신약 5개, 변경 사항 중심 재협상"]],
+       url:"https://www.monews.co.kr/news/articleView.html?idxno=416453"},
+
+      {cat:"earn",kick:"CNS 처방 시장",
+       title:["라투다, 부광 3대 핵심 제품 등극","3분기 누적 111억원, 전년비 42%↑"],
+       sum:"2024년 8월 출시된 부광약품 라투다의 올해 3분기 누적 매출이 111억원으로 지난해 연간 매출(109억원)을 넘어섰다. 체중 감소 데이터를 활용한 스위칭 마케팅과 고용량 처방 확대를 추진하고, 주요우울장애 부가요법 3상으로 적응증 확대를 노린다.",
+       pts:[["누적 매출","111억원 (+41.8%), 전체 매출의 약 7%"],["처방처","종합병원 177곳·정신과 의원 1,280곳"]],
+       url:"https://www.medipana.com/news/articleView.html?idxno=424556"},
+
+      {cat:"market",kick:"국소지방 시장",
+       title:["비만약 확산에 '국소 지방 개선' 주목","대웅 브이올렛, 글로벌 육성 추진"],
+       sum:"GLP-1 비만치료제 확산으로 체중 감량을 넘어 체형 관리 수요가 늘며 약 300억원대 국내 국소 지방 개선 주사제 시장 경쟁이 본격화되고 있다. 대웅제약은 나보타 해외 진출 경험을 토대로 브이올렛을 중국·필리핀·태국 등으로 확대하고 GLP-1 전후 활용 임상을 기획 중이다.",
+       pts:[["시장 규모","국내 국소 지방 주사제 약 300억원"],["경쟁 구도","LG화학·휴메딕스·DK센텔리안·종근당 등 동일 성분 가세"]],
+       url:"https://www.monews.co.kr/news/articleView.html?idxno=416415"},
+
+      {cat:"rnd",kick:"R&D 동향",
+       title:["올해 국내 임상3상 IND 33건","P-CAB·당뇨병 개발 집중, 대웅 5건 최다"],
+       sum:"올해 국내 23개 기업이 임상3상 33건을 승인받았다. 소화기·간질환 7건, 대사·내분비 6건 순으로 P-CAB과 2형 당뇨병 관련 개발이 두드러졌으며, 기존 상업화 제품과 연계된 용량·제형·투여요법 다변화 임상이 최소 13건이다. 항암 분야는 1건에 그쳤다.",
+       pts:[["기업별","대웅제약 5건 > 한미약품 3건"],["질환군","소화기·간질환 7건, 대사·내분비 6건"]],
+       url:"https://www.monews.co.kr/news/articleView.html?idxno=416482"}
     ]
   },
   {
@@ -396,55 +470,46 @@ const WEEKS = [
        sum:"노바티스가 죽상경화성 심혈관질환(ASCVD) 환자 대상 글로벌 3상 ORION-4에서 렉비오(인클리시란)가 주요 심혈관 사건 감소라는 1차 평가변수를 충족했다고 23일 발표했다. siRNA 기반 이상지질혈증 치료제가 대규모 임상에서 심혈관 사건 위험을 낮춘 것은 처음으로, LDL-C 강하를 넘어 실제 예방 근거까지 확보했다. 세부 결과는 내년 상반기 공개 예정이다.",
        pts:[["의미","siRNA 이상지질혈증 치료제 최초 심혈관 사건 감소 입증"],["투여 편의성","연 2회 투여로 장기 LDL-C 관리, 세부 데이터 내년 상반기 공개"]],
        url:"https://dailypharm.com/user/news/344949"},
-
       {cat:"policy",yh:true,kick:"유한양행 약가",
        title:["트루셋, 약가인하 없이 유지","개량신약 가산 연장 첫 적용"],
        sum:"약가제도 개편 이후 기등재 개량신약 복합제의 가산기간이 3년 연장된 첫 사례로 유한양행 '트루셋정 20/2.5/6.25mg'과 대원제약 '코대원플러스정'이 확인됐다. 12월 예정됐던 약가인하 없이 기존 상한금액을 유지하며, 인하 시점은 2029년 12월 1일로 미뤄졌다.",
        pts:[["트루셋 저용량","정당 692원 유지 (원래 12월 545원으로 21.2% 인하 예정)"],["가산 요건","혁신형 기업 개량신약 68% 유지, 국내 생산 시 기본 1년+3년"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422673"},
-
       {cat:"rnd",yh:true,kick:"유한양행 오픈이노베이션",
        title:["레이저티닙 60:40 수익 배분","K바이오 공동개발 성공 공식"],
        sum:"국내 기업 간 공동개발이 글로벌 기술수출 성과로 이어지는 사례가 늘고 있다. 유한양행·오스코텍의 레이저티닙을 비롯해 한미약품·GC녹십자 LA-GLA, 큐라클·맵틱스 MT-103 등이 수익을 나누며 선순환 구조를 만들고 있다. 유한양행은 YH35324, YH32367, 장기지속형 비만치료제, SOS1 저해제 등으로 파이프라인을 넓히고 있다.",
        pts:[["레이저티닙","유한양행·오스코텍 기술수출 수익 60대40 배분"],["후속 파이프라인","지아이이노베이션·에이비엘바이오·인벤티지랩·카나프 협력"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422830"},
-
       {cat:"market",kick:"글로벌 M&A",
        title:["기술거래·M&A 4030억달러","사상 최대, 빅파마 기업 인수"],
        sum:"키움증권 2027년 전망 보고서에 따르면 올해 1~9월 글로벌 제약바이오 기술이전 및 M&A 거래금액이 사상 최대를 기록했다. 특허만료를 앞둔 빅파마가 상업화에 근접한 신약을 확보하려 기업 단위 인수에 속도를 내면서 M&A 비중이 커졌다.",
        pts:[["거래금액","1~9월 4030억달러, 사상 최대"],["M&A 비중","전체 거래의 44%로 확대"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422838"},
-
       {cat:"market",kick:"글로벌 기술거래",
        title:["빅파마 대형 계약 절반은","중국 바이오, 4년새 5%→49%"],
        sum:"글로벌 R&D 협력 시장이 위축되는 가운데 중국 기업과의 거래는 오히려 늘었다. 10억달러 이상 대형 계약에서 중국 기업 관여 비중이 절반에 육박하며, 중국이 빅파마의 신약 후보물질 공급 핵심 국가로 부상했다.",
        pts:[["중국 비중","10억달러 이상 계약 약 5%(2021) → 약 49%(2025)"],["협력 계약 수","2021년 약 900건 → 올해 약 490건"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422837"},
-
       {cat:"market",kick:"릭시아나 제네릭 시장",
        title:["릭시아나 후발약 추가 등재","계단식 약가 2.9배 차이"],
        sum:"동아ST '에독시아구강붕해정'과 엔비케이제약 '릭시안정'이 12월 1일 급여 등재된다. 동일 성분 추가 진입으로 30·60mg 기준 약가 차이가 약 2.9배까지 벌어진다. 새 제형인 구강붕해정은 염변경 품목과 동일가로 진입했다.",
        pts:[["약가","구강붕해정 정당 1422원 vs 계단식 일반정 497원"],["기등재","11월 11일 25개사 64품목 급여 등재"]],
        url:"https://www.dailypharm.com/user/news/344862"},
-
       {cat:"policy",kick:"약가 재평가",
        title:["내년 4월 4865품목 인하","중견제약 수익성 부담 가중"],
        sum:"심평원 기등재 의약품 1차 재평가 최종 목록 분석 결과, 1만1959품목 중 40.7%의 약가가 내년 4월 인하된다. 산정률이 2027년 51%에서 2030년 45%까지 낮아지면서 중견제약사는 누적 수익성 부담이 커지지만, 적자 기업도 신약·설비 투자를 이어가고 있다.",
        pts:[["인하 품목","4865품목(40.7%), 2027년 4월 적용"],["2030년까지","1차 재평가 대상의 88.4%가 인하 대상"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422645"},
-
       {cat:"earn",yh:true,kick:"3분기 품목 분석",
        title:["리바로·나보타·케이캡","간판 품목이 성장 견인"],
        sum:"유한양행 등 주요 제약사 10곳의 3분기 보고서 분석 결과, 오래된 주력 의약품이 실적을 받치는 가운데 자체 신약과 도입 품목이 성장에 힘을 보탰다. 위고비·탁소텔·자큐보가 새 간판 품목으로 떠올랐다.",
        pts:[["JW중외제약","리바로 계열이 전체 매출의 4분의 1"],["대웅제약","나보타 3분기 누적이 지난해 연간 매출 추월"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422446"},
-
       {cat:"rnd",kick:"비만치료제 시장",
        title:["위고비, 12세 미만 소아도","BMI 최대 17.4% 감소"],
        sum:"노보노디스크가 ObesityWeek 2026에서 6~11세 비만 소아 대상 3상 'STEP Young' 결과를 발표했다. 68주 치료에서 BMI가 유의하게 감소해 소아 치료 연령 확대 가능성이 열렸고, 결과는 NEJM에 동시 게재됐다.",
        pts:[["효과","68주 치료 BMI 최대 17.4% 감소"],["대상","6~11세 비만 소아, 다수가 고도비만"]],
        url:"https://www.dailypharm.com/user/news/344879"},
-
       {cat:"policy",kick:"약가유연계약",
        title:["자큐보도 약가유연계약","911원→4000원, 4.4배 상향"],
        sum:"대웅제약 펙수클루에 이어 온코닉테라퓨틱스의 P-CAB '자큐보'도 약가유연계약으로 급여 표시가격을 올린다. 자스타프라잔 성분 5개 품목이 12월 1일부터 적용되며, 국내 표시가 인상이 해외 약가협상에 미칠 영향이 주목된다.",
@@ -460,55 +525,46 @@ const WEEKS = [
        sum:"릭시아나(에독사반) 제네릭 출시 첫 주(11월 8~16일) 약국 사입 분석에서 제네릭이 오리지널 사입량 대비 약 11%를 차지했다. 오리지널 약가의 약 70% 가격대에 포진한 유한양행·한미약품·제뉴원사이언스·라이트팜텍이 제네릭 사입 물량의 56.4%를 가져갔다. 향후 재주문 여부와 오리지널 사입량 변화가 경쟁의 변수다.",
        pts:[["유한양행 점유","제네릭 초기 사입 물량의 43% 선점"],["약가군별 비중","70%대 56.4% · 50~60% 16.8% · 45% 이하 26.8%"]],
        url:"https://www.monews.co.kr/news/articleView.html?idxno=415619"},
-
       {cat:"earn",yh:true,kick:"유한양행 설비투자",
        title:["제약사 설비투자 24.6% 감소","유한양행은 84.4% 확대"],
        sum:"주요 제약·바이오 60개사의 1~9월 유형자산 취득액은 1조5663억원으로 24.6% 줄었지만, 삼성바이오로직스 감소 영향이 컸고 33개사는 오히려 투자를 늘렸다. 셀트리온·대웅제약·유한양행이 투자 확대 흐름을 이끌었다.",
        pts:[["유한양행","유형자산 취득 1239억원, 전년 672억원 대비 84.4%↑"],["주요 비교","셀트리온 1752억원(+151.6%), 대웅제약 1645억원(+61.3%)"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422314"},
-
       {cat:"earn",yh:true,kick:"3분기 실적 분석",
        title:["제약바이오 96곳 이익률 14.38%","합산은 개선, 양극화는 심화"],
        sum:"주요 상장 제약·바이오 96곳의 3분기 누적 매출은 35조2653억원으로 12.47% 늘었고 영업이익은 24.13% 증가했다. 다만 영업손실 기업이 21곳에서 30곳으로 늘며 기업별 수익성 격차가 커졌다. 매출 상위권에서는 셀트리온·한미약품·유한양행의 수익성이 개선됐다.",
        pts:[["영업이익률","14.38%, 전년 동기 대비 1.35%p 상승"],["양극화","이익률 10% 이상 30곳 vs 영업손실 30곳"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422277"},
-
       {cat:"earn",kick:"산업 실적 동향",
        title:["제약산업 분기 매출","사상 첫 10조원 돌파"],
        sum:"한국보건산업진흥원 분석 결과 올해 2분기 제약산업 매출은 10조982억원으로 단일 분기 첫 10조원을 넘었다. 그러나 영업이익은 오히려 줄며 외형 성장과 수익성이 엇갈렸다. 바이오헬스 전체 매출은 17조3888억원이다.",
        pts:[["제약 매출","10조982억원, 전년 동기 대비 7.3%↑"],["수익성","영업이익률 17.1% → 15.3%로 하락"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422310"},
-
       {cat:"market",kick:"글로벌 M&A",
        title:["J&J, 황반변성 신약에","최대 33억 달러 베팅"],
        sum:"존슨앤드존슨이 안과 신약개발사 올린 바이오사이언스를 인수한다. 핵심은 VEGF와 Ang2를 동시에 억제하는 이중특이성 항체 'OLN324'로, 의료기기 중심이던 안과사업을 바이오의약품으로 넓혀 로슈·바이엘과 경쟁하겠다는 포석이다.",
        pts:[["인수 규모","최대 33억2500만 달러(선급 22억 달러)"],["대상 질환","습성 황반변성·당뇨병성 황반부종"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=421953"},
-
       {cat:"rnd",kick:"비만치료제 시장",
        title:["릴리 차세대 비만 병용요법","48주 최대 23.3% 감량"],
        sum:"릴리가 ObesityWeek 2026에서 아밀린 작용제 엘로랄린타이드와 티르제파티드를 결합한 'EloraTZP' 2b상 결과를 발표했다. 청소년 대상 젭바운드 3상에서도 BMI가 크게 줄었다. 다만 병용요법은 위장관계 이상반응이 단독보다 잦았다.",
        pts:[["EloraTZP","48주 최대 23.3% 체중 감소, HbA1c 최대 2.9%p↓"],["청소년 3상","젭바운드 72주 BMI 평균 21.4% 감소"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=421849"},
-
       {cat:"market",yh:true,kick:"이상지질혈증 시장",
        title:["로수젯 ODT 48품목","12월 급여 시장 진입"],
        sum:"한미약품 로수젯(에제티미브·로수바스타틴)을 겨냥한 구강붕해정 48품목이 16개사에서 12월 급여 등재된다. 약가는 로수젯보다 약 3% 낮게 책정됐다. 유한양행 로수바미브(작년 1022억원) 등 기존 복합제 시장에도 경쟁 압력이 커질 전망이다.",
        pts:[["ODT 약가","10/5mg 752원 · 10/10mg 1051원 · 10/20mg 1061원"],["로수젯 규모","2025년 원외처방 2279억원"]],
        url:"https://www.dailypharm.com/user/news/344851"},
-
       {cat:"market",kick:"특허·제네릭 경쟁",
        title:["듀카브 특허분쟁","파기환송심도 제네릭 승소"],
        sum:"보령 고혈압 복합제 '듀카브'의 특허 범위 분쟁에서 특허법원이 파기환송심에서도 제네릭사 손을 들어줬다. 그동안 막혀 있던 핵심용량 30/5mg의 제네릭 진입 가능성이 커졌다.",
        pts:[["시장 규모","피마사르탄+암로디핀 595억원, 듀카브 점유 96%"],["핵심용량","30/5mg 3분기 누적 처방 272억원"]],
        url:"https://www.dailypharm.com/user/news/344830"},
-
       {cat:"policy",kick:"약가 정책",
        title:["사용량-약가 연동 인하","내년부터 연 2회로 정례화"],
        sum:"건보공단 사용량-약가 연동 협상에 따른 약가 인하 시점이 내년부터 매년 4월 1일과 10월 1일로 통일된다. 제약사는 인하 시기를 예측할 수 있게 되고, 인하가 늦춰지는 기간의 재정 부담은 환급으로 관리한다.",
        pts:[["적용 시점","매년 4월 1일 · 10월 1일 연 2회"],["환급 의무","유형 가·나에 한정, 정례화는 가·나·다 적용"]],
        url:"https://www.medipana.com/news/articleView.html?idxno=422037"},
-
       {cat:"policy",kick:"급여 재평가",
        title:["급여적정성·기등재 재평가","12월 3일 약평위 동시 상정"],
        sum:"은행엽엑스·도베실산칼슘·실리마린 3개 성분의 급여적정성 재평가와 1만여 품목의 1차 기등재 상한금액 재평가가 12월 3일 약평위에 나란히 오른다. 기등재 재평가 결과는 25~26일 제약사별 사전열람을 거친다.",
@@ -592,6 +648,7 @@ const W = WEEKS.find(w=>w.id===params.get("w")) || WEEKS[0];
 W.items.forEach((it,i)=>{it.n=i+1; it.media=media(it.url);});
 /* 탑이슈를 맨 앞으로 */
 const ITEMS=[...W.items].sort((a,b)=>(b.top?1:0)-(a.top?1:0));
+ITEMS.forEach((it,i)=>{it.no=i+1;});
 
 /* ---------- 머리글 ---------- */
 document.title=`${W.label} 제약·바이오 핵심 뉴스 · 유한양행 영업기획팀`;
@@ -629,15 +686,23 @@ document.getElementById("pubDate").textContent=fmtDate(W.pub);
 
 /* ---------- 카드 · 목차 ---------- */
 const grid=document.getElementById("grid"), toc=document.getElementById("toc");
+function chartHTML(c){
+  if(!c) return "";
+  const max=Math.max(...c.data.map(d=>d[1]));
+  const cols=c.data.map(([y,v])=>`<div class="mc-col"><span class="mc-v" data-v="${v}">${v}</span><span class="mc-bar" style="--h:${Math.round(v/max*100)}%"></span><span class="mc-y" data-y="${esc(y)}">${esc(y)}</span></div>`).join("");
+  const f=c.data[0], l=c.data[c.data.length-1], d=l[1]-f[1];
+  const delta=`<div class="mc-d">${esc(f[0])}→${esc(l[0])} <b class="${d>=0?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(d)}${esc(c.unit)}</b></div>`;
+  return `<div class="mchart" role="img" aria-label="${esc(c.title)}: ${c.data.map(d=>d[0]+"년 "+d[1]+c.unit).join(", ")}"><div class="mc-t">${esc(c.title)}</div><div class="mc-bars">${cols}</div>${delta}</div>`;
+}
 function card(it){
   const pts=it.pts.map(([k,v])=>`<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join("");
-  const head=`<div class="khead">${it.top?`<span class="topb">탑이슈</span>`:""}<span class="cat">${CAT[it.cat]}</span><span class="kick">${esc(it.kick)}</span>${it.yh?`<span class="yh">유한양행</span>`:""}</div>
+  const head=`<div class="khead"><span class="num-badge">${String(it.no).padStart(2,"0")}</span>${it.top?`<span class="topb">탑이슈</span>`:""}<span class="cat">${CAT[it.cat]}</span><span class="kick">${esc(it.kick)}</span>${it.yh?`<span class="yh">유한양행</span>`:""}</div>
     <h3><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${it.title.map(esc).join(" <br>")}</a></h3>
     <p class="sum">${esc(it.sum)}</p>`;
   const src=`<div class="src"><span class="sl">${esc(it.media)}<button type="button" class="more" aria-expanded="false">더보기</button></span><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">기사 원문 ↗</a></div>`;
   return it.top
-    ? `<article class="card top c-${it.cat}" id="n-${it.n}"><div class="main">${head}</div><ul class="pts">${pts}</ul>${src}</article>`
-    : `<article class="card c-${it.cat}" id="n-${it.n}">${head}<ul class="pts">${pts}</ul>${src}</article>`;
+    ? `<article class="card top c-${it.cat}" id="n-${it.n}"><div class="main">${head}</div><div class="side"><ul class="pts">${pts}</ul>${chartHTML(it.chart)}</div>${src}</article>`
+    : `<article class="card c-${it.cat}" id="n-${it.n}">${head}<ul class="pts">${pts}</ul>${chartHTML(it.chart)}${src}</article>`;
 }
 grid.innerHTML=ITEMS.map(card).join("")+`<div class="empty" id="empty" hidden>조건에 맞는 뉴스가 없습니다. 필터를 바꿔 보세요.</div>`;
 toc.innerHTML=ITEMS.map(it=>`<li class="c-${it.cat}${it.yh?" yhl":""}" data-n="${it.n}"><a href="#n-${it.n}"><span><span class="tk">${esc(it.kick)}</span><span class="tt">${esc(it.title.join(" "))}</span></span></a></li>`).join("");
@@ -697,6 +762,132 @@ function apply(){
   checkClamp();
 }
 apply();
+</script>
+<script>
+/* =====================================================================
+   재미 액션 — Daily Break Talk(yhdbt)와 같은 규칙
+   ① 완독 도장 + 폭죽 + 🔥연속 완독(주 단위, 호당 1회)
+   ② 카드 떠오름 + 번호 배지 톡(4배) + 탑이슈 배지 흔들
+   ③ 미니 차트 그려짐 + 숫자 카운트업(2배 팝) + ▲▼
+   ④ 연도 슬롯 롤 + 핵심 수치 0.3초 간격 펼침
+   소리: localStorage voy_fx_sound==='1'일 때만 · 진동: 지원 기기만
+   모션 줄이기·인쇄: 최종 상태로 표시
+   ===================================================================== */
+(function(){
+  const root=document.documentElement;
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function finalize(){
+    root.classList.add("news-final");
+    document.querySelectorAll(".card").forEach(c=>c.classList.add("in"));
+    document.querySelectorAll("[data-v]").forEach(el=>{el.textContent=el.dataset.v});
+    document.querySelectorAll(".mc-y").forEach(el=>{el.textContent=el.dataset.y});
+    document.querySelectorAll(".stat b[data-to]").forEach(el=>{el.textContent=el.dataset.to});
+  }
+  window.addEventListener("beforeprint",finalize);
+  if(RM||!root.classList.contains("fx-on")){finalize();return;}
+
+  const pop=el=>{el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");};
+  function countUp(el,to,dur){
+    const t0=performance.now();
+    (function step(t){
+      const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+      el.textContent=Math.round(to*e).toLocaleString("ko-KR");
+      if(k<1) requestAnimationFrame(step); else {el.textContent=to.toLocaleString("ko-KR");pop(el);}
+    })(t0);
+  }
+  function slotRoll(el,delay){
+    const fin=el.dataset.y; if(!/^\d+$/.test(fin)) return;
+    const n=fin.length; let locked=0; const t0=performance.now()+delay;
+    (function tick(t){
+      if(t<t0){requestAnimationFrame(tick);return;}
+      locked=Math.min(n,Math.floor((t-t0)/120));
+      let out=fin.slice(0,locked); for(let i=locked;i<n;i++) out+=Math.floor(Math.random()*10);
+      el.textContent=out;
+      if(locked<n) requestAnimationFrame(tick); else {el.textContent=fin;}
+    })(performance.now());
+  }
+
+  /* 머리글 숫자 카운트업 */
+  document.querySelectorAll(".stat b").forEach((el,i)=>{
+    const to=parseInt(el.textContent,10); if(isNaN(to)) return;
+    el.dataset.to=to; el.textContent="0"; setTimeout(()=>countUp(el,to,800),250+i*150);
+  });
+
+  /* 카드 등장 */
+  function enter(c){
+    if(c.classList.contains("in")) return;
+    c.querySelectorAll(".pts li").forEach((li,i)=>{li.style.transitionDelay=(0.25+i*0.3)+"s"});
+    c.classList.add("in");
+    c.querySelectorAll(".mc-y").forEach((el,i)=>slotRoll(el,150+i*300));
+    c.querySelectorAll(".mc-v").forEach((el,i)=>{
+      const to=+el.dataset.v; el.textContent="0";
+      setTimeout(()=>countUp(el,to,850),200+i*300);
+    });
+    setTimeout(checkDone,900);
+  }
+  /* 숨겨진 카드의 숫자는 미리 0으로 두지 않음(등장 시점에 카운트업) */
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){enter(e.target);io.unobserve(e.target);}})},{threshold:.18,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll(".card").forEach(c=>io.observe(c));
+
+  /* 완독 도장 */
+  let stamped=false;
+  function filterAll(){
+    const all=document.querySelector('#chips [data-f="all"]'), q=document.getElementById("q");
+    return all&&all.getAttribute("aria-pressed")==="true"&&!(q&&q.value.trim());
+  }
+  function checkDone(){
+    if(stamped||!filterAll()) return;
+    const cards=[...document.querySelectorAll(".card")];
+    if(!cards.length||!cards.every(c=>c.classList.contains("in"))) return;
+    stamped=true;
+    const id=(typeof W!=="undefined"&&W.id)||"issue";
+    let done=false; try{done=localStorage.getItem("news_done_"+id)==="1";}catch(e){}
+    if(done) return;
+    let streak=1;
+    try{
+      const last=localStorage.getItem("news_read_last"), prev=+localStorage.getItem("news_read_streak")||0;
+      const idx=WEEKS.findIndex(w=>w.id===id), prevId=WEEKS[idx+1]&&WEEKS[idx+1].id;
+      streak=(last&&last===prevId)?prev+1:1;
+      if(idx===0||!last){localStorage.setItem("news_read_last",id);localStorage.setItem("news_read_streak",String(streak));}
+      localStorage.setItem("news_done_"+id,"1");
+    }catch(e){}
+    showStamp(streak);
+  }
+  function showStamp(streak){
+    const wrap=document.createElement("div"); wrap.className="fx-stamp";
+    wrap.innerHTML=`<div class="st" role="status"><b>이번 주 뉴스 장전!</b><span>🔥 ${streak}주 연속 완독</span></div>`;
+    document.body.appendChild(wrap);
+    const close=()=>{wrap.classList.add("out");setTimeout(()=>wrap.remove(),460)};
+    wrap.querySelector(".st").addEventListener("click",close); setTimeout(close,2800);
+    confetti();
+    try{ if(navigator.vibrate) navigator.vibrate([30,40,30]); }catch(e){}
+    try{ if(localStorage.getItem("voy_fx_sound")==="1") ding(); }catch(e){}
+  }
+  function ding(){
+    const A=window.AudioContext||window.webkitAudioContext; if(!A) return;
+    const a=new A(); [659.25,987.77].forEach((f,i)=>{
+      const o=a.createOscillator(), g=a.createGain(); o.type="triangle"; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,a.currentTime+i*.12); g.gain.exponentialRampToValueAtTime(0.18,a.currentTime+i*.12+.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+i*.12+.4);
+      o.connect(g).connect(a.destination); o.start(a.currentTime+i*.12); o.stop(a.currentTime+i*.12+.45);
+    });
+  }
+  function confetti(){
+    const cv=document.createElement("canvas"); cv.className="fx-confetti"; document.body.appendChild(cv);
+    const dpr=Math.min(2,window.devicePixelRatio||1), W_=innerWidth, H_=innerHeight;
+    cv.width=W_*dpr; cv.height=H_*dpr; const x=cv.getContext("2d"); x.scale(dpr,dpr);
+    const cols=["#D7263D","#F59E0B","#2754C5","#0B7A6F","#6D3FC4","#5BCB9A"];
+    const P=Array.from({length:140},()=>({x:W_/2,y:H_*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,r:Math.random()*6+3,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+    const t0=performance.now();
+    (function f(t){
+      const k=(t-t0)/1800; x.clearRect(0,0,W_,H_);
+      P.forEach(p=>{p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+        x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();});
+      if(k<1) requestAnimationFrame(f); else cv.remove();
+    })(t0);
+  }
+  window.addEventListener("scroll",()=>{if(!stamped&&innerHeight+scrollY>=document.documentElement.scrollHeight-4) checkDone();},{passive:true});
+})();
 </script>
 <script type="module">
 /* =====================================================================
