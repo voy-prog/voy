@@ -448,15 +448,20 @@
     .endcap{ font-size:12px; }
   }
 /*DBT-FX-START (재미 액션 4종: 카드 떠오름 / 지수 그래프 / 역사 타임머신 / 완독 도장)*/
-:root{ --fx-green:#0B7A3E; --fx-pop:2; --fx-pop-badge:4; } /* 숫자 튀어오름 배율: 평소의 2배 (Patrick 12/20 매일 유지 약속) */
+:root{ --fx-green:#0B7A3E; --fx-pop-title:1.5; --fx-pop-tag:1.4; } /* 12/21 Patrick: 숫자(배지·지수·연도) 액션 없음 → 카테고리(.tag)·제목(.headline)이 튀어나왔다 줄어듦. 매일 유지 */
 
 /* ---- 액션 2: 카드 차례로 떠오르기 ---- */
 .fx-ready .cards-grid .card:not(.fx-in){ opacity:0; transform:translateY(28px); }
 .fx-ready .cards-grid .card{ transition:opacity .6s ease, transform .65s cubic-bezier(.2,.8,.25,1); }
 .fx-ready .card:not(.fx-in) .num-badge{ opacity:0; }
-.card.fx-in .num-badge{ transform-origin:0 0; animation:fxBadge .7s cubic-bezier(.3,1.5,.5,1) .2s both; }
+.card.fx-in .num-badge{ animation:fxFade .45s ease .1s both; }
+.card.fx-in .tag{ transform-origin:0 50%; animation:fxPopTag .6s cubic-bezier(.3,1.5,.5,1) .3s both; }
+.card.fx-in .panel-left .headline{ transform-origin:0 50%; animation:fxPopTitle .7s cubic-bezier(.3,1.5,.5,1) .42s both; }
+.fx-ready .card:not(.fx-in) .tag, .fx-ready .card:not(.fx-in) .panel-left .headline{ opacity:0; }
 .card.fx-in .icon-wrap img{ transform-origin:50% 85%; animation:fxWiggle .9s ease-in-out .65s 1; }
-@keyframes fxBadge{ 0%{transform:scale(.3);opacity:0} 45%{transform:scale(var(--fx-pop-badge));opacity:1} 100%{transform:scale(1);opacity:1} }
+@keyframes fxFade{ from{opacity:0} to{opacity:1} }
+@keyframes fxPopTag{ 0%{transform:scale(var(--fx-pop-tag));opacity:0} 40%{opacity:1} 70%{transform:scale(.96)} 100%{transform:scale(1);opacity:1} }
+@keyframes fxPopTitle{ 0%{transform:scale(var(--fx-pop-title));opacity:0} 40%{opacity:1} 70%{transform:scale(.97)} 100%{transform:scale(1);opacity:1} }
 @keyframes fxWiggle{ 0%,100%{transform:rotate(0)} 15%{transform:rotate(-12deg)} 35%{transform:rotate(10deg)} 55%{transform:rotate(-7deg)} 75%{transform:rotate(4deg)} }
 
 /* ---- 액션 3: 지수 그래프 그려지기 ---- */
@@ -468,10 +473,6 @@
 .fx-ready .idx-row.fx-row-in .idx-line circle{ animation:fxDot .35s cubic-bezier(.3,1.8,.5,1) both; animation-delay:calc(var(--i,0) * .26s + .15s); }
 .fx-ready .idx-row.fx-row-in .idx-arrow.up{ animation:fxBounce .62s cubic-bezier(.3,.9,.4,1) 1.05s 2; }
 .fx-ready .idx-row.fx-row-in .idx-arrow.dn{ animation:fxSink .9s ease-out 1.05s 1; }
-.idx-now.fx-num-pop, .idx-pct.fx-num-pop{ position:relative; z-index:4; animation:fxNumPop .6s cubic-bezier(.3,1.5,.5,1) 1; }
-.idx-now.fx-num-pop{ transform-origin:100% 50%; }
-.idx-pct.fx-num-pop{ transform-origin:100% 50%; }
-@keyframes fxNumPop{ 0%{transform:scale(var(--fx-pop))} 60%{transform:scale(.94)} 100%{transform:scale(1)} }
 @keyframes fxDraw{ from{stroke-dashoffset:1;opacity:1} to{stroke-dashoffset:0;opacity:1} }
 @keyframes fxDot{ from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }
 @keyframes fxBounce{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(-7px)} 70%{transform:translateY(-2px)} }
@@ -481,10 +482,6 @@
 .fx-ready .datebar .onthisday .eline:not(.fx-yr-in) .edesc{ opacity:0; clip-path:inset(0 100% 0 0); }
 .fx-ready .datebar .onthisday .eline .edesc{ transition:clip-path .6s cubic-bezier(.2,.75,.2,1), opacity .45s ease; }
 .fx-ready .datebar .onthisday .eline.fx-yr-in .edesc{ opacity:1; clip-path:inset(0 0 0 0); }
-.eline.fx-rolling .eyear{ color:#9A978B; filter:blur(.4px); }
-.eline.fx-snap{ overflow:visible; }
-.eline.fx-snap .eyear{ position:relative; z-index:3; transform-origin:0 60%; animation:fxSnap .5s cubic-bezier(.3,1.6,.5,1) 1; }
-@keyframes fxSnap{ 0%{transform:scale(var(--fx-pop))} 60%{transform:scale(.93)} 100%{transform:scale(1)} }
 
 /* ---- 액션 1: 완독 도장 + 폭죽 ---- */
 #dbtStampLayer{ position:fixed; left:0; top:0; right:0; bottom:0; z-index:2147483000; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(243,241,234,0); transition:background .35s ease, opacity .45s ease; font-family:"Noto Sans KR",sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -514,7 +511,7 @@
 
 /* ---- 최종 상태 고정 (PDF 생성 / 인쇄): 숨김·덮임·0% 없이 전부 완성된 모습 ---- */
 .dbt-final .cards-grid .card, .dbt-final .quote-box{ opacity:1 !important; transform:none !important; transition:none !important; }
-.dbt-final .card .num-badge{ opacity:1 !important; transform:none !important; animation:none !important; }
+.dbt-final .card .num-badge, .dbt-final .card .tag, .dbt-final .card .panel-left .headline{ opacity:1 !important; transform:none !important; animation:none !important; }
 .dbt-final .card .icon-wrap img{ transform:none !important; animation:none !important; }
 .dbt-final .idx-row .idx-line path{ stroke-dasharray:none !important; stroke-dashoffset:0 !important; opacity:1 !important; animation:none !important; }
 .dbt-final .idx-row .idx-line circle{ opacity:1 !important; transform:none !important; animation:none !important; }
@@ -526,7 +523,7 @@
 .dbt-final #dbtStampLayer{ display:none !important; }
 @media print{
   .cards-grid .card, .quote-box{ opacity:1 !important; transform:none !important; transition:none !important; }
-  .card .num-badge{ opacity:1 !important; transform:none !important; animation:none !important; }
+  .card .num-badge, .card .tag, .card .panel-left .headline{ opacity:1 !important; transform:none !important; animation:none !important; }
   .card .icon-wrap img{ transform:none !important; animation:none !important; }
   .idx-row .idx-line path{ stroke-dasharray:none !important; stroke-dashoffset:0 !important; opacity:1 !important; animation:none !important; }
   .idx-row .idx-line circle{ opacity:1 !important; transform:none !important; animation:none !important; }
@@ -1198,6 +1195,7 @@ document.getElementById('pdfDownloadBtn').addEventListener('click', function(){ 
 
 
 
+
 <script id="dbt-fx">
 /*DBT-FX-JS-START*/
 (function(){
@@ -1315,8 +1313,7 @@ document.getElementById('pdfDownloadBtn').addEventListener('click', function(){ 
       var txt = (el.textContent || '').trim();
       var p = parseNum(txt);
       if(isNaN(p.v)) return;
-      var n = { el: el, p: p, final: txt, start: fmt(0, p), started: false, done: false, timer: 0, raf: 0, dur: 1000 };
-      nums.push(n); items.push(n);
+      /* 12/21 Patrick: 숫자 카운트업·튀어오름 없음 (카테고리·제목이 액션) — 지수 숫자는 처음부터 최종값 */
     });
     rows.push({ row: row, wrap: wrap, nums: items, started: false });
   });
@@ -1373,7 +1370,7 @@ document.getElementById('pdfDownloadBtn').addEventListener('click', function(){ 
     y.started = true;
     y.timer = setTimeout(function(){
       if(finalized) return;
-      if(y.year >= THIS_YEAR){ y.line.classList.add('fx-yr-in'); y.done = true; return; }
+      y.line.classList.add('fx-yr-in'); y.done = true; return;   /* 12/21: 연도 롤·튀어오름 없음, 설명만 펼침 */
       var from = THIS_YEAR, to = y.year, t0 = null, D = 1000;
       y.line.classList.add('fx-rolling');
       y.ye.style.minWidth = y.w + 'px';
@@ -1527,7 +1524,6 @@ document.getElementById('pdfDownloadBtn').addEventListener('click', function(){ 
     nums.forEach(function(n){ if(n.started){ n.done = true; n.el.textContent = n.final; } else { n.el.textContent = n.start; } });
     yrs.forEach(function(y){
       if(y.started){ y.done = true; y.line.classList.add('fx-yr-in'); y.line.classList.remove('fx-rolling'); y.ye.textContent = y.final; }
-      else if(y.year < THIS_YEAR){ y.ye.textContent = THIS_YEAR + y.suffix; }
     });
   }
   window.dbtFinalize = finalizeAll;
@@ -1551,8 +1547,6 @@ document.getElementById('pdfDownloadBtn').addEventListener('click', function(){ 
 
   try{
     root.classList.add('fx-ready');
-    yrs.forEach(function(y){ if(y.year < THIS_YEAR) y.ye.textContent = THIS_YEAR + y.suffix; });
-    nums.forEach(function(n){ n.el.textContent = n.start; });
 
     ioCards = new IntersectionObserver(function(es){
       var vis = es.filter(function(e){ return e.isIntersecting; }).map(function(e){ return e.target; }).sort(byDom);
