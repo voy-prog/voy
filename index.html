@@ -955,9 +955,13 @@ body:has(.policy) .theme-fab{display:none}
 .fx-pcorn{position:fixed;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(120,80,20,.25))}
 .fx-pcorn svg{display:block}.fx-pcorn .pc-seed{display:none;position:absolute;inset:30%;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%,#ffe08a,#e8a325 60%,#a8650f)}
 .fx-pcorn.seed svg{display:none}.fx-pcorn.seed .pc-seed{display:block}
-.card.fx-press{transform:scale(.97);transition:transform .12s}
-.fx-zoom{position:fixed;z-index:9998;box-shadow:0 10px 40px rgba(0,0,0,.18);transition:left .22s cubic-bezier(.3,.8,.3,1),top .22s cubic-bezier(.3,.8,.3,1),width .22s cubic-bezier(.3,.8,.3,1),height .22s cubic-bezier(.3,.8,.3,1),border-radius .22s,opacity .3s;pointer-events:none}
-.fx-zoom.out{opacity:0}
+.card{position:relative}.fx-ripwrap{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.card.fx-tap{animation:fxTap .34s cubic-bezier(.3,.7,.4,1.4)}
+@keyframes fxTap{0%{transform:scale(1)}35%{transform:scale(.95);box-shadow:0 0 0 0 transparent}100%{transform:scale(1.025);box-shadow:0 12px 30px rgba(29,95,58,.22);border-color:color-mix(in srgb,var(--primary,#1d5f3a) 55%,var(--border))}}
+.fx-ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--primary,#1d5f3a) 42%,transparent) 0,color-mix(in srgb,var(--primary,#1d5f3a) 24%,transparent) 55%,transparent 70%);transform:scale(0);animation:fxRip .45s ease-out forwards;pointer-events:none;z-index:0}
+@keyframes fxRip{0%{transform:scale(0);opacity:1}100%{transform:scale(1);opacity:.25}}
+.page.detail.fx-enter{animation:fxEnter .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes fxEnter{0%{transform:translateX(42px);opacity:0}100%{transform:none;opacity:1}}
 .fx-dring{position:fixed;width:18px;height:18px;border-radius:50%;border:3px solid #fa5252;animation:fxDring .5s ease-out both;pointer-events:none}
 @keyframes fxDring{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.6);opacity:0}}
 .fx-dbit{position:fixed;width:6px;height:6px;border-radius:50%;background:#fa5252;animation:fxDbit .55s ease-out both;pointer-events:none}
@@ -1213,13 +1217,12 @@ const FX = {
   cardOpen(card, cb) {
     const dot = card && card.querySelector('.unread-dot'); if (dot) this.dotBurst(dot);
     if (this.calm || !card) return cb();
-    this.vib(8); card.classList.add('fx-press');
-    const r = card.getBoundingClientRect(), z = document.createElement('div'), cs = getComputedStyle(card);
-    z.className = 'fx-zoom'; Object.assign(z.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', background: cs.backgroundColor, borderRadius: cs.borderTopLeftRadius });
-    this.layer().appendChild(z);
-    requestAnimationFrame(() => requestAnimationFrame(() => { z.classList.add('go'); Object.assign(z.style, { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px', borderRadius: '0px' }); }));
-    setTimeout(cb, 210);
-    setTimeout(() => z.classList.add('out'), 330); setTimeout(() => z.remove(), 650);
+    this.vib(10); this.play('click');
+    const r = card.getBoundingClientRect(), pt = this._pt && Date.now() - this._pt.t < 800 ? this._pt : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const x = pt.x - r.left, y = pt.y - r.top, R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) * 2;
+    const w = document.createElement('i'); w.className = 'fx-ripple'; Object.assign(w.style, { left: x - R / 2 + 'px', top: y - R / 2 + 'px', width: R + 'px', height: R + 'px' });
+    const wr = document.createElement('i'); wr.className = 'fx-ripwrap'; wr.appendChild(w); card.appendChild(wr); setTimeout(() => wr.remove(), 900); card.classList.remove('fx-tap'); void card.offsetWidth; card.classList.add('fx-tap');
+    S._enter = true; setTimeout(cb, 260);
   },
   /* 안 읽은 빨간 점이 '톡' 터지며 사라짐 */
   dotBurst(dot) {
@@ -3878,6 +3881,7 @@ function viewFeed() {
   loadReviewBanner();
 }
 addEventListener('scroll', () => { if (document.documentElement.dataset.view === 'feed' && S.feed) S.feed.y = scrollY; }, { passive: true });
+addEventListener('pointerdown', e => { FX._pt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true, capture: true });
 /* 글 본문 두 번 톡톡 → 따봉 (이미 눌렀으면 따봉 효과만) */
 (() => {
   let last = { t: 0, x: 0, y: 0 };
@@ -3955,7 +3959,7 @@ async function viewPost(id) {
   API.touchRead({ id: p.id, title: p.title, board: b.name });   // 마지막 읽은 글 기록 (관리자 콘솔 회원 관리)
   Badge.read(p.id);   // 이 글의 새 글 알림·아이콘 숫자 빠짐
   const imgs = p.images || [];
-  document.getElementById('main').innerHTML = `<div class="page detail">
+  document.getElementById('main').innerHTML = `<div class="page detail${S._enter ? ' fx-enter' : ''}">
     <div class="subbar"><button class="back" data-act="back" aria-label="뒤로">${I('left')}</button><b class="sb-board">${esc(b.name)}</b><span class="spacer"></span>
       ${(mine || admin) ? `<div class="own-act">${mine || S.me.role === 'super' || (admin && p.author_role === 'admin') ? `<button class="btn sm" data-act="go" data-to="#/edit/${p.id}">${I('edit', 15)}수정</button>` : ''}<button class="btn sm" data-act="del-post" data-id="${p.id}">${I('trash', 15)}삭제</button></div>` : ''}</div>
     <article class="card ${p.is_pinned ? 'pinned' : ''} ${win ? 'winner' : ''}">
@@ -3978,6 +3982,7 @@ async function viewPost(id) {
     <input type="file" id="cfile" accept="image/*" multiple hidden></div>
     <section class="cmts"><h4>댓글 <span id="ccount">${cmts.length}</span></h4><div id="clist">${commentsHTML(cmts)}</div></section>
   </div>`;
+  S._enter = false;
   let cimgs = [];
   const drawPrev = () => { document.getElementById('cprev').innerHTML = cimgs.map((im, i) => `<div class="thumb sm"><img src="${esc(im.url)}" alt=""><button type="button" data-ci="${i}" aria-label="삭제">${I('x', 12)}</button></div>`).join(''); };
   document.getElementById('cimgbtn').onclick = () => { if (cimgs.length >= 2) return toast('댓글 사진은 최대 2장까지 첨부할 수 있어요'); document.getElementById('cfile').click(); };
