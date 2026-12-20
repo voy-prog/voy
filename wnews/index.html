@@ -253,7 +253,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 }
 
 /* ===== 재미 액션 (yhdbt와 동일 규칙) ===== */
-:root{--fx-pop:2;--fx-pop-badge:4}
+:root{--fx-pop:2;--fx-title-pop:1.12}
 .num-badge{display:inline-grid;place-items:center;min-width:24px;height:20px;padding:0 5px;border-radius:6px;background:var(--c);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em;transform-origin:center}
 .card.top .num-badge{background:var(--top)}
 /* 미니 차트 */
@@ -281,7 +281,15 @@ html.fx-on .card.in .mc-col:nth-child(3) .mc-bar{transition-delay:.3s}
 @keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(var(--fx-pop))}75%{transform:scale(.94)}100%{transform:scale(1)}}
 @keyframes fxTok{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes fxWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
-html.fx-on .card.in .num-badge{animation:fxBadge .7s cubic-bezier(.3,1.4,.5,1) .15s both;position:relative;z-index:2}
+/* 섹션 확인 시 제목 액션: 톡 튀어오름 + 형광펜 밑줄이 그어졌다 사라짐 (번호 배지는 고정) */
+@keyframes fxTitle{0%{transform:scale(1)}35%{transform:scale(var(--fx-title-pop))}70%{transform:scale(.985)}100%{transform:scale(1)}}
+@keyframes fxSweep{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.card h3{position:relative;transform-origin:left center;width:fit-content;max-width:100%}
+.card h3::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:.42em;border-radius:4px;background:var(--cb);z-index:-1;transform-origin:left;transform:scaleX(0);opacity:0;pointer-events:none}
+.card.top h3::after{background:var(--top-bg)}
+.card h3 a{position:relative;z-index:1}
+html.fx-on .card.in h3{animation:fxTitle .7s cubic-bezier(.3,1.4,.5,1) .15s both}
+html.fx-on .card.in h3::after{animation:fxSweep 1.6s cubic-bezier(.2,.8,.2,1) .2s both}
 html.fx-on .card.in .cat,html.fx-on .card.in .yh{display:inline-block;animation:fxTok .4s ease .45s both}
 html.fx-on .card.in .topb{display:inline-block;animation:fxWiggle .7s ease .35s both}
 .fx-pop{animation:fxPop .6s cubic-bezier(.3,1.4,.5,1) both;position:relative;z-index:2}
@@ -301,15 +309,17 @@ html.fx-on .card.in .topb{display:inline-block;animation:fxWiggle .7s ease .35s 
 @media (prefers-reduced-motion:reduce){
   html.fx-on .card,html.fx-on .card .pts li{opacity:1!important;transform:none!important;transition:none!important}
   html.fx-on .card .mc-bar{height:calc(var(--h) * .68)!important;transition:none!important}
-  .num-badge,.cat,.yh,.topb,.fx-pop{animation:none!important}
+  .num-badge,.cat,.yh,.topb,.fx-pop,.card h3,.card h3::after{animation:none!important}
 }
 html.news-final .card,html.news-final .card .pts li{opacity:1!important;transform:none!important;transition:none!important}
 html.news-final .card .mc-bar{height:calc(var(--h) * .68)!important;transition:none!important}
-html.news-final .num-badge,html.news-final .cat,html.news-final .yh,html.news-final .topb,html.news-final .fx-pop{animation:none!important}
+html.news-final .card h3,html.news-final .card h3::after,html.news-final .num-badge,html.news-final .cat,html.news-final .yh,html.news-final .topb,html.news-final .fx-pop{animation:none!important}
 @media print{
   html.fx-on .card,html.fx-on .card .pts li{opacity:1!important;transform:none!important;transition:none!important}
   html.fx-on .card .mc-bar{height:calc(var(--h) * .68)!important}
   .fx-stamp,.fx-confetti{display:none!important}
+  .card h3{animation:none!important}
+  .card h3::after{display:none!important}
   .mchart{break-inside:avoid;padding:2mm 3mm}
   .mc-bars{height:70px}
 }
@@ -767,7 +777,7 @@ apply();
 /* =====================================================================
    재미 액션 — Daily Break Talk(yhdbt)와 같은 규칙
    ① 완독 도장 + 폭죽 + 🔥연속 완독(주 단위, 호당 1회)
-   ② 카드 떠오름 + 번호 배지 톡(4배) + 탑이슈 배지 흔들
+   ② 카드 떠오름 + 제목 톡·형광펜 밑줄(번호 배지는 고정) + 탑이슈 배지 흔들
    ③ 미니 차트 그려짐 + 숫자 카운트업(2배 팝) + ▲▼
    ④ 연도 슬롯 롤 + 핵심 수치 0.3초 간격 펼침
    소리: localStorage voy_fx_sound==='1'일 때만 · 진동: 지원 기기만
