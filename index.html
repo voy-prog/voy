@@ -995,6 +995,25 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes fxBubble{0%{transform:translateY(30px) scale(.2) rotate(-10deg);opacity:0}18%{transform:translateY(0) scale(1.12) rotate(4deg);opacity:1}30%{transform:translateY(-8px) scale(1) rotate(-2deg)}75%{transform:translateY(-160px) rotate(3deg);opacity:1}100%{transform:translateY(-260px) scale(.85) rotate(0);opacity:0}}
 .fx-bubble circle{animation:fxDot .6s ease-in-out infinite;transform-box:fill-box}.fx-bubble .d2{animation-delay:.15s}.fx-bubble .d3{animation-delay:.3s}@keyframes fxDot{50%{transform:translateY(-6px)}}
 .fx-bubble.calm{animation:fxPlaneCalm 1.6s ease both}.fx-bubble.calm circle{animation:none}
+.fxb{position:fixed;width:170px;height:170px;pointer-events:none;z-index:10001;animation:fxbIn .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes fxbIn{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+.fxb-body{position:absolute;left:15px;right:15px;bottom:10px;height:96px;border-radius:8px;background:linear-gradient(180deg,#e2ad72,#c98b4e);border:3px solid #8a5a2b;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08),0 14px 24px rgba(0,0,0,.25);display:grid;place-items:center;z-index:3}
+.fxb-body b{font:900 22px/1 system-ui,sans-serif;color:#7a4a1c;letter-spacing:2px;opacity:.75;margin-top:18px}
+.fxb-tape{position:absolute;left:50%;top:0;width:26px;height:34px;margin-left:-13px;background:#f3d9a8;border-left:2px solid #c9a46a;border-right:2px solid #c9a46a;opacity:.9}
+.fxb-mouth{position:absolute;left:18px;right:18px;bottom:96px;height:16px;border-radius:50%;background:#5a3410;z-index:2;transition:opacity .15s}
+.fxb.shut .fxb-mouth{opacity:0}
+.fxb-flap{position:absolute;bottom:103px;width:72px;height:30px;background:linear-gradient(180deg,#d69c5e,#c18245);border:3px solid #8a5a2b;z-index:4;transition:transform .2s cubic-bezier(.5,1.6,.6,1)}
+.fxb-flap.l{left:15px;border-radius:6px 2px 2px 6px;transform-origin:3px 100%;transform:rotate(-125deg)}
+.fxb-flap.r{right:15px;border-radius:2px 6px 6px 2px;transform-origin:calc(100% - 3px) 100%;transform:rotate(125deg)}
+.fxb.shut .fxb-flap.l{transform:rotate(0)}.fxb.shut .fxb-flap.r{transform:rotate(0);transition-delay:.08s}
+.fxb-in{position:absolute;left:50%;top:-40px;font-size:54px;line-height:1;transform:translateX(-50%);z-index:1;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.fxb.drop .fxb-in{animation:fxbItem .45s cubic-bezier(.55,0,.8,.4) both}
+@keyframes fxbItem{0%{transform:translate(-50%,-50px) rotate(-20deg);opacity:0}25%{opacity:1}75%{transform:translate(-50%,58px) rotate(8deg);opacity:1}100%{transform:translate(-50%,95px) rotate(0);opacity:0}}
+.fxb.thud{animation:fxbThud .4s ease-out}
+@keyframes fxbThud{0%{transform:translateY(-14px)}35%{transform:translateY(0) scale(1.12,.86)}65%{transform:scale(.96,1.05)}100%{transform:none}}
+.fxb.fly{animation:fxbFly .52s cubic-bezier(.5,-.25,.7,1) both}
+@keyframes fxbFly{0%{transform:none}100%{transform:translate(var(--tx),var(--ty)) scale(.14) rotate(-20deg);opacity:.6}}
+.fxb.bye{animation:fxbBye .5s ease-in both}@keyframes fxbBye{100%{transform:translateY(-60px) scale(.5);opacity:0}}
 .fx-fly{position:fixed;font-size:28px;animation:fxFly .65s cubic-bezier(.5,-.3,.7,1) both}
 @keyframes fxFly{to{transform:translate(var(--tx),var(--ty)) scale(.4);opacity:.3}}
 .fx-in{animation:fxIn .6s cubic-bezier(.2,1.3,.4,1) both}@keyframes fxIn{0%{transform:translateY(-18px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
@@ -1006,7 +1025,7 @@ body:has(.policy) .theme-fab{display:none}
 .ptr.land img{animation:fxLand .45s cubic-bezier(.2,1.8,.4,1)}@keyframes fxLand{0%{transform:scale(.5) rotate(-90deg)}100%{transform:none}}
 .lock-anim{font-size:56px;display:inline-block;animation:fxLock .9s ease both}@keyframes fxLock{0%{transform:translateY(-8px) rotate(-12deg)}50%{transform:translateY(0) rotate(8deg)}70%{transform:scale(1.15)}100%{transform:none}}
 .fx-seg button{min-width:48px;font-weight:800;font-size:12.5px;letter-spacing:.3px}.fx-lbl small{font-weight:400}@media(max-width:699px){.set-row>.fx-lbl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.35}.fx-lbl small{font-size:12px}}
-@media (prefers-reduced-motion: reduce){.card.hot .hot-f,.v-tile.crowned::after,.fx-heart,.fx-thumb *,.fx-pcorn,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.fxb,.card.hot .hot-f,.v-tile.crowned::after,.fx-heart,.fx-thumb *,.fx-pcorn,.fx-fly,.fx-in,.fx-pop,.fx-gulp,.a-drop,.a-gift,.a-pulse,.dd-it.fx-flip{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1273,6 +1292,24 @@ const FX = {
     this.layer().appendChild(b); setTimeout(() => b.remove(), 1900);
   },
   /* 날아가 담기기 (Digital Hub 저장) */
+  /* 📦 Digital Hub 저장 — 큰 상자가 열리고, 물건이 쏙 들어가고, 뚜껑이 닫히며 '쿵', 상자가 Digital Hub로 날아감 */
+  boxIn(target, item = '📝') {
+    const t = typeof target === 'string' ? document.querySelector(target) : target;
+    if (this.calm) { if (t) this.pop(t, 'fx-gulp'); return; }
+    const b = document.createElement('div'); b.className = 'fxb';
+    b.innerHTML = `<div class="fxb-in">${item}</div><div class="fxb-mouth"></div><div class="fxb-flap l"></div><div class="fxb-flap r"></div><div class="fxb-body"><span class="fxb-tape"></span><b>VOY</b></div>`;
+    const W = 170; b.style.left = (innerWidth - W) / 2 + 'px'; b.style.top = (innerHeight * .42 - W / 2) + 'px';
+    this.layer().appendChild(b); this.play('whoosh');
+    setTimeout(() => b.classList.add('drop'), 380);                               // 물건 쏙
+    setTimeout(() => b.classList.add('shut'), 800);                               // 뚜껑 닫힘
+    setTimeout(() => { b.classList.add('thud'); this.play('thud'); this.vib([25, 30, 40]); }, 1000);   // 쿵!
+    setTimeout(() => {                                                            // Digital Hub로 날아감
+      const tr = t && t.getBoundingClientRect(), br = b.getBoundingClientRect();
+      if (tr && tr.bottom > 0 && tr.top < innerHeight) { b.style.setProperty('--tx', (tr.left + 24 - (br.left + br.width / 2)) + 'px'); b.style.setProperty('--ty', (tr.top + tr.height / 2 - (br.top + br.height / 2)) + 'px'); b.classList.add('fly'); }
+      else b.classList.add('bye');
+      setTimeout(() => { b.remove(); if (t) { this.pop(t, 'fx-gulp'); this.play('ding'); } }, 520);
+    }, 1450);
+  },
   flyTo(fromRect, target, emoji = '📦') {
     const t = typeof target === 'string' ? document.querySelector(target) : target; if (!t || this.calm) { if (t) this.pop(t); return; }
     const tr = t.getBoundingClientRect(), f = fromRect || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
@@ -3671,7 +3708,7 @@ function boxForm(item, pre) {
         if (item) Object.assign(d.box.find(y => y.id === item.id), o, { up: Date.now() }); else d.box.push({ id: myId(), at: Date.now(), ...o });
         const fr = m.querySelector('#bxSave').getBoundingClientRect();
         MY.save(); close(); toast(item ? '수정했어요' : '📦 Digital Hub에 저장했어요'); if (document.getElementById('myBox')) boxRender(); else go('#/me');
-        if (!item) setTimeout(() => FX.flyTo(fr, '#myBox .my-h h4'), 60);
+        if (!item) setTimeout(() => FX.boxIn('#myBox .my-h h4', type === 'memo' ? (ids.length ? '🖼️' : '📝') : type === 'file' ? '📄' : '🔗'), 60);
       };
     } });
 }
@@ -3698,7 +3735,7 @@ function shareTake() {   // 공유받은 내용 → 저장 창 없이 Digital Hu
   }
   d.box.push(x); MY.save();
   if (location.hash !== '#/me') go('#/me');
-  setTimeout(() => { if (document.getElementById('myBox')) boxRender(); boxFlash(x.id); shareSaved(x); FX.flyTo(null, '#myBox .my-h h4'); }, 350);
+  setTimeout(() => { if (document.getElementById('myBox')) boxRender(); boxFlash(x.id); shareSaved(x); FX.boxIn('#myBox .my-h h4', x.type === 'memo' ? '📝' : '🔗'); }, 350);
   return true;
 }
 async function ytTitle(url) {   // 유튜브 제목 가져오기 (실패하면 그냥 '유튜브 영상'으로 둠)
