@@ -2400,6 +2400,12 @@ async function loadAll() {
 /* 🔐 관리자 2단계 인증 — 인증 앱(Microsoft Authenticator 등) 6자리 코드. 서버도 이 인증을 거친 로그인만 관리자 권한을 인정 */
 const MFA = {
   need(me) { return !LOCAL && !!me && isAdminRole(me.role); },
+  /* Supabase가 주는 QR은 'data:image/svg+xml;utf-8,<svg ...>' 처럼 따옴표가 그대로 든 SVG → 그대로 넣으면 화면이 깨짐. SVG만 꺼내 안전하게 그림 */
+  qrHTML(qr) {
+    const i = String(qr || '').indexOf('<svg');
+    if (i >= 0) return `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.slice(i))}" alt="QR 코드">`;
+    return `<img src="${esc(qr)}" alt="QR 코드">`;
+  },
   async ok() { try { const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return data && data.currentLevel === 'aal2'; } catch (e) { return false; } },
   css() {
     if (document.getElementById('mfaCss')) return;
@@ -2430,7 +2436,7 @@ const MFA = {
       <div class="ic">🔐</div><h2>${qr ? '관리자 2단계 인증 등록' : '2단계 인증'}</h2>
       ${qr ? `<p>관리자 계정은 비밀번호와 함께 <b>휴대폰 인증 앱 코드</b>가 있어야 들어올 수 있어요. 처음 한 번만 등록하면 돼요.</p>
         <ol class="mfa-steps"><li><b>Microsoft Authenticator</b> 앱을 설치해요 (무료)</li><li>앱에서 <b>＋ → 기타 계정(Google, Facebook 등)</b>을 누르고 아래 QR을 찍어요</li><li>앱에 생긴 <b>VOY</b>의 6자리 숫자를 아래에 넣어요</li></ol>
-        <div class="mfa-qr"><img src="${qr.startsWith('data:') ? qr : 'data:image/svg+xml;utf-8,' + encodeURIComponent(qr)}" alt="QR 코드"></div>
+        <div class="mfa-qr">${MFA.qrHTML(qr)}</div>
         <p style="margin-bottom:4px;font-size:12px">QR을 못 찍으면 아래 키를 앱에 직접 입력 (눌러서 복사)</p><div class="mfa-key" id="mfaKey">${esc(key)}</div>`
       : `<p>휴대폰 <b>Microsoft Authenticator</b> 앱의 <b>VOY</b> 6자리 숫자를 넣어 주세요.<br>숫자는 30초마다 바뀌어요.</p>`}
       <input class="mfa-code" id="mfaC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
