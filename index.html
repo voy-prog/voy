@@ -1540,14 +1540,16 @@ function friendly(e) {
   if (/Invalid login credentials/i.test(m)) return '아이디 또는 비밀번호가 올바르지 않습니다.';
   if (/already registered|already exists|User already/i.test(m)) return '이미 사용 중인 아이디입니다.';
   if (/profiles_nickname_key|duplicate key.*nickname/i.test(m)) return '이미 사용 중인 닉네임입니다.';
-  if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상이어야 합니다.';
+  if (/known to be weak|easy to guess|pwned|leaked/i.test(m)) return '이 비밀번호는 해킹으로 유출된 비밀번호 목록에 있어요. 흔하지 않은 다른 조합으로 정해 주세요.';
+  if (/Password should contain/i.test(m)) return '비밀번호 조합이 서버 기준에 맞지 않아요. 영문·숫자·특수문자를 섞어 다시 정해 주세요.';
+  if (/Password should be at least/i.test(m)) return '비밀번호는 8자 이상이어야 합니다.';
   if (/Database error saving new user/i.test(m)) return '가입 처리 중 오류가 발생했습니다. 가입 코드를 확인해주세요.';
   if (/Email not confirmed/i.test(m)) return 'Supabase에서 이메일 확인(Confirm email)을 꺼주세요.';
   if (/Failed to fetch|NetworkError/i.test(m)) return '서버에 연결할 수 없습니다. 네트워크를 확인해주세요.';
   if (AUTH_LOST_RX.test(m)) { authLostCheck(m); return '로그인이 만료되었어요. 다시 로그인해 주세요.'; }
   return m;
 }
-function must(res) { if (res.error) throw new Error(friendly(res.error)); return res.data; }
+function must(res) { if (res.error) { if (res.error.code === 'PT401' || /로그인이 만료/.test(res.error.message || '')) setTimeout(() => window.dispatchEvent(new CustomEvent('voy-auth-check')), 0); throw new Error(friendly(res.error)); } return res.data; }   // PT401: 서버가 세션 폐기를 확인 → 다시 로그인
 
 /* 이미지 압축 (긴 변 maxPx, JPEG) — 저장공간·트래픽 절감 */
 /* ===== 첨부파일 보안 검사: 파일 이름이 아니라 실제 내용(앞부분 서명)으로 종류를 판별 =====
@@ -1999,8 +2001,12 @@ const API = {
   /* ---------- 설정 / 게시판 ---------- */
   async settings() {
     if (LOCAL) { const s = Local.db.settings; return Local.clone(s); }
-    const rows = must(await sb.from('settings').select('key,value'));
     const o = { score: { like: 1, comment: 2 }, depts: [], signup_code: '' };
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {   // 🔒 로그인 전에는 설정 표를 볼 수 없음(보안 점검 조치) → 꼭 필요한 값만
+      const r = await sb.rpc('public_flags'); if (!r.error && r.data) Object.assign(o, r.data); return o;
+    }
+    const rows = must(await sb.from('settings').select('key,value'));
     rows.forEach(r => o[r.key] = r.value); return o;
   },
   /* 다른 방의 카테고리 (admin이 ETC+OTC 동시 게시할 때) */
@@ -3267,9 +3273,16 @@ async function boot() {
     QL.init(settings.quicklinks, API.room); QL.bind(); QL.checkAuto(refreshQL);
   } catch (e) { root.innerHTML = `<div class="empty">${esc(friendly(e))}</div>`; return; }
   if (!S.me) { await splashOut(); return renderAuth(); }
+  if (S.me.must_change_pw) { await splashOut(); return pwGate(); }   // 🔒 초기 비밀번호 상태: 비밀번호부터 바꾸기 (서버도 그 전엔 글을 보여주지 않음)
   API.touch(); await loadHidden(); await splashOut(); route(); Badge.start(); Badge.seen(); refreshResearch(); pushAutoSync(); API.notifyDueSurveys();   // 예약 시작된 설문이 있으면 알림 발송(서버에서 1회만)
   if (S.me.must_change_pw) pwModal(true); else maybeShowPopups();
   setTimeout(() => FX.daily(), 1500);
+}
+/* 초기 비밀번호 상태 → 다른 화면 없이 비밀번호 변경만. 바꾸면 처음부터 다시 시작 */
+function pwGate(cur) {
+  document.body.classList.remove('has-bnav');
+  root.innerHTML = `<div class="auth-wrap"><div class="auth-card" style="text-align:center"><b style="font-size:40px">🔒</b><h2 style="margin:8px 0 6px">비밀번호를 먼저 바꿔 주세요</h2><p class="hint">처음 로그인하셨어요. 나만 아는 비밀번호로 바꾸면 VOY를 시작할 수 있어요.</p><button class="btn primary block" data-act="pw-gate">비밀번호 바꾸기</button><p style="margin-top:10px"><button class="btn ghost" data-act="logout-gate">다른 계정으로 로그인</button></p></div></div>`;
+  S.pwGate = true; pwModal(true, cur);
 }
 async function loadHidden() {
   try { S.hidden = await API.hiddenInfo(); } catch (e) { S.hidden = { current: null, winners: [] }; }
@@ -4882,7 +4895,7 @@ function pwModal(force, curPw) {
         busy(e.target, true);
         try { await API.changePassword(a, b); S.me = API.profile; close();
           if (force) { FX.play('click'); FX.vib(25); openModal(`<div class="modal-body mc-wrap"><div class="lock-anim">🔒</div><h2 style="color:var(--accent)">이제 VOY 회원이에요!</h2><p>비밀번호를 안전하게 바꿨어요 · 딸깍 🔐<br>닉네임으로만 활동하니 편하게 이야기해 주세요.</p></div>
-            <div class="modal-foot"><button class="btn primary block" data-close>VOY 시작하기</button></div>`, { onClose: () => maybeShowPopups() }); setTimeout(() => FX.play('success'), 450); }
+            <div class="modal-foot"><button class="btn primary block" data-close>VOY 시작하기</button></div>`, { onClose: () => { if (S.pwGate) { S.pwGate = false; location.reload(); } else maybeShowPopups(); } }); setTimeout(() => FX.play('success'), 450); }
           else toast('비밀번호가 변경되었어요'); } catch (er) { m.querySelector('#pwerr').textContent = friendly(er); busy(e.target, false); }
       };
     }
@@ -5440,9 +5453,10 @@ async function renderAuth() {
     try {
       busy(btn, true);
       S.me = await API.signIn(document.getElementById('aid').value, pw);
+      if (S.me.must_change_pw) { S.settings = await API.settings().catch(() => S.settings); return pwGate(pw); }
       root.innerHTML = SPLASH;   // 로그인 성공 → VOY 로고가 크게 다가오는 화면을 끝까지 보여준 뒤 피드로
       try { sessionStorage.setItem('voy_splash', '1'); } catch (x) {}
-      API.touch(); await Promise.all([loadHidden(), API.boards().then(b => { S.boards = b; }).catch(() => {}), new Promise(r => setTimeout(r, 2800))]);   // 내 방(ETC/OTC)의 카테고리
+      API.touch(); await Promise.all([loadHidden(), API.boards().then(b => { S.boards = b; }).catch(() => {}), API.settings().then(s => { S.settings = s; }).catch(() => {}), new Promise(r => setTimeout(r, 2800))]);   // 내 방(ETC/OTC)의 카테고리
       QL.init(S.settings.quicklinks, API.room); refreshQL(); QL.checkAuto(refreshQL);
       await splashOut(); location.hash = '#/feed'; route(); Badge.start(); Badge.seen(); refreshResearch(); pushAutoSync();
       if (S.me.must_change_pw) pwModal(true, pw); else maybeShowPopups();
@@ -5505,7 +5519,8 @@ document.addEventListener('click', async e => {
     case 'fx-sound': FX.sound = t.dataset.v === '1'; document.querySelectorAll('.fx-seg button').forEach(b => b.classList.toggle('on', b === t)); if (FX.sound) FX.play('success'); toast(FX.sound ? '🔊 효과음을 켰어요' : '효과음을 껐어요'); break;
     case 'theme': setTheme(t.dataset.v); document.querySelectorAll('.theme-seg button').forEach(b => b.classList.toggle('on', b === t)); break;
     case 'logout': if (await confirmBox('로그아웃할까요?', '로그아웃')) { await API.signOut(); try { localStorage.removeItem('voy_room'); } catch (x) {} S.me = null; location.hash = ''; document.body.classList.remove('has-bnav'); renderAuth(); } break;
-    case 'logout-gate': await API.signOut(); S.me = null; renderAuth(); break;
+    case 'logout-gate': await API.signOut(); S.me = null; S.pwGate = false; renderAuth(); break;
+    case 'pw-gate': pwModal(true); break;
     case 'copy-voy-url': { const u = location.origin + location.pathname.replace(/index\.html$/, ''); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('VOY 주소를 복사했어요: ' + u)).catch(() => prompt('VOY 주소', u)); break; }
     case 'inst-help':
       if (!isStandalone()) { Inst.sheet(false); break; }

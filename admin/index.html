@@ -846,14 +846,16 @@ function friendly(e) {
   if (/Invalid login credentials/i.test(m)) return '아이디 또는 비밀번호가 올바르지 않습니다.';
   if (/already registered|already exists|User already/i.test(m)) return '이미 사용 중인 아이디입니다.';
   if (/profiles_nickname_key|duplicate key.*nickname/i.test(m)) return '이미 사용 중인 닉네임입니다.';
-  if (/Password should be at least/i.test(m)) return '비밀번호는 6자 이상이어야 합니다.';
+  if (/known to be weak|easy to guess|pwned|leaked/i.test(m)) return '이 비밀번호는 해킹으로 유출된 비밀번호 목록에 있어요. 흔하지 않은 다른 조합으로 정해 주세요.';
+  if (/Password should contain/i.test(m)) return '비밀번호 조합이 서버 기준에 맞지 않아요. 영문·숫자·특수문자를 섞어 다시 정해 주세요.';
+  if (/Password should be at least/i.test(m)) return '비밀번호는 8자 이상이어야 합니다.';
   if (/Database error saving new user/i.test(m)) return '가입 처리 중 오류가 발생했습니다. 가입 코드를 확인해주세요.';
   if (/Email not confirmed/i.test(m)) return 'Supabase에서 이메일 확인(Confirm email)을 꺼주세요.';
   if (/Failed to fetch|NetworkError/i.test(m)) return '서버에 연결할 수 없습니다. 네트워크를 확인해주세요.';
   if (AUTH_LOST_RX.test(m)) { authLostCheck(m); return '로그인이 만료되었어요. 다시 로그인해 주세요.'; }
   return m;
 }
-function must(res) { if (res.error) throw new Error(friendly(res.error)); return res.data; }
+function must(res) { if (res.error) { if (res.error.code === 'PT401' || /로그인이 만료/.test(res.error.message || '')) setTimeout(() => window.dispatchEvent(new CustomEvent('voy-auth-check')), 0); throw new Error(friendly(res.error)); } return res.data; }   // PT401: 서버가 세션 폐기를 확인 → 다시 로그인
 
 /* 이미지 압축 (긴 변 maxPx, JPEG) — 저장공간·트래픽 절감 */
 /* ===== 첨부파일 보안 검사: 파일 이름이 아니라 실제 내용(앞부분 서명)으로 종류를 판별 =====
@@ -2384,6 +2386,7 @@ async function boot() {
   try { await API.init(); } catch (e) {}
   A.me = API.profile;
   if (!A.me || !isAdminRole(A.me.role)) return renderLogin(A.me ? '관리자 권한이 없는 계정입니다.' : '');
+  if (MFA.need(A.me) && !(await MFA.ok())) return MFA.run(async () => { root.innerHTML = '<div class="loading" style="padding-top:40vh">불러오는 중…</div>'; await loadAll(); route(); }, () => { A.me = null; renderLogin(); });
   await loadAll(); route();
 }
 async function loadAll() {
@@ -2394,6 +2397,61 @@ async function loadAll() {
     QL.base = new URL(USER_PAGE_URL, location.href).href; QL.init(settings.quicklinks); QL.bind(); QL.checkAuto(() => { if (A.page === 'settings') { const g = document.getElementById('qlRows'); if (g) { qlCollect(); g.innerHTML = qlRows(); } } });
   } catch (e) { toast(friendly(e), 'err'); }
 }
+/* 🔐 관리자 2단계 인증 — 인증 앱(Microsoft Authenticator 등) 6자리 코드. 서버도 이 인증을 거친 로그인만 관리자 권한을 인정 */
+const MFA = {
+  need(me) { return !LOCAL && !!me && isAdminRole(me.role); },
+  async ok() { try { const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return data && data.currentLevel === 'aal2'; } catch (e) { return false; } },
+  css() {
+    if (document.getElementById('mfaCss')) return;
+    const st = document.createElement('style'); st.id = 'mfaCss';
+    st.textContent = `.mfa-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg,#f4f6f4)}
+.mfa-card{width:100%;max-width:400px;background:var(--surface,#fff);border:1px solid var(--border,#e3e7e3);border-radius:18px;padding:26px 22px;box-shadow:0 10px 30px rgba(0,0,0,.08);text-align:center}
+.mfa-card h2{margin:6px 0 6px;font-size:19px}.mfa-card .ic{font-size:38px}.mfa-card p{font-size:13.5px;line-height:1.55;color:var(--text2,#555);margin:0 0 12px}
+.mfa-steps{text-align:left;font-size:13px;line-height:1.6;margin:0 0 12px;padding-left:20px;color:var(--text2,#555)}
+.mfa-qr{width:190px;height:190px;margin:4px auto 8px;background:#fff;border-radius:12px;padding:8px;border:1px solid #e3e7e3}.mfa-qr img{width:100%;height:100%}
+.mfa-key{font:600 12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--surface2,#f1f3f1);border-radius:8px;padding:7px 9px;word-break:break-all;margin:0 0 12px;cursor:pointer}
+.mfa-code{width:100%;font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:10px;text-align:center;padding:12px 8px;border-radius:12px;border:1.5px solid var(--border,#d6dbd6);background:var(--surface2,#f6f8f6);color:inherit;margin:4px 0 8px}
+.mfa-err{color:#e03131;font-size:13px;min-height:18px;margin-bottom:8px}.mfa-card .btn{width:100%;margin-top:6px}.mfa-out{background:none;border:0;color:var(--muted,#888);font-size:12.5px;margin-top:12px;text-decoration:underline;cursor:pointer}`;
+    document.head.appendChild(st);
+  },
+  /* 인증 화면 → 통과하면 done() */
+  async run(done, onOut) {
+    this.css();
+    let fs = null; try { fs = (await sb.auth.mfa.listFactors()).data; } catch (e) {}
+    const all = (fs && fs.all) || [], ver = all.filter(f => f.factor_type === 'totp' && f.status === 'verified');
+    let fid = ver[0] && ver[0].id, qr = '', key = '';
+    if (!fid) {   // 처음: 인증 앱 등록
+      for (const f of all.filter(f => f.status !== 'verified')) { try { await sb.auth.mfa.unenroll({ factorId: f.id }); } catch (e) {} }
+      const r = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'VOY 관리자 ' + new Date().toISOString().slice(0, 10), issuer: 'VOY' });
+      if (r.error) { root.innerHTML = `<div class="mfa-wrap"><div class="mfa-card"><div class="ic">⚠️</div><h2>2단계 인증을 준비하지 못했어요</h2><p>${esc(r.error.message || '')}</p><button class="btn primary" onclick="location.reload()">다시 시도</button></div></div>`; return; }
+      fid = r.data.id; qr = r.data.totp.qr_code; key = r.data.totp.secret;
+    }
+    root.innerHTML = `<div class="mfa-wrap"><form class="mfa-card" id="mfaF" autocomplete="off">
+      <div class="ic">🔐</div><h2>${qr ? '관리자 2단계 인증 등록' : '2단계 인증'}</h2>
+      ${qr ? `<p>관리자 계정은 비밀번호와 함께 <b>휴대폰 인증 앱 코드</b>가 있어야 들어올 수 있어요. 처음 한 번만 등록하면 돼요.</p>
+        <ol class="mfa-steps"><li><b>Microsoft Authenticator</b> 앱을 설치해요 (무료)</li><li>앱에서 <b>＋ → 기타 계정(Google, Facebook 등)</b>을 누르고 아래 QR을 찍어요</li><li>앱에 생긴 <b>VOY</b>의 6자리 숫자를 아래에 넣어요</li></ol>
+        <div class="mfa-qr"><img src="${qr.startsWith('data:') ? qr : 'data:image/svg+xml;utf-8,' + encodeURIComponent(qr)}" alt="QR 코드"></div>
+        <p style="margin-bottom:4px;font-size:12px">QR을 못 찍으면 아래 키를 앱에 직접 입력 (눌러서 복사)</p><div class="mfa-key" id="mfaKey">${esc(key)}</div>`
+      : `<p>휴대폰 <b>Microsoft Authenticator</b> 앱의 <b>VOY</b> 6자리 숫자를 넣어 주세요.<br>숫자는 30초마다 바뀌어요.</p>`}
+      <input class="mfa-code" id="mfaC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <div class="mfa-err" id="mfaE"></div>
+      <button class="btn primary" id="mfaB">${qr ? '등록하고 들어가기' : '확인'}</button>
+      <button type="button" class="mfa-out" id="mfaO">다른 계정으로 로그인</button></form></div>`;
+    const c = document.getElementById('mfaC'), e = document.getElementById('mfaE'), b = document.getElementById('mfaB'), k = document.getElementById('mfaKey');
+    setTimeout(() => c.focus(), 80);
+    if (k) k.onclick = () => { try { navigator.clipboard.writeText(key); toast('키를 복사했어요'); } catch (x) {} };
+    c.oninput = () => { c.value = c.value.replace(/\D/g, '').slice(0, 6); e.textContent = ''; if (c.value.length === 6) document.getElementById('mfaF').requestSubmit(); };
+    document.getElementById('mfaO').onclick = async () => { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} onOut ? onOut() : location.reload(); };
+    document.getElementById('mfaF').onsubmit = async ev => {
+      ev.preventDefault(); if (c.value.length !== 6) { e.textContent = '6자리 숫자를 넣어 주세요'; return; }
+      b.disabled = true;
+      const r = await sb.auth.mfa.challengeAndVerify({ factorId: fid, code: c.value });
+      if (r.error) { b.disabled = false; c.value = ''; c.focus(); e.textContent = /invalid|expired/i.test(r.error.message || '') ? '코드가 맞지 않아요. 앱의 지금 숫자를 다시 넣어 주세요.' : (r.error.message || '인증에 실패했어요'); return; }
+      if (qr) toast('2단계 인증이 등록되었어요');
+      done();
+    };
+  },
+};
 function renderLogin(msg) {
   root.innerHTML = `<div class="login"><form class="box" id="lf"><div class="logo">${I('shield', 26)}</div><h1>관리자 콘솔</h1><p class="hint" style="margin-bottom:10px">Voice of YUHAN · 관리자 아이디로 로그인하세요</p>
     <label class="lbl">관리자 아이디</label><input id="lid" autocomplete="username" autocapitalize="off" placeholder="admin">
@@ -2409,7 +2467,9 @@ function renderLogin(msg) {
       const id = document.getElementById('lid').value.trim().toLowerCase(), pw = document.getElementById('lpw').value;
       const me = await API.signIn(id, pw, { adminFirst: true });
       if (!isAdminRole(me.role)) { await API.signOut(); throw new Error('관리자 권한이 없는 계정입니다.'); }
-      A.me = me; API.touch(); await loadAll(); route();
+      A.me = me; API.touch();
+      if (MFA.need(me) && !(await MFA.ok())) return MFA.run(async () => { root.innerHTML = '<div class="loading" style="padding-top:40vh">불러오는 중…</div>'; await loadAll(); route(); }, () => { A.me = null; renderLogin(); });
+      await loadAll(); route();
       if (me.role === 'super' && pw === 'admin1234') toast('기본 비밀번호(admin1234)를 사용 중입니다. [관리자 계정]에서 꼭 변경하세요', 'err');
     } catch (er) { const le = document.getElementById('lerr'); if (le) { le.textContent = friendly(er); busy(b, false); } else toast(friendly(er), 'err'); }
   };
