@@ -3078,7 +3078,8 @@ function awardsHTML(mk) {
     ${can ? (D.published ? `<button class="btn sm" data-act="aw-pub" data-mk="${mk}" data-on="0">게시 취소</button>` : `<button class="btn sm primary" data-act="aw-pub" data-mk="${mk}" data-on="1" ${D.list.length ? '' : 'disabled'}>${I('send', 15)} 회원 화면에 게시</button>`) : ''}</div>`;
   const summary = `<div class="aw-sum">${VOICE_CATS.map(c => { const l = byCat(c.k); return `<div class="aw-sum-row"><span class="aw-sum-t">${c.e} ${c.t}</span><div class="aw-sum-chips">${l.length ? l.map(a => `<span class="aw-chip2">${esc(a.nickname || '-')}${a.post_title ? `<small>· ${esc(a.post_title.slice(0, 18))}</small>` : ''}${a.note ? `<small>· ${esc(a.note)}</small>` : ''}${sup && a.real_name ? `<small>🔒 ${esc(a.real_name)}</small>` : ''}${can ? `<button data-act="aw-rm" data-mk="${mk}" data-cat="${c.k}" data-tok="${esc(a.token)}" data-pid="${a.post_id || ''}" aria-label="선정 취소">×</button>` : ''}</span>`).join('') : '<span class="dim">-</span>'}</div></div>`; }).join('')}</div>`;
   /* ① 심사 시상: 그 달 회원 글에서 선정 */
-  const mposts = A.posts.filter(p => p.month_key === mk && p.author_role !== 'admin').map(p => ({ p, sc: scoreOf(p, w) }));
+  const PM = pmap();   // 시상 후보: 그 달 '회원이 쓴' 글만 (이전 VOY에서 옮긴 글·작성자 없는 글·탈퇴/삭제 회원 글·관리자 글 제외)
+  const mposts = A.posts.filter(p => p.month_key === mk && p.author_role !== 'admin' && p.author_role !== 'archive' && p.user_id && PM[p.user_id] && PM[p.user_id].status !== 'deleted').map(p => ({ p, sc: scoreOf(p, w) }));
   const q = (A.awQ || '').trim().toLowerCase();
   const plist = mposts.filter(({ p }) => !q || [postNo(p), p.title, p.body, p.author_nickname].join(' ').toLowerCase().includes(q)).sort((a, b) => b.sc - a.sc || b.p.id - a.p.id);
   const P = pmap(), rv = VOICE_CATS.filter(c => c.g === 'review');
