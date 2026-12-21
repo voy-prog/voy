@@ -2016,6 +2016,7 @@ const API = {
   },
   async boards() {
     if (LOCAL) return boardFix(Local.clone(Local.db.boards).filter(b => orgOf(b) === this.room).sort((a, b) => a.sort - b.sort));
+    const { data: { session } } = await sb.auth.getSession(); if (!session) return [];   // 🔒 로그인 전에는 카테고리를 읽지 않음 (로그인 후 다시 불러옴)
     return boardFix(must(await sb.from('boards').select('*').eq('org', this.room).order('sort')));
   },
 
