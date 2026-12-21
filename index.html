@@ -3271,8 +3271,16 @@ async function boot() {
     S.me = me; S.boards = boards; S.settings = settings;
     if (me) { const b2 = await API.boards(); S.boards = b2; }   // 로그인 정보가 생긴 뒤 지금 방(ETC/OTC)의 카테고리로
     QL.init(settings.quicklinks, API.room); QL.bind(); QL.checkAuto(refreshQL);
-  } catch (e) { root.innerHTML = `<div class="empty">${esc(friendly(e))}</div>`; return; }
-  if (!S.me) { await splashOut(); return renderAuth(); }
+  } catch (e) {
+    // 다른 기기에서 비밀번호를 바꾸거나 로그아웃해서 이 기기의 로그인이 끝난 경우 → 조용히 로그인 화면으로
+    if (!LOCAL && !boot._retry && (e && (e.code === 'PT401' || /로그인이 만료|JWT|session/i.test(e.message || '')))) {
+      boot._retry = true; try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {}
+      try { localStorage.setItem('voy_relogin', '1'); } catch (x) {}
+      return boot();
+    }
+    root.innerHTML = `<div class="empty">${esc(friendly(e))}<br><br><button class="btn" onclick="location.reload()">다시 시도</button></div>`; return;
+  }
+  if (!S.me) { await splashOut(); renderAuth(); try { if (localStorage.getItem('voy_relogin')) { localStorage.removeItem('voy_relogin'); toast('다른 곳에서 비밀번호가 바뀌었거나 로그아웃되어 다시 로그인이 필요해요'); } } catch (x) {} return; }
   if (S.me.must_change_pw) { await splashOut(); return pwGate(); }   // 🔒 초기 비밀번호 상태: 비밀번호부터 바꾸기 (서버도 그 전엔 글을 보여주지 않음)
   API.touch(); await loadHidden(); await splashOut(); route(); Badge.start(); Badge.seen(); refreshResearch(); pushAutoSync(); API.notifyDueSurveys();   // 예약 시작된 설문이 있으면 알림 발송(서버에서 1회만)
   if (S.me.must_change_pw) pwModal(true); else maybeShowPopups();
