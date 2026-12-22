@@ -1306,6 +1306,7 @@ const API = {
       if (up.error && /AAL2|aal2|MFA/i.test(up.error.message || '')) { await mfaStepUp(); up = await sb.auth.updateUser({ password: next }); }   // 인증 앱 등록 계정
       must(up);
       await sb.from('profiles').update({ must_change_pw: false }).eq('id', this.uid);
+      try { if (window.PasswordCredential && navigator.credentials) await navigator.credentials.store(new PasswordCredential({ id: this.profile.email, password: next })); } catch (e) {}   // 브라우저에 저장된 비밀번호도 새 것으로 바꾸기 (Chrome·Edge)
     }
     if (LOCAL) { const u = Local.db.users.find(x => x.id === this.uid); u.must_change_pw = false; Local.save(); }
     if (this.profile) this.profile.must_change_pw = false;
@@ -3063,7 +3064,7 @@ function adminModal(p) {
 }
 function myPwModal() {
   openModal(`<div class="modal-head"><h3>내 비밀번호 변경</h3><button class="icon-x" data-close>${I('x')}</button></div>
-    <div class="modal-body"><label class="lbl">현재 비밀번호</label><input type="password" id="mp0"><label class="lbl">새 비밀번호 (8자 이상 · 특수문자 포함)</label><input type="password" id="mp1"><label class="lbl">새 비밀번호 확인</label><input type="password" id="mp2"></div>
+    <div class="modal-body"><input type="text" name="username" autocomplete="username" value="${esc((A.me && (A.me.email || A.me.login_id)) || '')}" hidden><label class="lbl">현재 비밀번호</label><input type="password" id="mp0" autocomplete="current-password" placeholder="지금 쓰는 비밀번호를 직접 입력"><label class="lbl">새 비밀번호 (8자 이상 · 특수문자 포함)</label><input type="password" id="mp1" autocomplete="new-password"><label class="lbl">새 비밀번호 확인</label><input type="password" autocomplete="new-password" id="mp2"></div>
     <div class="modal-foot"><button class="btn ghost" data-close>취소</button><button class="btn primary" id="mpok">변경</button></div>`, {
     onMount(m, close) { m.querySelector('#mpok').onclick = async e => {
       const [a, b, c2] = ['#mp0', '#mp1', '#mp2'].map(s => m.querySelector(s).value);

@@ -2000,6 +2000,7 @@ const API = {
       if (up.error && /AAL2|aal2|MFA/i.test(up.error.message || '')) { await mfaStepUp(); up = await sb.auth.updateUser({ password: next }); }   // 인증 앱 등록 계정
       must(up);
       await sb.from('profiles').update({ must_change_pw: false }).eq('id', this.uid);
+      try { if (window.PasswordCredential && navigator.credentials) await navigator.credentials.store(new PasswordCredential({ id: this.profile.email, password: next })); } catch (e) {}   // 브라우저에 저장된 비밀번호도 새 것으로 바꾸기 (Chrome·Edge)
     }
     if (LOCAL) { const u = Local.db.users.find(x => x.id === this.uid); u.must_change_pw = false; Local.save(); }
     if (this.profile) this.profile.must_change_pw = false;
