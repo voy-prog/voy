@@ -846,6 +846,7 @@ function friendly(e) {
   if (/Invalid login credentials/i.test(m)) return '아이디 또는 비밀번호가 올바르지 않습니다.';
   if (/already registered|already exists|User already/i.test(m)) return '이미 사용 중인 아이디입니다.';
   if (/profiles_nickname_key|duplicate key.*nickname/i.test(m)) return '이미 사용 중인 닉네임입니다.';
+  if (/AAL2 session is required|aal2/i.test(m)) return '2단계 인증(인증 앱 코드)을 확인한 뒤에 바꿀 수 있어요. 다시 시도해 주세요.';
   if (/known to be weak|easy to guess|pwned|leaked/i.test(m)) return '이 비밀번호는 해킹으로 유출된 비밀번호 목록에 있어요. 흔하지 않은 다른 조합으로 정해 주세요.';
   if (/Password should contain/i.test(m)) return '비밀번호 조합이 서버 기준에 맞지 않아요. 영문·숫자·특수문자를 섞어 다시 정해 주세요.';
   if (/Password should be at least/i.test(m)) return '비밀번호는 8자 이상이어야 합니다.';
@@ -891,6 +892,40 @@ const SF = {
   },
 };
 SF.start();
+/* 비밀번호 확인은 '임시 연결'로만 (지금 로그인 상태·2단계 인증 상태를 건드리지 않음) */
+async function pwCheck(email, pw) {
+  const tmp = window.supabase.createClient(SUPABASE_URL.trim().replace(/\/+$/, ''), SUPABASE_ANON_KEY.trim(), { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'voy-pwchk' } });
+  const r = await tmp.auth.signInWithPassword({ email, password: pw });
+  if (r.error) return false;
+  try { await tmp.auth.signOut({ scope: 'local' }); } catch (e) {}
+  return true;
+}
+/* 인증 앱을 등록한 계정이 비밀번호를 바꿀 때 — 6자리 코드로 한 번 더 확인 */
+function askOtp() {
+  return new Promise(res => {
+    const w = document.createElement('div');
+    w.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px';
+    w.innerHTML = `<form style="width:100%;max-width:340px;background:var(--surface,#fff);color:inherit;border-radius:16px;padding:22px 20px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,.25)">
+      <div style="font-size:34px">🔐</div><h3 style="margin:6px 0 6px;font-size:17px">인증 앱 코드 확인</h3>
+      <p style="font-size:13px;line-height:1.5;margin:0 0 12px;opacity:.8">비밀번호를 바꾸려면 <b>Microsoft Authenticator</b>의<br><b>VOY</b> 6자리 숫자를 넣어 주세요.</p>
+      <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="width:100%;box-sizing:border-box;font:700 24px/1 ui-monospace,Menlo,monospace;letter-spacing:9px;text-align:center;padding:11px 6px;border-radius:12px;border:1.5px solid #cfd6cf;background:transparent;color:inherit">
+      <div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn" style="flex:1">취소</button><button class="btn primary" style="flex:1">확인</button></div></form>`;
+    document.body.appendChild(w);
+    const f = w.querySelector('form'), i = w.querySelector('input'), done = v => { w.remove(); res(v); };
+    setTimeout(() => i.focus(), 60);
+    i.oninput = () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) f.requestSubmit(); };
+    w.querySelector('button[type=button]').onclick = () => done(null);
+    f.onsubmit = e => { e.preventDefault(); if (i.value.length === 6) done(i.value); };
+  });
+}
+async function mfaStepUp() {
+  const { data } = await sb.auth.mfa.listFactors();
+  const f = ((data && data.totp) || []).find(x => x.status === 'verified');
+  if (!f) throw new Error('2단계 인증 앱이 등록되어 있지 않아요. 관리자 페이지에서 먼저 등록해 주세요.');
+  const code = await askOtp(); if (!code) throw new Error('비밀번호 변경을 취소했어요.');
+  const r = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code });
+  if (r.error) throw new Error('인증 앱 코드가 맞지 않아요. 앱의 지금 숫자로 다시 시도해 주세요.');
+}
 function must(res) { if (res.error) { if (res.error.code === 'PT401' || /로그인이 만료/.test(res.error.message || '')) setTimeout(() => window.dispatchEvent(new CustomEvent('voy-auth-check')), 0); throw new Error(friendly(res.error)); } return res.data; }   // PT401: 서버가 세션 폐기를 확인 → 다시 로그인
 
 /* 이미지 압축 (긴 변 maxPx, JPEG) — 저장공간·트래픽 절감 */
@@ -1266,9 +1301,10 @@ const API = {
       if (u.pw !== Local.hash(cur)) throw new Error('현재 비밀번호가 올바르지 않습니다.');
       u.pw = Local.hash(next); Local.save();
     } else {
-      const chk = await sb.auth.signInWithPassword({ email: this.profile.email, password: cur });
-      if (chk.error) throw new Error('현재 비밀번호가 올바르지 않습니다.');
-      must(await sb.auth.updateUser({ password: next }));
+      if (!(await pwCheck(this.profile.email, cur))) throw new Error('현재 비밀번호가 올바르지 않습니다.');
+      let up = await sb.auth.updateUser({ password: next });
+      if (up.error && /AAL2|aal2|MFA/i.test(up.error.message || '')) { await mfaStepUp(); up = await sb.auth.updateUser({ password: next }); }   // 인증 앱 등록 계정
+      must(up);
       await sb.from('profiles').update({ must_change_pw: false }).eq('id', this.uid);
     }
     if (LOCAL) { const u = Local.db.users.find(x => x.id === this.uid); u.must_change_pw = false; Local.save(); }
@@ -1724,7 +1760,7 @@ const API = {
   async adminCreateStaff(login, pw, kind) {
     login = String(login || '').trim().toLowerCase();
     if (!validLoginId(login)) throw new Error('아이디는 영문 소문자·숫자·._- 3~20자');
-    if (String(pw || '').length < 6) throw new Error('비밀번호는 6자 이상이어야 합니다');
+    if (String(pw || '').length < 8) throw new Error('비밀번호는 8자 이상이어야 합니다');
     if (!['e_admin', 'o_admin'].includes(kind)) throw new Error('구분을 선택하세요');
     if (!LOCAL) { must(await sb.rpc('admin_create_staff', { p_login: login, p_password: pw, p_kind: kind })); return; }
     const db = Local.db; if (this.profile?.role !== 'super') throw new Error('admin만 만들 수 있습니다');
@@ -1737,7 +1773,7 @@ const API = {
   async adminCreateAdmin(login, pw, details, perms) {
     login = String(login || '').trim().toLowerCase();
     if (!validLoginId(login)) throw new Error('아이디는 영문 소문자·숫자·._- 3~20자');
-    if (String(pw || '').length < 6) throw new Error('비밀번호는 6자 이상이어야 합니다');
+    if (String(pw || '').length < 8) throw new Error('비밀번호는 8자 이상이어야 합니다');
     if (!LOCAL) { must(await sb.rpc('admin_create_admin', { p_login: login, p_password: pw, p_details: details, p_perms: perms })); return; }
     const db = Local.db; if (this.profile?.role !== 'super') throw new Error('통합관리자만 관리자 계정을 추가할 수 있습니다');
     if (db.users.some(u => u.login_id === login)) throw new Error('이미 있는 아이디입니다');
@@ -2968,7 +3004,7 @@ function staffModal() {
     <div class="modal-body"><div class="form-grid">
       <div class="full"><label class="lbl">구분</label><div class="seg-radio" id="sk"><label><input type="radio" name="sk" value="e_admin" checked> e_admin · ETC 방</label><label><input type="radio" name="sk" value="o_admin"> o_admin · OTC 방</label></div></div>
       <div><label class="lbl">아이디 (= 처음 닉네임)</label><input id="s_id" value="${staffId('e_admin')}" autocapitalize="off"></div>
-      <div><label class="lbl">비밀번호 (6자 이상)</label><input id="s_pw" type="text" placeholder="초기 비밀번호"></div>
+      <div><label class="lbl">비밀번호 (8자 이상)</label><input id="s_pw" type="text" placeholder="초기 비밀번호"></div>
       <div class="full"><p class="hint" style="margin:0">보통 조직마다 <b>e_admin · o_admin 한 계정</b>을 함께 쓰면 충분합니다. 로그인은 아이디만 입력하면 됩니다 (예: e_admin). 운영 권한·실명 확인은 없고, 지정한 방에서 부서 대표 닉네임으로 글·댓글만 씁니다. 닉네임은 한 달에 한 번 바꿀 수 있어요.</p></div>
     </div></div>
     <div class="modal-foot"><button class="btn ghost" data-close>취소</button><button class="btn primary" id="s_ok">만들기</button></div>`, {
@@ -2985,7 +3021,7 @@ function adminModal(p) {
   const isNew = !p, sup = p && p.role === 'super', self = p && p.id === A.me.id;
   openModal(`<div class="modal-head"><h3>${isNew ? '관리자 계정 추가' : (sup ? '👑 통합관리자' : '관리자 계정') + ' · ' + esc(p.login_id)}</h3><button class="icon-x" data-close>${I('x')}</button></div>
     <div class="modal-body"><div class="form-grid">
-      ${isNew ? `<div><label class="lbl">관리자 아이디</label><input id="ad_id" placeholder="영문 소문자·숫자 3~20자" autocapitalize="off"></div><div><label class="lbl">비밀번호 (6자 이상)</label><input id="ad_pw" type="text" placeholder="초기 비밀번호"></div>`
+      ${isNew ? `<div><label class="lbl">관리자 아이디</label><input id="ad_id" placeholder="영문 소문자·숫자 3~20자" autocapitalize="off"></div><div><label class="lbl">비밀번호 (8자 이상)</label><input id="ad_pw" type="text" placeholder="초기 비밀번호"></div>`
         : `<div><label class="lbl">아이디</label><input value="${esc(p.login_id)}" disabled></div><div><label class="lbl">${self ? '내 비밀번호 변경' : '비밀번호 재설정'}</label><div style="display:flex;gap:8px"><input id="ad_pw" type="text" placeholder="새 비밀번호 (6자 이상)"><button class="btn" id="ad_pwb" type="button">변경</button></div></div>`}
       ${detailFormHTML(p, 'ad')}
       <div><label class="lbl">공지 작성 닉네임</label><input id="ad_nick" value="${esc(p ? p.nickname : '')}" maxlength="${NICK_MAX}" placeholder="비우면 자동 생성 (예: 영업기획팀2)"></div>
@@ -2998,7 +3034,7 @@ function adminModal(p) {
       const perms = () => [...m.querySelectorAll('.ad_perm:checked')].map(x => x.value);
       const pwb = m.querySelector('#ad_pwb');
       if (pwb) pwb.onclick = async e => {
-        const v = m.querySelector('#ad_pw').value.trim(); if (v.length < 6) return toast('비밀번호는 6자 이상이어야 합니다', 'err');
+        const v = m.querySelector('#ad_pw').value.trim(); if (v.length < 8) return toast('비밀번호는 8자 이상이어야 합니다', 'err');
         busy(e.target, true);
         try { await API.adminResetPassword(p.id, v); m.querySelector('#ad_pw').value = ''; toast('비밀번호를 변경했습니다'); } catch (er) { toast(friendly(er), 'err'); } busy(e.target, false);
       };
@@ -3027,7 +3063,7 @@ function adminModal(p) {
 }
 function myPwModal() {
   openModal(`<div class="modal-head"><h3>내 비밀번호 변경</h3><button class="icon-x" data-close>${I('x')}</button></div>
-    <div class="modal-body"><label class="lbl">현재 비밀번호</label><input type="password" id="mp0"><label class="lbl">새 비밀번호 (6자 이상)</label><input type="password" id="mp1"><label class="lbl">새 비밀번호 확인</label><input type="password" id="mp2"></div>
+    <div class="modal-body"><label class="lbl">현재 비밀번호</label><input type="password" id="mp0"><label class="lbl">새 비밀번호 (8자 이상 · 특수문자 포함)</label><input type="password" id="mp1"><label class="lbl">새 비밀번호 확인</label><input type="password" id="mp2"></div>
     <div class="modal-foot"><button class="btn ghost" data-close>취소</button><button class="btn primary" id="mpok">변경</button></div>`, {
     onMount(m, close) { m.querySelector('#mpok').onclick = async e => {
       const [a, b, c2] = ['#mp0', '#mp1', '#mp2'].map(s => m.querySelector(s).value);
@@ -4036,7 +4072,7 @@ document.addEventListener('click', async e => {
     case 'rv-jout': { const V = rvState(), j = V.detail.judges.find(x => x.user_id === t.dataset.id); if (!(await confirmBox(`${esc(j.real_name || j.login_id)}님을 심사자에서 뺄까요?<br>이 분이 준 점수도 함께 지워집니다.`, '빼기', true))) break;
       try { await API.reviewJudge(V.detail.round.id, t.dataset.id, false); toast('뺐습니다'); rvOpen(V.detail.round.id); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'staff-new': staffModal(); break;
-    case 'staff-pw': { const u = A.profiles.find(x => x.id === t.dataset.id); const v = prompt(`${u.login_id} 새 비밀번호 (6자 이상)`); if (!v) break; if (v.length < 6) { toast('6자 이상 입력하세요', 'err'); break; } try { await API.adminResetPassword(u.id, v); toast('비밀번호를 바꿨습니다'); } catch (er) { toast(friendly(er), 'err'); } break; }
+    case 'staff-pw': { const u = A.profiles.find(x => x.id === t.dataset.id); const v = prompt(`${u.login_id} 새 비밀번호 (8자 이상)`); if (!v) break; if (v.length < 8) { toast('8자 이상 입력하세요', 'err'); break; } try { await API.adminResetPassword(u.id, v); toast('비밀번호를 바꿨습니다'); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'staff-del': { const u = A.profiles.find(x => x.id === t.dataset.id); if (!(await confirmBox(`${u.login_id} 계정을 삭제할까요?\n쓴 글은 남고 작성자 연결만 끊어집니다.`, '삭제', true))) break; try { await API.adminDeleteUser(u.id); toast('삭제했습니다'); await loadAll(); renderPage(); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'cross-off': { const u = A.profiles.find(x => x.id === t.dataset.id); if (!(await confirmBox(`'${u.nickname}'의 총괄자 권한을 해제할까요?\n${ORG_NAME[orgOf(u)]} 방만 보게 됩니다.`, '해제'))) break; try { await API.adminUpdateProfile(u.id, { cross_org: false }); toast('해제했습니다'); await loadAll(); renderPage(); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'mem-new': memberNewModal(); break;
