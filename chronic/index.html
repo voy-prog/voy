@@ -358,6 +358,10 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tl{color:var(--sub);opacity:.5;font-size:12px}.tl.on{opacity:1;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e8701a;color:#fff;font-weight:900;font-size:13px}
 .tlb{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:#e8701a;border-radius:6px;padding:1px 7px;vertical-align:2px}
 .ntelb{color:#e8701a!important;font-weight:700}.ntelb b{color:inherit}
+.qfpre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.qfp{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border:2px solid var(--line2);border-radius:12px;background:var(--card,#fff);cursor:pointer;font:inherit;color:var(--ink)}
+.qfp b{font-size:14px}.qfp span{font-size:12px;color:var(--sub);line-height:1.45}.qfp.on{border-color:var(--pri);box-shadow:0 0 0 3px #1e5a3d22}.qfp.on b{color:var(--pri)}
+.qfrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-top:1px solid var(--line)}.qfrow>b{min-width:110px;font-size:13px}.qfrow label{display:inline-flex;align-items:center;gap:4px;font-size:13px}.qfrow select{width:auto}
+@media (max-width:760px){.qfpre{grid-template-columns:1fr}}
 .tlbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .tlprev{max-height:46vh;overflow:auto;border:1px solid var(--line2);border-radius:10px;margin:8px 0 12px}
 .tlprev table{width:100%;border-collapse:collapse;font-size:12.5px}.tlprev th{position:sticky;top:0;background:var(--soft);text-align:left;padding:6px 8px}.tlprev td{padding:5px 8px;border-top:1px solid var(--line)}
@@ -368,11 +372,14 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .bdform label{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px;font-weight:600}.bdform input[type=text],.bdform select{width:100%}
 .bdpick{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;border:1px solid var(--line2);border-radius:10px;padding:6px 8px}
 .bdpick label{display:flex!important;align-items:center;gap:6px;margin:0!important;color:var(--ink)!important;font-size:13px!important;font-weight:400!important;cursor:pointer}.bdpick label input{width:auto;margin:0;accent-color:#e8701a}.bdpick label b{color:var(--pri);margin-left:auto}.bdpick label.good b{color:#e8701a}
+.bdwrap>div,.bdform{min-width:0}.bdlays{display:flex;max-width:100%;gap:8px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.bdlay{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border:2px solid var(--line2);border-radius:10px;background:var(--card,#fff);cursor:pointer;font:inherit;font-size:12px;color:var(--ink)}
+.bdlay canvas{border-radius:6px;display:block}.bdlay.on{border-color:#e8701a;box-shadow:0 0 0 3px #e8701a33}.bdlay.on span{color:#e8701a;font-weight:800}.bdlay em{font-style:normal;font-size:10.5px;background:#e8701a;color:#fff;border-radius:5px;padding:0 4px;margin-left:2px}
 .bdacts{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.bdacts .btn{flex:1 1 120px}
 .bdmo{display:none}.bdpcl{font-size:12.5px;text-align:right;margin-top:-2px}.bdpcl a{color:var(--sub)}
 @media (pointer:coarse),(max-width:760px){.bdmo{display:flex}.bdpcl{display:block}.bdpc{display:none}.bdpc.show{display:flex}}
 .modal.bdout{z-index:2100;align-items:center}.bdout .mbox{max-width:520px}.bdout img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 2px 10px #0003;-webkit-touch-callout:default;user-select:auto}
-@media (max-width:760px){.bdwrap{grid-template-columns:1fr}.ntbl td.tlc,.ntbl th.tlc{width:40px;padding-left:2px;padding-right:2px}}
+@media (max-width:760px){.bdwrap{grid-template-columns:minmax(0,1fr)}.ntbl td.tlc,.ntbl th.tlc{width:40px;padding-left:2px;padding-right:2px}}
 </style>
 </head>
 <body>
@@ -534,7 +541,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 <div class="wrap">
       <div class="card" id="secNear">
-        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2 ntelb" id="nTele" title="비대면 진료 병원 명단 (엑셀로 바꾸기)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
+        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><button type="button" class="q2 ntelb" id="nTele" title="비대면 진료 병원 명단 (엑셀로 바꾸기)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="ntools nqrow"><input type="text" id="nQ" placeholder="이름 (비우면 고른 지역 전체)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
@@ -682,6 +689,19 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   </div>
 </div>
 
+<div class="modal" id="qfModal" role="dialog" aria-modal="true" aria-labelledby="qfTitle">
+  <div class="mbox" style="max-width:640px">
+    <div class="mhead"><h2 id="qfTitle">⚙ 조회 방식</h2><button class="x" id="qfX" aria-label="닫기">×</button></div>
+    <div class="lead">상황에 맞게 고르세요. 심평원 API는 하루 호출 한도가 있어서, 필요한 것만 부를수록 빠르고 한도도 아낄 수 있어요.</div>
+    <div class="qfpre" id="qfPre"></div>
+    <div class="qfrow"><b>상세 열 때 자동으로</b><label><input type="checkbox" checked disabled> 평가 등급</label><label><input type="checkbox" id="qfT5"> 질병 Top5</label><label><input type="checkbox" id="qfDtl"> 진료시간</label></div>
+    <div class="qfrow"><b>주변 분석</b><select id="qfNear"><option value="auto">상세 열면 자동</option><option value="btn">버튼 눌렀을 때만</option></select></div>
+    <div class="qfrow"><b>목록 한 번에</b><select id="qfCap"><option value="500">500곳까지</option><option value="2000">2,000곳까지</option><option value="6000">6,000곳까지 (전부)</option></select><span class="sub">더 있으면 '전부 불러오기' 버튼</span></div>
+    <div class="qfrow"><b>평가로 거르기</b><select id="qfEv"><option value="100">100곳 넘으면 물어보기</option><option value="300">300곳 넘으면 물어보기</option><option value="1000">1,000곳 넘으면 물어보기</option><option value="0">묻지 않고 진행</option></select></div>
+    <div class="note" id="qfCalls" style="margin:12px 0 6px"></div>
+    <div class="qfrow" style="margin-bottom:12px"><button type="button" class="btn" id="qfClr">저장된 상세·평가 지우기</button><span class="sub">최신 값으로 다시 부르고 싶을 때</span></div>
+  </div>
+</div>
 <div class="modal" id="tlModal" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
   <div class="mbox">
     <div class="mhead"><h2 id="tlTitle">📋 비대면 진료 병원 명단</h2><button class="x" id="tlX" aria-label="닫기">×</button></div>
@@ -704,13 +724,18 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <div><canvas id="bdCv" width="1080" height="1080"></canvas><div class="pempty" id="bdEmpty" style="display:none">오른쪽에서 자랑할 평가 항목을 하나 이상 고르세요.</div></div>
       <div class="bdform">
         <label>넣을 평가 항목</label><div class="bdpick" id="bdPick"></div>
+        <div id="bdLayW"><label>형태 고르기 <span style="font-weight:400">(눌러서 바꾸기)</span></label><div class="bdlays" id="bdLay"></div></div>
         <label for="bdName">병원 이름</label><input type="text" id="bdName">
         <label for="bdHead">위 문구</label><input type="text" id="bdHead" value="건강보험심사평가원 적정성 평가">
-        <label for="bdFoot">아래 문구 (선택)</label><input type="text" id="bdFoot" placeholder="예: 비대면 진료 가능 · 만성질환 꾸준히 관리합니다">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div id="bdRibbonW"><label for="bdRibbon">리본 문구</label><input type="text" id="bdRibbon"></div>
+        <label for="bdFoot">아래 문구 (선택 · / 로 두 줄)</label><input type="text" id="bdFoot" list="bdFootL" placeholder="눌러서 예시 고르기 또는 직접 쓰기">
+        <datalist id="bdFootL"><option value="더 좋은 진료, 더 건강한 내일을 위해 / 언제나 최선을 다하겠습니다"><option value="비대면 진료 가능 / 만성질환, 꾸준히 함께 관리합니다"><option value="정확한 진료, 안전한 처방 / 우리 동네 주치의"><option value="고혈압·당뇨, 꾸준한 관리가 답입니다"></datalist>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
           <div><label for="bdSize">크기</label><select id="bdSize"><option value="sq">정사각 1080×1080</option><option value="wide">가로 1200×630</option><option value="tall">세로 1080×1350</option></select></div>
+          <div><label for="bdStyle">디자인</label><select id="bdStyle"><option value="auto">자동</option><option value="fest">축하형 (화려하게)</option><option value="clean">깔끔형</option></select></div>
           <div><label for="bdTheme">색</label><select id="bdTheme"><option value="green">초록</option><option value="navy">남색</option><option value="white">흰색</option></select></div>
         </div>
+        <div class="sub" id="bdHint" style="margin-top:8px;color:#e8701a;font-weight:700"></div>
         <div class="bdacts bdpc"><button type="button" class="btn pri" id="bdJpg">JPG 저장</button><button type="button" class="btn" id="bdGif">GIF 저장 (메달 반짝임)</button></div>
         <div class="bdacts bdmo"><button type="button" class="btn pri" id="bdMJpg">📲 JPG 사진 저장·공유</button><button type="button" class="btn" id="bdMGif">📲 GIF 저장·공유 (반짝임)</button></div>
         <div class="bdmo bdpcl"><a href="#" id="bdPcLink">파일로 바로 내려받기 (PC 방식)</a></div>
@@ -835,16 +860,26 @@ let DET = store.get("chronic_det2", {});  // ykiho → {h:{night,sat,sun}|null, 
 /* ───────── API ───────── */
 const apiBase = () => ($("apiBase").value.trim() || (/vercel\.app$|^localhost$|^127\./.test(location.hostname) ? "/api/hira" : "https://chronic-flame.vercel.app/api/hira"));
 // 심평원 서버가 잠깐 바쁠 때(연결 풀 부족·시간 초과 등)는 조금 기다렸다 최대 2번 다시 시도
-const BUSY = /ResourceLimit|resourcepool|No resources|SERVICE_TIMEOUT|LIMITED_NUMBER|서비스 연결실패|HTTP 5\d\d|Failed to fetch|NetworkError/i;
+const BUSY = /ResourceLimit|resourcepool|No resources|SERVICE_TIMEOUT|서비스 연결실패|HTTP 5\d\d|Failed to fetch|NetworkError/i;
+const API_MEM = new Map();   // 이 화면에서 같은 조회는 다시 부르지 않음 (10분)
 async function api(params, tries = 3){
+  const mk = new URLSearchParams(params).toString(), hit = API_MEM.get(mk);
+  if(hit && Date.now() - hit.at < 600000) return hit.p;
+  const p = apiRaw(params, tries); API_MEM.set(mk, {at: Date.now(), p});
+  p.catch(() => API_MEM.delete(mk));
+  if(API_MEM.size > 3000) API_MEM.delete(API_MEM.keys().next().value);
+  return p;
+}
+async function apiRaw(params, tries){
   for(let n = 1; ; n++){
     try{
+      callCount(params.svc || "?");
       const r = await fetch(apiBase() + "?" + new URLSearchParams(params));
       let j; try{ j = await r.json(); }catch(e){ throw new Error(`중계 API 응답 오류 (HTTP ${r.status})`); }
-      if(!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      if(!r.ok || j.error){ if(/LIMITED_NUMBER|22/.test(String(j.code || "")) || /LIMITED_NUMBER/.test(j.error || "")) throw Object.assign(new Error("오늘 심평원 API 호출 한도를 다 썼습니다. 내일 다시 쓰거나, 공공데이터포털에서 트래픽 증설을 신청해 주세요."), {quota: true}); throw new Error(j.error || `HTTP ${r.status}`); }
       return j;
     }catch(e){
-      if(n >= tries || !BUSY.test(e.message)) throw (BUSY.test(e.message) ? new Error("심평원 서버가 지금 바빠서 응답하지 못했습니다. 잠시 뒤 다시 검색해 주세요. (" + e.message.slice(0, 80) + ")") : e);
+      if(e.quota || n >= tries || !BUSY.test(e.message)) throw (BUSY.test(e.message) ? new Error("심평원 서버가 지금 바빠서 응답하지 못했습니다. 잠시 뒤 다시 검색해 주세요. (" + e.message.slice(0, 80) + ")") : e);
       await new Promise(ok => setTimeout(ok, 1200 * n));
     }
   }
@@ -1513,10 +1548,11 @@ const EV_FRESH = 7 * 864e5;
 const evLv = v => { v = String(v ?? "").trim(); if(!v || v === "0") return null; const n = grdNum(v); return n || (/양호|^Y$/.test(v) ? 1 : 9); };
 const EV_TARGET = it => !it._ph && /^(01|11|21|28|31)$/.test(String(it.clCd || "")) || (!it._ph && /^(상급종합|종합병원|병원|요양병원|의원)$/.test(it.clCdNm || ""));
 async function evFetch(list, onProg){
+  list.forEach(it => { if(it.ykiho && !(EVC[it.ykiho] && Date.now() - EVC[it.ykiho].at < EV_FRESH)){ const a = detGet(it.ykiho, "asm"); if(a !== undefined) detSet(it.ykiho, "asm", a); } });
   const need = list.filter(it => it.ykiho && EV_TARGET(it) && !(EVC[it.ykiho] && Date.now() - EVC[it.ykiho].at < EV_FRESH));
   let done = 0, i = 0, fail = 0;
   const work = async () => { while(i < need.length && !N_STOP){ const it = need[i++];
-      try{ const j = await api({svc:"asm", ykiho: it.ykiho}); const a = j.items[0] || {}; EVC[it.ykiho] = { g24: a.asmGrd24 || "", g17: a.asmGrd17 || "", g16: a.asmGrd16 || "", at: Date.now() }; }
+      try{ const j = await api({svc:"asm", ykiho: it.ykiho}); detSet(it.ykiho, "asm", j.items[0] || null); }
       catch(e){ fail++; }
       done++; if(done % 5 === 0 || done === need.length) onProg(done, need.length); } };
   onProg(0, need.length);
@@ -1604,7 +1640,7 @@ function tlExport(){
 }
 
 /* ── 🏅 대표 이미지 (심평원 평가 등급 → JPG / GIF) ── */
-let BD = null;   // {it, items:[{c, name, v, n}]}
+let BD = null, BD_LAY = "auto", BD_TT = 0;   // {it, items:[{c, name, v, n}]} · 선택한 형태
 const BD_COLOR = {"24":"#d64545","17":"#2f6fd1","16":"#f08a2a","09":"#2e9d6a","08":"#8a4fd1","07":"#0f8a8a","23":"#0f8a8a","03":"#c2410c"};
 const BD_NAME = {"24":"고혈압·당뇨병","17":"만성폐쇄성폐질환 (COPD)","16":"천식","07":"급성상기도감염 항생제 처방률","23":"급성하기도감염 항생제 처방률","08":"주사제 처방률","09":"처방 약품목수","03":"혈액투석"};
 const BD_MEDAL = { 1:["#ffd84d","#d9a300","#a87400","#fff3b8"], 2:["#e9edf2","#b8c1cc","#7b8794","#ffffff"], 3:["#f0b27a","#cd7f45","#8a4b1c","#ffe2c7"], 4:["#c9d1da","#9aa5b1","#5f6b78","#eef1f4"], 5:["#c9d1da","#9aa5b1","#5f6b78","#eef1f4"], G:["#7ddba3","#2fa86a","#1e6b45","#e6fff0"] };
@@ -1673,7 +1709,7 @@ function bdMedal(g, cx, cy, R, item, t, rib){
     const sp = Math.sin(t * Math.PI); if(sp > .2){ g.save(); g.globalAlpha = sp; g.fillStyle = "#fff"; bdStar(g, cx + R*.62, cy - R*.68, R*.2, R*.05, 4); g.fill(); bdStar(g, cx - R*.7, cy + R*.55, R*.13, R*.035, 4); g.fill(); g.restore(); }
   }
 }
-function bdDraw(cv, o, ph){   // ph: 애니메이션 단계 0~1 (없으면 정지 이미지)
+function bdDrawClean(cv, o, ph){   // 깔끔형 · ph: 애니메이션 단계 0~1 (없으면 정지 이미지)
   const W = cv.width, H = cv.height, g = cv.getContext("2d"), T = BD_THEME[o.theme] || BD_THEME.green, u = Math.min(W, H) / 1080;
   const items = o.items, n = items.length;
   g.save(); g.clearRect(0, 0, W, H); g.fillStyle = T.bg; g.fillRect(0, 0, W, H);
@@ -1717,12 +1753,299 @@ function bdDraw(cv, o, ph){   // ph: 애니메이션 단계 0~1 (없으면 정�
   bdFit(g, o.src, W * .9, Math.round(20 * u), 500, 10); g.fillStyle = T.sub; g.fillText(o.src, W/2, H - 34 * u);
   g.restore();
 }
+/* ── 축하형 디자인 (항목 수·등급 조합·크기에 따라 배치 자동) ──
+   배치: 1개 = 주인공형(큰 메달+월계관+왕관) · 2~3개 = 나란히 메달 · 4개 = 2×2(가로형은 4칸) · 5개 이상 = 목록형
+   장식: 1등급 = 금메달·왕관(3개 이하)·별 5개 / 2등급 = 은 / 3등급 = 동 / 양호 = 초록 · 1~2등급·양호에만 월계관 */
+const BD_SHORT = {"24":"고혈압·당뇨병","17":"만성폐쇄성폐질환\n(COPD)","16":"천식","07":"급성상기도감염\n항생제 처방률","23":"급성하기도감염\n항생제 처방률","08":"주사제\n처방률","09":"처방\n약품목수","03":"혈액투석"};
+const BD_FEST = {
+  green: {b0:"#08401f", b1:"#17703a", b2:"#55b85f", ink:"#0d5128", head:"#ffffff", stroke:"#08361a", pill:"rgba(6,48,23,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"},
+  navy:  {b0:"#0a1d42", b1:"#1b438a", b2:"#5c8de0", ink:"#10306a", head:"#ffffff", stroke:"#071631", pill:"rgba(6,20,48,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"},
+  white: {b0:"#f3f7ec", b1:"#fbfcf6", b2:"#ffffff", ink:"#145a2e", head:"#145a2e", stroke:"#ffffff", pill:"#145a2e", pillInk:"#ffffff", card:"#ffffff", foot:"#145a2e", ray:"#e8c15a", bok:"#e8c15a"}
+};
+const BD_GOLD = ["#fff3b0", "#f6d365", "#e0a92e", "#a8740f"];
+const bdRng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const bdHash = s => { let h = 2166136261; for(const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+const bdGood = x => (x.n && x.n <= 2) || (!x.n && /양호/.test(x.v || ""));
+function bdAutoRibbon(items){
+  const n = items.length; if(!n) return "";
+  const c1 = items.filter(x => x.n === 1).length, good = items.every(bdGood);
+  if(c1 === n) return n === 1 ? "1등급 우수기관" : `${n}개 항목 모두 1등급`;
+  if(good) return c1 ? `1등급 포함 ${n}개 항목 우수` : "적정성 평가 우수";
+  return "적정성 평가 결과";
+}
+/* 항목 수·크기별 쓸 수 있는 형태 (첫 번째 = 자동 추천) */
+const BD_LAYN = {hero:"주인공형", focus:"대표 강조", cols:"메달 나란히", grid:"카드 칸", list:"목록형", wall:"메달 진열"};
+function bdLayouts(n, W, H){
+  const wide = W > H * 1.3;
+  if(n <= 0) return [];
+  if(n === 1) return ["hero", "wall"];
+  if(n <= 3) return ["cols", "focus", "wall", "grid", "list"];
+  if(n === 4) return wide ? ["cols", "grid", "wall", "focus", "list"] : ["grid", "cols", "focus", "wall", "list"];
+  return ["list", "grid", "wall"];
+}
+function bdLayoutPick(want, n, W, H){ const L = bdLayouts(n, W, H); return L.includes(want) ? want : L[0]; }
+function bdAutoStyle(items){ return items.length && items.every(bdGood) ? "fest" : "clean"; }
+function bdLines(g, lines, x, y, maxW, size, weight, color, align, gap, minSize){   // 여러 줄 글자 (가장 긴 줄 기준 크기 맞춤), 가운데 y 기준
+  let s = size; const fit = () => { g.font = `${weight} ${s}px ${BD_FONT}`; return Math.max(...lines.map(l => g.measureText(l).width)); };
+  while(fit() > maxW && s > (minSize || 12)) s -= 1;
+  const lh = s * (gap || 1.18), top = y - lh * (lines.length - 1) / 2;
+  g.fillStyle = color; g.textAlign = align || "center"; g.textBaseline = "middle";
+  lines.forEach((l, i) => g.fillText(l, x, top + i * lh));
+  return {size: s, h: lh * lines.length};
+}
+function bdGoldFill(g, x0, y0, x1, y1){ const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, BD_GOLD[0]); gr.addColorStop(.35, BD_GOLD[1]); gr.addColorStop(.7, BD_GOLD[2]); gr.addColorStop(1, BD_GOLD[1]); return gr; }
+function bdLaurel(g, cx, cy, R, a0, a1, cnt, lw, flip){   // 원호를 따라 잎 (a0→a1, 라디안)
+  g.save(); g.strokeStyle = BD_GOLD[3]; g.lineWidth = lw * .5; g.beginPath(); g.arc(cx, cy, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
+  for(let i = 0; i < cnt; i++){
+    const k = i / (cnt - 1), a = a0 + (a1 - a0) * k, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, sz = lw * (1.9 - k * .8);
+    const tang = a + (a1 > a0 ? Math.PI / 2 : -Math.PI / 2);
+    [-.55, .55].forEach((d, j) => {
+      g.save(); g.translate(x, y); g.rotate(tang + d * (flip ? -1 : 1) + (j ? 0 : 0));
+      const gr = g.createLinearGradient(0, -sz * .5, 0, sz * .5); gr.addColorStop(0, BD_GOLD[0]); gr.addColorStop(.5, BD_GOLD[1]); gr.addColorStop(1, BD_GOLD[2]);
+      g.fillStyle = gr; g.beginPath(); g.ellipse(sz * .95, 0, sz, sz * .38, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(140,95,10,.55)"; g.lineWidth = Math.max(1, sz * .07); g.beginPath(); g.moveTo(sz * .1, 0); g.lineTo(sz * 1.8, 0); g.stroke();
+      g.restore();
+    });
+  }
+  g.restore();
+}
+function bdCrown(g, cx, by, w){   // by = 왕관 아래 끝
+  const h = w * .62; g.save();
+  g.beginPath(); g.moveTo(cx - w/2, by); g.lineTo(cx - w/2, by - h * .62); g.lineTo(cx - w * .27, by - h * .32); g.lineTo(cx, by - h); g.lineTo(cx + w * .27, by - h * .32); g.lineTo(cx + w/2, by - h * .62); g.lineTo(cx + w/2, by); g.closePath();
+  g.fillStyle = bdGoldFill(g, cx - w/2, by - h, cx + w/2, by); g.fill(); g.lineWidth = w * .035; g.strokeStyle = BD_GOLD[3]; g.stroke();
+  g.fillStyle = BD_GOLD[2]; g.fillRect(cx - w/2, by - h * .2, w, h * .2);
+  [[-w/2, -h*.62], [0, -h], [w/2, -h*.62]].forEach(([dx, dy]) => { g.fillStyle = bdGoldFill(g, cx+dx-w*.07, by+dy-w*.07, cx+dx+w*.07, by+dy+w*.07); g.beginPath(); g.arc(cx + dx, by + dy, w * .075, 0, Math.PI * 2); g.fill(); g.strokeStyle = BD_GOLD[3]; g.lineWidth = w * .02; g.stroke(); });
+  [[-w*.27, "#2fae5c"], [0, "#d64545"], [w*.27, "#2f6fd1"]].forEach(([dx, c]) => { g.fillStyle = c; g.beginPath(); g.arc(cx + dx, by - h * .1, w * .05, 0, Math.PI * 2); g.fill(); });
+  g.restore();
+}
+/* 축하형 메달: 리본 꼬리 + (월계관) + 몸체 + 숫자 + (별) + (왕관) + 반짝임 */
+function bdMedalFest(g, cx, cy, R, it, t, op){
+  const key = it.n ? it.n : "G", M = BD_MEDAL[key] || BD_MEDAL[4], gold = it.n === 1, tailC = op.tail || "#0d5128";
+  // 꼬리
+  g.save(); [-1, 1].forEach(s => { g.fillStyle = s < 0 ? tailC : bdShade(tailC, -18); g.beginPath();
+    g.moveTo(cx + s * R * .18, cy + R * .55); g.lineTo(cx + s * R * .78, cy + R * 1.55); g.lineTo(cx + s * R * .5, cy + R * 1.42); g.lineTo(cx + s * R * .36, cy + R * 1.72); g.lineTo(cx - s * R * .18, cy + R * .7); g.closePath(); g.fill(); }); g.restore();
+  if(op.laurel){ bdLaurel(g, cx, cy, R * 1.2, Math.PI * .62, Math.PI * 1.32, 7, R * .17, false); bdLaurel(g, cx, cy, R * 1.2, Math.PI * .38, -Math.PI * .32, 7, R * .17, true); }
+  // 몸체
+  g.save(); g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = R * .18; g.shadowOffsetY = R * .06;
+  const outer = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  outer.addColorStop(0, M[3]); outer.addColorStop(.45, M[1]); outer.addColorStop(1, M[2]);
+  g.fillStyle = outer; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill(); g.restore();
+  const inner = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .05, cx, cy, R * .86);
+  inner.addColorStop(0, M[3]); inner.addColorStop(.5, M[0]); inner.addColorStop(1, M[1]);
+  g.fillStyle = inner; g.beginPath(); g.arc(cx, cy, R * .84, 0, Math.PI * 2); g.fill();
+  g.lineWidth = R * .025; g.strokeStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(cx, cy, R * .76, 0, Math.PI * 2); g.stroke();
+  // 글자
+  const numC = gold ? "#0d5128" : M[2]; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = numC;
+  if(it.n){
+    const ny = cy - R * (gold && op.stars ? .14 : .08);
+    g.font = `900 ${Math.round(R * 1.0)}px ${BD_FONT}`; const nw = g.measureText(String(it.n)).width;
+    g.font = `900 ${Math.round(R * .34)}px ${BD_FONT}`; const gw = g.measureText("등급").width;
+    const x0 = cx - (nw + gw + R * .04) / 2;
+    g.textAlign = "left"; g.font = `900 ${Math.round(R * 1.0)}px ${BD_FONT}`; g.fillText(String(it.n), x0, ny);
+    g.font = `900 ${Math.round(R * .34)}px ${BD_FONT}`; g.fillText("등급", x0 + nw + R * .04, ny + R * .22);
+    if(gold && op.stars){ g.fillStyle = "#a8740f"; for(let i = 0; i < 5; i++){ bdStar(g, cx + (i - 2) * R * .2, cy + R * .5, R * .085, R * .036, 5); g.fill(); } }
+  } else {
+    g.font = `900 ${Math.round(R * .55)}px ${BD_FONT}`; g.fillText(String(it.v || "양호").slice(0, 2), cx, cy - R * .06);
+    g.strokeStyle = M[2]; g.lineWidth = R * .07; g.lineCap = "round"; g.beginPath(); g.moveTo(cx - R * .16, cy + R * .42); g.lineTo(cx - R * .04, cy + R * .53); g.lineTo(cx + R * .2, cy + R * .32); g.stroke();
+  }
+  if(op.crown) bdCrown(g, cx, cy - R * .9, R * .95);
+  if(t >= 0){
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+    const x = cx - R * 1.6 + t * R * 3.2; const lg = g.createLinearGradient(x - R * .4, 0, x + R * .4, 0);
+    lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(.5, "rgba(255,255,255,.8)"); lg.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = lg; g.translate(x, cy); g.rotate(.45); g.fillRect(-R * .4, -R * 2, R * .8, R * 4); g.restore();
+    const sp = Math.sin(t * Math.PI); if(sp > .15){ g.save(); g.globalAlpha = sp; g.fillStyle = "#fff"; bdStar(g, cx + R * .7, cy - R * .7, R * .2, R * .045, 4); g.fill(); bdStar(g, cx - R * .75, cy + R * .55, R * .13, R * .03, 4); g.fill(); g.restore(); }
+  }
+}
+function bdShade(hex, amt){ const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, v + amt)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; }
+function bdFestBg(g, W, H, F, seed, ph, u){
+  const gr = g.createRadialGradient(W/2, H * .36, 10, W/2, H * .45, Math.max(W, H) * .8);
+  gr.addColorStop(0, F.b2); gr.addColorStop(.45, F.b1); gr.addColorStop(1, F.b0); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W/2, H * .34); g.fillStyle = F.ray; g.globalAlpha = .07;
+  for(let i = 0; i < 18; i++){ const a = i * Math.PI * 2 / 18; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, Math.max(W, H) * 1.1, a, a + Math.PI / 36); g.closePath(); g.fill(); } g.restore();
+  const R = bdRng(seed);
+  g.save(); g.fillStyle = F.bok; for(let i = 0; i < 16; i++){ g.globalAlpha = .04 + R() * .08; g.beginPath(); g.arc(R() * W, R() * H, (12 + R() * 46) * u, 0, Math.PI * 2); g.fill(); } g.restore();
+  // 금색 물결 (아래)
+  g.save(); g.lineCap = "round";
+  [[.0, 1.0, 10], [.04, .95, 4]].forEach(([dy, al, lw]) => { g.globalAlpha = al * .85; g.strokeStyle = bdGoldFill(g, 0, H, W, H * .8); g.lineWidth = lw * u;
+    g.beginPath(); g.moveTo(-20, H * (.9 + dy)); g.bezierCurveTo(W * .3, H * (.8 + dy), W * .55, H * (1.0 + dy), W + 20, H * (.86 + dy)); g.stroke(); });
+  g.restore();
+  // 금 꽃가루 (가장자리 위주, 고정)
+  const cols = ["#f7d774", "#e9b949", "#fff1b0", "#d9a032"];
+  for(let i = 0; i < 30; i++){
+    let x = R() * W, y = R() * H * .9; if(x > W * .14 && x < W * .86 && y > H * .2){ x = R() < .5 ? R() * W * .12 : W - R() * W * .12; }
+    g.save(); g.translate(x, y); g.rotate(R() * Math.PI); g.fillStyle = cols[i % 4]; g.globalAlpha = .9;
+    if(i % 3) g.fillRect(-5 * u, -13 * u, 10 * u, 26 * u); else { g.beginPath(); g.ellipse(0, 0, 14 * u, 6 * u, 0, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+  // 반짝이 (GIF에서 깜빡임)
+  for(let i = 0; i < 10; i++){
+    const x = R() * W, y = R() * H * .85, s = (10 + R() * 14) * u, base = R();
+    const a = ph == null ? .85 : .25 + .75 * Math.abs(Math.sin((ph + base) * Math.PI * 2));
+    g.save(); g.globalAlpha = a; g.fillStyle = "#fff6cc"; bdStar(g, x, y, s, s * .22, 4); g.fill(); g.restore();
+  }
+}
+function bdBuilding(g, x, y, w, u){   // 오른쪽 아래 병원 건물 (x,y = 왼쪽 아래)
+  const h = w * .55; g.save();
+  g.fillStyle = "rgba(255,255,255,.92)"; g.fillRect(x + w * .3, y - h, w * .45, h); g.fillRect(x, y - h * .62, w * .36, h * .62); g.fillRect(x + w * .7, y - h * .72, w * .3, h * .72);
+  g.fillStyle = "rgba(120,160,200,.55)";
+  for(let r = 0; r < 5; r++) for(let c = 0; c < 4; c++) g.fillRect(x + w * .34 + c * w * .1, y - h * .82 + r * h * .15, w * .06, h * .08);
+  for(let r = 0; r < 3; r++) for(let c = 0; c < 3; c++) g.fillRect(x + w * .04 + c * w * .1, y - h * .5 + r * h * .15, w * .06, h * .08);
+  g.fillStyle = "#2fae5c"; const cx = x + w * .525, cy = y - h * 1.0 - w * .06, s = w * .05; g.fillRect(cx - s * .35, cy - s, s * .7, s * 2); g.fillRect(cx - s, cy - s * .35, s * 2, s * .7);
+  g.fillStyle = "#2f8a4a"; [[-.02, .1], [.12, .08], [.86, .09], [1.0, .07]].forEach(([dx, r]) => { g.beginPath(); g.arc(x + w * dx, y - w * r * .6, w * r, 0, Math.PI * 2); g.fill(); });
+  g.restore();
+}
+function bdDrawFest(cv, o, ph){
+  const W = cv.width, H = cv.height, g = cv.getContext("2d"), F = BD_FEST[o.theme] || BD_FEST.green, u = Math.min(W, H) / 1080, wide = W > H * 1.3;
+  const items = o.items, n = items.length, seed = bdHash(o.name + n), cmp = n >= 5 || (n >= 4 && o.layout === "focus");
+  g.save(); g.clearRect(0, 0, W, H); bdFestBg(g, W, H, F, seed, ph, u);
+  // ── 머리: 위 문구(알약) · 병원명 · 리본
+  let y = (wide ? 44 : 74) * u;
+  if(o.head){ const cs = bdFit(g, o.head, W * .7, Math.round((wide ? 26 : 32) * u), 800); const cw = g.measureText(o.head).width + 56 * u, ch = cs + 24 * u;
+    g.fillStyle = F.pill; g.fill(bdRR(W/2 - cw/2, y - ch/2, cw, ch, ch/2)); g.strokeStyle = BD_GOLD[1]; g.lineWidth = 2 * u; g.stroke(bdRR(W/2 - cw/2, y - ch/2, cw, ch, ch/2));
+    g.fillStyle = F.pillInk; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(o.head, W/2, y + 1); y += ch/2 + (wide ? 50 : 70) * u; }
+  else y += 30 * u;
+  const ns = bdFit(g, o.name, W * .86, Math.round((wide ? 74 : cmp ? 86 : 112) * u), 900, 28);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 14 * u; g.shadowOffsetY = 5 * u; g.lineWidth = ns * .16; g.strokeStyle = F.stroke; g.strokeText(o.name, W/2, y); g.restore();
+  g.fillStyle = F.head; g.fillText(o.name, W/2, y);
+  y += ns * .55 + (wide ? 34 : 52) * u;
+  const rib = o.ribbon;
+  if(rib){
+    const rs = bdFit(g, rib, W * .5, Math.round((wide ? 34 : cmp ? 38 : 46) * u), 900, 16), rw = g.measureText(rib).width + 150 * u, rh = rs + 34 * u, rx = W/2 - rw/2;
+    g.fillStyle = BD_GOLD[3]; [-1, 1].forEach(s => { const ex = s < 0 ? rx : rx + rw; g.beginPath(); g.moveTo(ex, y - rh * .3); g.lineTo(ex + s * 46 * u, y - rh * .3); g.lineTo(ex + s * 26 * u, y + rh * .15); g.lineTo(ex + s * 46 * u, y + rh * .6); g.lineTo(ex, y + rh * .6); g.closePath(); g.fill(); });
+    g.save(); g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 10 * u; g.shadowOffsetY = 4 * u; g.fillStyle = bdGoldFill(g, 0, y - rh/2, 0, y + rh/2);
+    g.beginPath(); g.moveTo(rx, y - rh/2); g.quadraticCurveTo(W/2, y - rh/2 - 16 * u, rx + rw, y - rh/2); g.lineTo(rx + rw, y + rh/2); g.quadraticCurveTo(W/2, y + rh/2 - 16 * u, rx, y + rh/2); g.closePath(); g.fill(); g.restore();
+    g.fillStyle = "#0d4a24"; g.font = `900 ${rs}px ${BD_FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(rib, W/2, y - 6 * u);
+    g.fillStyle = "#8a5a0a"; [-1, 1].forEach(s => { bdStar(g, W/2 + s * (rw/2 - 42 * u), y - 6 * u, 13 * u, 5.5 * u, 5); g.fill(); });
+    if(!wide && !cmp){ bdLaurel(g, rx - 66 * u, y + 40 * u, 90 * u, -Math.PI * .5, -Math.PI * .95, 5, 16 * u, false); bdLaurel(g, rx + rw + 66 * u, y + 40 * u, 90 * u, -Math.PI * .5, -Math.PI * .05, 5, 16 * u, true); }
+    y += rh/2 + (wide ? 22 : 40) * u;
+  }
+  // ── 아래: 문구 · 건물 · 출처
+  const srcH = 54 * u, footH = o.foot ? (wide ? 78 : cmp ? 96 : 140) * u : 0, bot = H - srcH - footH - (o.foot ? 0 : 20 * u), top = y, bodyH = bot - top, pad = (wide ? 40 : 50) * u;
+  const anyBld = !wide && o.foot && n <= 4 && !cmp && bdLayoutPick(o.layout, n, W, H) !== "wall";
+  // ── 본문 배치 (형태별 함수 · A = 영역)
+  const card = (x, yy, w, h) => { g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 16 * u; g.shadowOffsetY = 6 * u; g.fillStyle = F.card; g.fill(bdRR(x, yy, w, h, 26 * u)); g.restore();
+    g.lineWidth = 4 * u; g.strokeStyle = bdGoldFill(g, x, yy, x + w, yy + h); g.stroke(bdRR(x, yy, w, h, 26 * u)); };
+  const gradeTxt = it => it.n ? `${it.n}등급` : (it.v || "양호");
+  const tt = i => { if(ph == null) return -1; const seg = 1 / Math.max(1, n), s = (ph - i * seg * .6) / (seg * 1.6); return s >= 0 && s <= 1 ? s : -1; };
+  const colOf = it => BD_COLOR[it.c] || "#0d5128";
+  const mop = (it, big, crownOk) => ({laurel: bdGood(it), crown: crownOk && it.n === 1, stars: it.n === 1 && big, tail: bdShade(colOf(it), -10)});
+  const nameOf = it => (BD_SHORT[it.c] || it.name).split("\n");
+  const gInk = it => colOf(it) === "#f08a2a" ? "#d9730d" : F.ink;
+  const swoosh = (x0, x1, yy) => { g.strokeStyle = "#f08a2a"; g.lineWidth = 11 * u; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, yy + 6 * u); g.quadraticCurveTo((x0 + x1) / 2, yy, x1, yy - 6 * u); g.stroke(); };
+  const LAY = {
+    hero(its, A, i0, vert){                       // 큰 메달 1개 + 카드
+      const it = its[0];
+      if(!vert){
+        const R = Math.min(A.h * .3, (wide ? 130 : 175) * u, A.w * .17), mx = A.x + R * 1.45, my = A.y + A.h * .47;
+        const cx = mx + R * 1.3, cw = A.x + A.w - cx, ch = Math.min(A.h * .74, R * 2.3), cy = my - ch / 2 + R * .05;
+        card(cx, cy, cw, ch);
+        const isz = Math.min(68 * u, ch * .28); bdIcon(g, it.c, cx + 26 * u + isz / 2, cy + ch * .26, isz, colOf(it));
+        bdLines(g, [nameOf(it).join(" ")], cx + 40 * u + isz, cy + ch * .26, cw - 64 * u - isz, Math.round(Math.min(50 * u, ch * .18)), 900, F.ink, "left");
+        const gs = bdLines(g, [gradeTxt(it)], cx + cw / 2 + 10 * u, cy + ch * .63, cw - 80 * u, Math.round(Math.min(150 * u, ch * .42)), 900, gInk(it)).size;
+        swoosh(cx + cw * .2, cx + cw * .85, cy + ch * .63 + gs * .5);
+        bdMedalFest(g, mx, my, R, it, tt(i0), mop(it, true, true));
+      } else {
+        const R = Math.min(A.h * .2, 190 * u), mx = A.x + A.w / 2, my = A.y + R * 1.3;
+        bdMedalFest(g, mx, my, R, it, tt(i0), mop(it, true, true));
+        const cy = my + R * 1.9, ch = A.y + A.h - cy - 10 * u, cw = A.w; card(A.x, cy, cw, ch);
+        bdIcon(g, it.c, A.x + 60 * u, cy + ch * .3, 76 * u, colOf(it));
+        bdLines(g, [nameOf(it).join(" ")], A.x + 116 * u, cy + ch * .3, cw - 150 * u, Math.round(56 * u), 900, F.ink, "left");
+        const gs = bdLines(g, [gradeTxt(it)], mx, cy + ch * .66, cw - 80 * u, Math.round(Math.min(130 * u, ch * .4)), 900, gInk(it)).size;
+        swoosh(A.x + A.w * .28, A.x + A.w * .72, cy + ch * .66 + gs * .5);
+      }
+    },
+    cols(its, A, i0, crownOk){                    // 메달 나란히 + 아래 카드
+      const k = its.length, gap = 22 * u, cw = (A.w - gap * (k - 1)) / k, hasCrown = crownOk && its.some(x => x.n === 1);
+      const R = Math.min(cw * .28, A.h * (wide ? .2 : .17), 150 * u), my = A.y + R * (hasCrown ? 1.5 : 1.25);
+      const cy = my + R * 1.85, ch = Math.max(A.y + A.h - cy - 6 * u, 100 * u);
+      its.forEach((it, i) => {
+        const x = A.x + i * (cw + gap); card(x, cy, cw, ch);
+        const L = nameOf(it), av = ch - 40 * u;
+        const nS = Math.min((k === 2 ? 46 : 38) * u, av * .36 / (L.length * 1.15)), gS = Math.min((k === 2 ? 100 : 80) * u, av * .46);
+        const tot = nS * 1.15 * L.length + 12 * u + gS, y0 = cy + 12 * u + (ch - 12 * u - tot) / 2;
+        bdLines(g, L, x + cw / 2, y0 + nS * 1.15 * L.length / 2, cw - 36 * u, Math.round(nS), 900, F.ink, "center", 1.15, 10);
+        bdLines(g, [gradeTxt(it)], x + cw / 2, y0 + nS * 1.15 * L.length + 12 * u + gS / 2, cw - 36 * u, Math.round(gS), 900, gInk(it));
+        g.fillStyle = colOf(it); g.fill(bdRR(x + cw * .3, cy + 12 * u, cw * .4, 8 * u, 4 * u));
+        bdMedalFest(g, x + cw / 2, my, R, it, tt(i0 + i), mop(it, k <= 2, crownOk && n <= 3));
+      });
+    },
+    grid(its, A, i0){                             // 가로 카드 칸 (메달 왼쪽·글자 오른쪽)
+      const k = its.length, cols = wide ? Math.min(4, Math.ceil(k / 2) || 1) : (k === 1 ? 1 : 2), rows = Math.ceil(k / cols), gap = 20 * u;
+      const cw = (A.w - gap * (cols - 1)) / cols, ch = Math.min((A.h - gap * (rows - 1)) / rows, 270 * u), y0 = A.y + (A.h - (ch * rows + gap * (rows - 1))) / 2;
+      its.forEach((it, i) => {
+        const x = A.x + (i % cols) * (cw + gap), yy = y0 + Math.floor(i / cols) * (ch + gap);
+        card(x, yy, cw, ch);
+        const R = Math.min(ch * .27, cw * .16), mx = x + 24 * u + R * 1.3, my = yy + ch * .42, tx = mx + R * 1.6, tw = x + cw - 18 * u - tx;
+        bdLines(g, nameOf(it), tx, yy + ch * .34, tw, Math.round(Math.min(34 * u, ch * .14)), 900, F.ink, "left", 1.15, 10);
+        bdLines(g, [gradeTxt(it)], tx, yy + ch * .72, tw, Math.round(Math.min(62 * u, ch * .3)), 900, gInk(it), "left");
+        bdMedalFest(g, mx, my, R, it, tt(i0 + i), {laurel: bdGood(it), crown: false, stars: false, tail: bdShade(colOf(it), -10)});
+      });
+    },
+    list(its, A, i0){                             // 한 줄씩 목록
+      const k = its.length, cols = wide && k > 3 ? 2 : 1, rows = Math.ceil(k / cols), gap = 14 * u, cw = (A.w - gap * (cols - 1)) / cols, rh = Math.min((A.h - gap * (rows - 1)) / rows, 150 * u);
+      const y0 = A.y + Math.max(0, (A.h - (rh * rows + gap * (rows - 1))) / 2);
+      its.forEach((it, i) => {
+        const x = A.x + (i % cols) * (cw + gap), yy = y0 + Math.floor(i / cols) * (rh + gap);
+        card(x, yy, cw, rh);
+        const isz = rh * .58; bdIcon(g, it.c, x + 24 * u + isz / 2, yy + rh / 2, isz, colOf(it));
+        const R = rh * .34, mx = x + cw - 22 * u - R, tx = x + 24 * u + isz + 20 * u;
+        bdLines(g, [(BD_SHORT[it.c] || it.name).replace("\n", " ")], tx, yy + rh / 2, mx - R - 150 * u - tx, Math.round(Math.min(rh * .36, 42 * u)), 800, F.ink, "left", 1.1, 10);
+        bdLines(g, [gradeTxt(it)], mx - R - 18 * u, yy + rh / 2, 140 * u, Math.round(Math.min(rh * .4, 48 * u)), 900, gInk(it), "right");
+        bdMedalFest(g, mx, yy + rh / 2, R, it, tt(i0 + i), {laurel: false, crown: false, stars: false, tail: bdShade(colOf(it), -10)});
+      });
+    },
+    wall(its, A, i0){                             // 메달만 모아 진열 (카드 없음)
+      const k = its.length, per = wide ? Math.min(k, 5) : (k <= 3 ? k : k === 4 ? 2 : 3), rows = Math.ceil(k / per);
+      const cellW = A.w / per, cellH = A.h / rows, R = Math.min(cellW * .27, cellH * .23, (k === 1 ? 230 : 170) * u);
+      its.forEach((it, i) => {
+        const r = Math.floor(i / per), inRow = Math.min(per, k - r * per), off = (per - inRow) * cellW / 2;
+        const cx = A.x + off + (i % per) * cellW + cellW / 2, cyTop = A.y + r * cellH, my = cyTop + cellH * (k === 1 ? .36 : .38);
+        bdMedalFest(g, cx, my, R, it, tt(i0 + i), mop(it, k <= 2, n <= 3));
+        const ty = my + R * 1.85, L = nameOf(it).join(" "), ns = Math.round(Math.min((k === 1 ? 54 : 38) * u, cellW * .11, cellH * .11));
+        g.save(); g.lineJoin = "round"; g.textAlign = "center"; g.textBaseline = "middle";
+        bdFit(g, L, cellW - 24 * u, ns, 900, 10); g.lineWidth = ns * .22; g.strokeStyle = F.stroke; g.strokeText(L, cx, ty); g.fillStyle = F.head; g.fillText(L, cx, ty);
+        const gs = Math.round(Math.min((k === 1 ? 96 : 62) * u, cellW * .17, cellH * .17)); bdFit(g, gradeTxt(it), cellW - 24 * u, gs, 900, 10);
+        g.lineWidth = gs * .2; g.strokeStyle = F.stroke; g.strokeText(gradeTxt(it), cx, ty + ns * .6 + gs * .62); g.fillStyle = o.theme === "white" ? "#b8860b" : "#ffe27a"; g.fillText(gradeTxt(it), cx, ty + ns * .6 + gs * .62);
+        g.restore();
+      });
+    },
+    focus(its, A){                                // 대표 1개 크게 + 나머지 작게
+      const h1 = A.h * (its.length >= 4 ? .48 : .56), A1 = {x: A.x, y: A.y, w: A.w, h: h1}, A2 = {x: A.x, y: A.y + h1 + 14 * u, w: A.w, h: A.h - h1 - 14 * u};
+      LAY.hero([its[0]], A1, 0, false);
+      const rest = its.slice(1);
+      if(rest.length === 2) LAY.grid(rest, A2, 1); else LAY.list(rest, A2, 1);
+    }
+  };
+  const area = {x: pad, y: top, w: W - pad * 2, h: bodyH}, lay = bdLayoutPick(o.layout, n, W, H);
+  if(lay === "hero") LAY.hero(items, area, 0, !(wide || W >= H * .95));
+  else if(lay === "focus") LAY.focus(items, area);
+  else if(lay === "cols") LAY.cols(items, area, 0, true);
+  else LAY[lay](items, area, 0);
+  // ── 아래 문구 · 건물 · 출처
+  if(o.foot){
+    const fy = H - srcH - footH / 2 - 4 * u, fw = anyBld ? W * .66 : W * .88, fx = anyBld ? pad + fw / 2 : W / 2;
+    const parts = cmp ? [o.foot.replace(/\s*\/\s*|\n/g, " ")] : o.foot.split(/\s*\/\s*|\n/).filter(Boolean).slice(0, 2);
+    g.save(); g.shadowColor = o.theme === "white" ? "rgba(255,255,255,.8)" : "rgba(0,0,0,.4)"; g.shadowBlur = 8 * u;
+    bdLines(g, parts, fx, fy, fw, Math.round((wide ? 32 : parts.length > 1 ? 44 : 46) * u), 800, F.foot, "center", 1.3, 14); g.restore();
+    if(anyBld) bdBuilding(g, W - pad - W * .24, H - srcH + 6 * u, W * .24, u);
+  }
+  g.fillStyle = o.theme === "white" ? "rgba(20,90,46,.08)" : "rgba(0,0,0,.28)"; g.fillRect(0, H - srcH, W, srcH);
+  bdFit(g, o.src, W * .92, Math.round(20 * u), 600, 10); g.fillStyle = o.theme === "white" ? "#3d5a46" : "rgba(255,255,255,.9)"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(o.src, W / 2, H - srcH / 2);
+  g.restore();
+}
+function bdDraw(cv, o, ph){ const st = o.style === "auto" || !o.style ? bdAutoStyle(o.items) : o.style; return st === "fest" ? bdDrawFest(cv, o, ph) : bdDrawClean(cv, o, ph); }
+
 const BD_SIZE = {sq:[1080,1080], wide:[1200,630], tall:[1080,1350]};
 function bdOpts(){
   const picked = BD ? BD.items.filter(x => x.on) : [];
   const d = new Date(), ym = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}`;
+  const ord = ["24","17","16","09","08","07","23","03"], gk = x => x.n || (/양호/.test(x.v || "") ? 1.5 : 9), ok = c => { const i = ord.indexOf(c); return i < 0 ? 99 : i; };
+  const items = picked.map(x => ({c:x.c, name:BD_NAME[x.c] || x.name, v:x.v, n:x.n})).sort((a, b) => gk(a) - gk(b) || ok(a.c) - ok(b.c));
+  const st = $("bdStyle").value, style = st === "auto" ? bdAutoStyle(items) : st;
   return { name: $("bdName").value.trim() || (BD ? BD.it.yadmNm : ""), head: $("bdHead").value.trim(), foot: $("bdFoot").value.trim(), theme: $("bdTheme").value,
-           items: picked.map(x => ({c:x.c, name:BD_NAME[x.c] || x.name, v:x.v, n:x.n})),
+           layout: BD_LAY, style, ribbon: style === "fest" ? ($("bdRibbon").value.trim() || bdAutoRibbon(items)) : "", items,
            src: `출처: 건강보험심사평가원 요양기관 적정성 평가 결과 (공개자료 · ${ym} 확인)` };
 }
 function bdPreview(){
@@ -1731,8 +2054,24 @@ function bdPreview(){
   $("bdEmpty").style.display = o.items.length ? "none" : ""; cv.style.display = o.items.length ? "" : "none";
   $("bdJpg").disabled = $("bdGif").disabled = $("bdMJpg").disabled = $("bdMGif").disabled = !o.items.length;
   if(o.items.length) bdDraw(cv, o, null);
+  $("bdRibbon").placeholder = "비우면 자동: " + (bdAutoRibbon(o.items) || "-"); $("bdRibbonW").style.display = o.style === "fest" ? "" : "none";
+  const lays = o.style === "fest" ? bdLayouts(o.items.length, w, h) : [], cur = o.style === "fest" ? bdLayoutPick(BD_LAY, o.items.length, w, h) : "";
+  $("bdHint").textContent = o.items.length ? `${o.style === "fest" ? "축하형 · " + BD_LAYN[cur] : "깔끔형"}${$("bdStyle").value === "auto" ? (o.style === "fest" ? " — 모두 1~2등급·양호라 축하형" : " — 3등급 이하가 있어 깔끔형 (디자인에서 축하형을 고르면 형태를 바꿀 수 있어요)") : ""}` : "";
+  $("bdLayW").style.display = lays.length > 1 ? "" : "none";
+  clearTimeout(BD_TT); BD_TT = setTimeout(() => bdThumbs(o, lays, cur, w, h), 120);
   $("bdPick").innerHTML = BD ? BD.items.map((x, i) => `<label class="${x.good ? "good" : ""}"><input type="checkbox" data-bi="${i}" ${x.on ? "checked" : ""}>${esc(BD_NAME[x.c] || x.name)} <b>${x.n ? x.n + "등급" : esc(x.v)}</b></label>`).join("") : "";
   $("bdPick").querySelectorAll("input").forEach(el => el.onchange = () => { BD.items[+el.dataset.bi].on = el.checked; const d = document.querySelector(`#nOut .bdck input[data-bc="${BD.items[+el.dataset.bi].c}"]`); if(d) d.checked = el.checked; bdPreview(); });
+}
+function bdThumbs(o, lays, cur, w, h){
+  const box = $("bdLay"); if(!lays.length){ box.innerHTML = ""; return; }
+  const off = document.createElement("canvas"); off.width = w; off.height = h;
+  const tw = 132, th = Math.round(tw * h / w), dpr = Math.min(2, window.devicePixelRatio || 1);
+  box.innerHTML = lays.map((k, i) => `<button type="button" class="bdlay${k === cur ? " on" : ""}" data-l="${k}" aria-pressed="${k === cur}"><canvas width="${tw * dpr}" height="${th * dpr}" style="width:${tw}px;height:${th}px"></canvas><span>${BD_LAYN[k]}${i === 0 ? " <em>추천</em>" : ""}</span></button>`).join("");
+  box.querySelectorAll(".bdlay").forEach(b => {
+    bdDrawFest(off, {...o, layout: b.dataset.l}, null);
+    const c = b.querySelector("canvas"), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(off, 0, 0, c.width, c.height);
+    b.onclick = () => { BD_LAY = b.dataset.l; bdPreview(); };
+  });
 }
 function bdOpen(){ if(!BD) return; $("bdName").value = BD.it.yadmNm || ""; bdPreview(); $("bdModal").classList.add("on"); document.body.style.overflow = "hidden"; }
 function bdClose(){ $("bdModal").classList.remove("on"); document.body.style.overflow = ""; }
@@ -1781,31 +2120,55 @@ async function bdGIF(){
   try{ bdSave(await bdGifBlob(), bdFile("gif")); }catch(e){ alert("GIF를 만들지 못했습니다: " + e.message); }
   btn.disabled = false; btn.textContent = old;
 }
-/* 작은 GIF 인코더 (공용 팔레트 256색 · LZW) */
+/* 작은 GIF 인코더 — 공용 팔레트(중앙값 분할 255색 + 투명 1색) · 순서 디더링 · 바뀐 부분만 다음 장면에 저장 */
 function gifEncode(frames, w, h, delays){
   const hist = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
-  frames.forEach(d => { for(let p = 0; p < d.length; p += 8){ const r = d[p], gg = d[p+1], b = d[p+2], k = (r >> 3) << 10 | (gg >> 3) << 5 | (b >> 3); hist[k]++; sr[k] += r; sg[k] += gg; sb[k] += b; } });
+  frames.forEach((d, fi) => { const st = fi ? 16 : 4; for(let p = 0; p < d.length; p += st){ const r = d[p], gg = d[p+1], b = d[p+2], k = (r >> 3) << 10 | (gg >> 3) << 5 | (b >> 3); hist[k]++; sr[k] += r; sg[k] += gg; sb[k] += b; } });
   const keys = []; for(let k = 0; k < 32768; k++) if(hist[k]) keys.push(k);
-  keys.sort((a, b) => hist[b] - hist[a]); const top = keys.slice(0, 256);
-  const pal = top.map(k => [Math.round(sr[k] / hist[k]), Math.round(sg[k] / hist[k]), Math.round(sb[k] / hist[k])]);
+  const ch = (k, c) => c === 0 ? sr[k] / hist[k] : c === 1 ? sg[k] / hist[k] : sb[k] / hist[k];
+  const mk = ks => { let cnt = 0; const mn = [255, 255, 255], mx = [0, 0, 0];
+    for(const k of ks){ cnt += hist[k]; for(let c = 0; c < 3; c++){ const v = ch(k, c); if(v < mn[c]) mn[c] = v; if(v > mx[c]) mx[c] = v; } }
+    const rg = [mx[0] - mn[0], (mx[1] - mn[1]) * 1.2, mx[2] - mn[2]], ax = rg.indexOf(Math.max(...rg));
+    return {ks, cnt, ax, score: ks.length > 1 ? Math.max(...rg) * Math.sqrt(cnt) : -1}; };
+  const boxes = [mk(keys)];
+  while(boxes.length < 255){
+    let bi = -1, bs = 0; boxes.forEach((b, i) => { if(b.score > bs){ bs = b.score; bi = i; } }); if(bi < 0) break;
+    const b = boxes[bi], ax = b.ax; b.ks.sort((p, q) => ch(p, ax) - ch(q, ax));
+    let acc = 0, cut = 1; for(let i = 0; i < b.ks.length; i++){ acc += hist[b.ks[i]]; if(acc >= b.cnt / 2){ cut = Math.max(1, Math.min(b.ks.length - 1, i)); break; } }
+    boxes.splice(bi, 1, mk(b.ks.slice(0, cut)), mk(b.ks.slice(cut)));
+  }
+  const map = new Int16Array(32768).fill(-1), pal = boxes.map((b, i) => { let r = 0, gg = 0, bb = 0; for(const k of b.ks){ r += sr[k]; gg += sg[k]; bb += sb[k]; map[k] = i; } return [Math.round(r / b.cnt), Math.round(gg / b.cnt), Math.round(bb / b.cnt)]; });
   while(pal.length < 256) pal.push([0, 0, 0]);
-  const map = new Int16Array(32768).fill(-1);
+  const TR = 255;
   const near = k => { if(map[k] >= 0) return map[k]; const r = (k >> 10) * 8 + 4, gg = ((k >> 5) & 31) * 8 + 4, b = (k & 31) * 8 + 4; let bi = 0, bd = 1e9;
-    for(let i = 0; i < pal.length; i++){ const dr = pal[i][0] - r, dg = pal[i][1] - gg, db = pal[i][2] - b, dd = dr*dr*2 + dg*dg*4 + db*db*3; if(dd < bd){ bd = dd; bi = i; } } return map[k] = bi; };
-  const out = []; const B = (...a) => a.forEach(x => out.push(x & 255)); const W16 = v => B(v & 255, v >> 8); const S = s => [...s].forEach(ch => out.push(ch.charCodeAt(0)));
+    for(let i = 0; i < boxes.length; i++){ const dr = pal[i][0] - r, dg = pal[i][1] - gg, db = pal[i][2] - b, dd = dr*dr*2 + dg*dg*4 + db*db*3; if(dd < bd){ bd = dd; bi = i; } } return map[k] = bi; };
+  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - .47) * 7);
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  const out = []; const B = (...a) => a.forEach(x => out.push(x & 255)); const W16 = v => B(v & 255, v >> 8); const S = s => [...s].forEach(c => out.push(c.charCodeAt(0)));
   S("GIF89a"); W16(w); W16(h); B(0xF7, 0, 0); pal.forEach(c => B(c[0], c[1], c[2]));
   B(0x21, 0xFF, 11); S("NETSCAPE2.0"); B(3, 1, 0, 0, 0);
-  const idx = new Uint8Array(w * h), tab = new Int32Array(4096 * 256), stamp = new Int32Array(4096 * 256); let gen = 0;
+  const tab = new Int32Array(4096 * 256), stamp = new Int32Array(4096 * 256); let gen = 0;
+  let prev = null;
   frames.forEach((d, fi) => {
-    for(let p = 0, q = 0; q < idx.length; p += 4, q++) idx[q] = near((d[p] >> 3) << 10 | (d[p+1] >> 3) << 5 | (d[p+2] >> 3));
-    B(0x21, 0xF9, 4, 0x04); W16(delays[fi] || 10); B(0, 0);
-    B(0x2C); W16(0); W16(0); W16(w); W16(h); B(0);
-    const minSize = 8; B(minSize);
+    const idx = new Uint8Array(w * h);
+    for(let y = 0, q = 0; y < h; y++) for(let x = 0; x < w; x++, q++){ const p = q * 4, o = BY[(y & 3) * 4 + (x & 3)];
+      idx[q] = near((cl(d[p] + o) >> 3) << 10 | (cl(d[p+1] + o) >> 3) << 5 | (cl(d[p+2] + o) >> 3)); }
+    let x0 = 0, y0 = 0, x1 = w - 1, y1 = h - 1, sub = idx;
+    if(prev){
+      x0 = w; y0 = h; x1 = -1; y1 = -1;
+      for(let y = 0, q = 0; y < h; y++) for(let x = 0; x < w; x++, q++) if(idx[q] !== prev[q]){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+      if(x1 < 0){ x0 = y0 = x1 = y1 = 0; }
+      const sw = x1 - x0 + 1; sub = new Uint8Array(sw * (y1 - y0 + 1));
+      for(let y = y0, q = 0; y <= y1; y++) for(let x = x0; x <= x1; x++, q++){ const i = y * w + x; sub[q] = idx[i] === prev[i] ? TR : idx[i]; }
+    }
+    B(0x21, 0xF9, 4, prev ? 0x05 : 0x04); W16(delays[fi] || 10); B(TR, 0);
+    B(0x2C); W16(x0); W16(y0); W16(x1 - x0 + 1); W16(y1 - y0 + 1); B(0);
+    B(8);
     const clear = 256, eoi = 257; let size = 9, next = 258, cur = 0, bits = 0; const buf = [];
     const emit = c => { cur |= c << bits; bits += size; while(bits >= 8){ buf.push(cur & 255); cur >>>= 8; bits -= 8; } };
-    gen++; emit(clear); let pre = idx[0];
-    for(let i = 1; i < idx.length; i++){
-      const k = idx[i], key = pre * 256 + k;
+    gen++; emit(clear); let pre = sub[0];
+    for(let i = 1; i < sub.length; i++){
+      const k = sub[i], key = pre * 256 + k;
       if(stamp[key] === gen){ pre = tab[key]; continue; }
       emit(pre);
       if(next === 4096){ emit(clear); next = 258; size = 9; gen++; }
@@ -1815,10 +2178,55 @@ function gifEncode(frames, w, h, delays){
     emit(pre); emit(eoi); if(bits > 0) buf.push(cur & 255);
     for(let i = 0; i < buf.length; i += 255){ const n = Math.min(255, buf.length - i); out.push(n); for(let j = 0; j < n; j++) out.push(buf[i + j]); }
     B(0);
+    prev = idx;
   });
   B(0x3B);
   return new Uint8Array(out);
 }
+
+/* ── ⚙ 조회 방식 (상황별 선택) ── 호출을 줄이는 설정 · 이 기기에 저장 */
+const QF_PRESET = {
+  fast: {name:"빠르게 (호출 절약)", top5:false, dtl:false, near:"btn", cap:500,  evMax:100, evAsk:true,
+         desc:"상세는 평가 등급만 · 주변 분석은 버튼으로 · 목록 500곳씩 · 평가 조회 100곳 넘으면 확인"},
+  std:  {name:"기본", top5:true, dtl:true, near:"auto", cap:2000, evMax:300, evAsk:true,
+         desc:"상세에서 평가·질병Top5·진료시간 · 주변 분석 자동 · 목록 2,000곳 · 평가 조회 300곳 넘으면 확인"},
+  full: {name:"자세히 (전부)", top5:true, dtl:true, near:"auto", cap:6000, evMax:0, evAsk:false,
+         desc:"모두 자동 · 목록 최대 6,000곳 · 평가 조회 확인 없이 진행"}
+};
+let QF = Object.assign({mode:"std"}, QF_PRESET.std, store.get("chronic_qf", {}));
+let N_CAPX = 0;
+const qfSave = () => { store.set("chronic_qf", QF); const b = $("nQf"); if(b) b.textContent = "⚙ " + (QF.mode === "custom" ? "직접 설정" : QF_PRESET[QF.mode].name.split(" ")[0]); };
+/* 상세 정보 기기 저장 (7일) — 같은 기관은 다시 부르지 않음 */
+const DET_FRESH = 7 * 864e5, SKIP = "__skip__";
+let DETC = store.get("chronic_detc", {}), DETT = 0;
+const detGet = (y, s) => { const e = y && DETC[y]; return e && (s in e) && Date.now() - e.at < DET_FRESH ? e[s] : undefined; };
+function detSet(y, s, v){
+  if(!y) return; const e = DETC[y] && Date.now() - DETC[y].at < DET_FRESH ? DETC[y] : (DETC[y] = {at: Date.now()}); e[s] = v;
+  if(s === "asm" && v !== undefined){ const a = v || {}; EVC[y] = {g24: a.asmGrd24 || "", g17: a.asmGrd17 || "", g16: a.asmGrd16 || "", at: Date.now()}; }
+  clearTimeout(DETT); DETT = setTimeout(() => {
+    const ks = Object.keys(DETC); if(ks.length > 600) ks.sort((a, b) => DETC[a].at - DETC[b].at).slice(0, ks.length - 600).forEach(k => delete DETC[k]);
+    try{ store.set("chronic_detc", DETC); store.set("chronic_evc", EVC); }catch(e){}
+  }, 800);
+}
+/* 오늘 이 기기에서 부른 횟수 */
+const todayKey = () => new Date().toLocaleDateString("sv");
+let CALLS = store.get("chronic_calls", {});
+function callCount(svc){ if(CALLS.d !== todayKey()) CALLS = {d: todayKey(), n: {}}; CALLS.n[svc] = (CALLS.n[svc] || 0) + 1; clearTimeout(callCount.t); callCount.t = setTimeout(() => store.set("chronic_calls", CALLS), 1000); }
+const SVC_NAME = {basis:"병의원 목록", pharm:"약국 목록", asm:"평가 등급", top5:"질병 Top5", dtl:"진료시간", spc:"전문의"};
+function qfRender(){
+  const m = QF.mode;
+  $("qfPre").innerHTML = Object.entries(QF_PRESET).map(([k, p]) => `<button type="button" class="qfp${m === k ? " on" : ""}" data-p="${k}"><b>${p.name}</b><span>${p.desc}</span></button>`).join("")
+    + `<button type="button" class="qfp${m === "custom" ? " on" : ""}" data-p="custom"><b>직접 설정</b><span>아래 항목을 원하는 대로</span></button>`;
+  $("qfPre").querySelectorAll(".qfp").forEach(b => b.onclick = () => { const p = b.dataset.p; if(p !== "custom") Object.assign(QF, QF_PRESET[p]); QF.mode = p; qfSave(); qfRender(); });
+  $("qfT5").checked = QF.top5; $("qfDtl").checked = QF.dtl; $("qfNear").value = QF.near; $("qfCap").value = String(QF.cap); $("qfEv").value = QF.evAsk ? String(QF.evMax) : "0";
+  const c = CALLS.d === todayKey() ? CALLS.n : {}, tot = Object.values(c).reduce((a, b) => a + b, 0);
+  $("qfCalls").innerHTML = `오늘 이 기기에서 부른 횟수: <b>${tot.toLocaleString()}건</b>${tot ? " (" + Object.entries(c).map(([k, v]) => `${SVC_NAME[k] || k} ${v.toLocaleString()}`).join(" · ") + ")" : ""}`
+    + `<br>이 기기에 저장된 상세 정보 <b>${Object.keys(DETC).length.toLocaleString()}곳</b> · 평가 등급 <b>${Object.keys(EVC).length.toLocaleString()}곳</b> (7일 동안 다시 부르지 않음)`;
+}
+function qfOpen(){ qfRender(); $("qfModal").classList.add("on"); document.body.style.overflow = "hidden"; }
+function qfClose(){ $("qfModal").classList.remove("on"); document.body.style.overflow = ""; }
+function qfCustom(){ QF.mode = "custom"; QF.top5 = $("qfT5").checked; QF.dtl = $("qfDtl").checked; QF.near = $("qfNear").value; QF.cap = +$("qfCap").value;
+  const ev = +$("qfEv").value; QF.evAsk = ev > 0; QF.evMax = ev; qfSave(); qfRender(); }
 
 /* ── 찾기 화면 상태 ── */
 let NSORT = {k: "", d: 1}, NKIND = store.get("chronic_nkind", "all"), N_STOP = false, NFAVONLY = false, NTITLE = "", NTOTAL = 0;
@@ -1873,24 +2281,32 @@ async function nearSearch(){
   if(q && q.length < 2 && !sg){ $("nRes").innerHTML = '<div class="pempty">이름은 2글자 이상 넣거나, 시군구까지 고른 뒤 검색하세요.</div>'; return; }
   const loc = {}; if(q) loc.yadmNm = q; if(sd) loc.sidoCd = sd; if(emd) loc.emdongNm = emd;
   const locs = sgs.length ? sgs.map(c => ({...loc, sgguCd: c})) : [loc];   // 시군구 여러 곳 → 곳마다 조회해서 합침
-  const multi = async (svc, extra) => { const rs = []; for(const l of locs) rs.push(await pagedList({svc, ...l, ...extra}, cap));
+  const multi = async (svc, extra) => { const rs = await Promise.all(locs.map(l => pagedList({svc, ...l, ...extra}, cap)));
     const seen = new Set(), items = []; rs.forEach(r => r.items.forEach(it => { const k = it.ykiho || it.yadmNm + "|" + it.addr; if(!seen.has(k)){ seen.add(k); items.push(it); } }));
     return {items, total: rs.reduce((t, r) => t + r.total, 0)}; };
-  const cap = q ? 2000 : 6000;
+  const cap = N_CAPX || Math.min(q ? 2000 : 6000, QF.cap); N_CAPX = 0;
   N_STOP = false; NFAVONLY = false; NTELEONLY = false;
   $("nRes").innerHTML = '<div class="pempty">찾는 중…</div>'; $("nOut").innerHTML = "";
-  RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r]));
+  RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r])); const t0 = performance.now();
   try{
     const [a, b] = await Promise.all([NKIND === "ph" ? {items:[], total:0} : multi("basis", hk ? {clCd:hk} : {}),
                                       NKIND === "hos" ? {items:[], total:0} : multi("pharm", {}).catch(() => ({items:[], total:0}))]);
+    const partial = a.items.length + b.items.length < a.total + b.total && cap < 6000;
     const han = a.items.length; a.items = a.items.filter(noHan); a.total -= han - a.items.length;
     b.items.forEach(it => { it.clCdNm = it.clCdNm || "약국"; it._ph = true; });
     const ORD = ["상급종합","종합병원","병원","요양병원","정신병원","의원","치과병원","치과의원","한방병원","한의원","약국"];
     let L = [...a.items, ...b.items].sort((x,y) => q ? (x.yadmNm||"").localeCompare(y.yadmNm||"", "ko") : ((ORD.indexOf(x.clCdNm)+99)%99 - (ORD.indexOf(y.clCdNm)+99)%99) || (x.yadmNm||"").localeCompare(y.yadmNm||"", "ko"));
     const where = sd ? sidoName(sd) + (sg ? " " + sgWhere() : "") + (emd ? " " + emd : "") : "전국";
     let title = q ? `${esc(where)} '${esc(q)}' 검색 결과` : esc(where), total = a.total + b.total;
+    if(partial) title += ` <span class="sub">(앞 ${cap.toLocaleString()}곳씩만 불러옴)</span> <button type="button" class="q2" id="nMoreAll">전부 불러오기</button>`;
     if(ev.length){
-      const tg = L.filter(EV_TARGET);
+      let tg = L.filter(EV_TARGET);
+      const fresh = it => it.ykiho && ((EVC[it.ykiho] && Date.now() - EVC[it.ykiho].at < EV_FRESH) || detGet(it.ykiho, "asm") !== undefined);
+      const needL = tg.filter(it => !fresh(it));
+      if(QF.evAsk && needL.length > QF.evMax){
+        const ok = confirm(`'평가로 거르기'를 하려면 ${needL.length.toLocaleString()}곳의 평가 등급을 새로 불러와야 합니다.\n(심평원 호출 ${needL.length.toLocaleString()}건 · 평가 API 하루 한도 1만 건 · 한 번 부른 곳은 7일간 다시 부르지 않음)\n\n[확인] 모두 불러오기\n[취소] 앞 ${QF.evMax.toLocaleString()}곳만 불러오기`);
+        if(!ok){ const keep = new Set(needL.slice(0, QF.evMax)); tg = tg.filter(it => fresh(it) || keep.has(it)); title += ` <span class="sub">(평가는 ${tg.length.toLocaleString()}곳만 확인)</span>`; }
+      }
       $("nRes").innerHTML = `<div class="pempty">평가 등급 조회 중… <b id="nEvP">0</b> <button type="button" class="q2" id="nEvStop">중지</button></div>`;
       $("nEvStop").onclick = () => { N_STOP = true; };
       const r = await evFetch(tg, (d, n) => { const e = $("nEvP"); if(e) e.textContent = `${d.toLocaleString()} / ${n.toLocaleString()}곳`; });
@@ -1900,7 +2316,9 @@ async function nearSearch(){
       if(N_STOP) title += ` <span class="sub">(중지 · 조회한 곳까지만)</span>`;
       if(r.fail) title += ` <span class="sub">(${r.fail}곳 조회 실패)</span>`;
     }
+    const sec = (performance.now() - t0) / 1000; title += ` <span class="sub" title="걸린 시간">· ${sec < 10 ? sec.toFixed(1) : Math.round(sec)}초</span>`;
     renderNList(L, total, title);
+    const mb = $("nMoreAll"); if(mb) mb.onclick = () => { N_CAPX = 6000; nearSearch(); };
     drawList(L);
     if(L.length === 1) showDetail(L[0]);
   }catch(e){ $("nRes").innerHTML = `<div class="pempty">검색 실패: ${esc(e.message)}</div>`; }
@@ -1935,13 +2353,18 @@ function showFav(){
   renderNList(L, L.length, "★ 즐겨찾기"); drawList(L);
   $("nRes").scrollIntoView({behavior:"smooth", block:"nearest"});
 }
+async function pagesPar(first, total, maxPage, get){   // 1쪽 뒤 나머지 쪽을 4개씩 동시에
+  const pages = Math.min(maxPage, Math.ceil(total / 500)), res = [first]; let next = 2, got = first.length;
+  const work = async () => { while(next <= pages){ const p = next++; const it = await get(p); res[p - 1] = it; got += it.length; say(`기관 검색 중… ${got.toLocaleString()} / ${total.toLocaleString()}`); } };
+  await Promise.all(Array.from({length: Math.min(4, Math.max(0, pages - 1))}, work));
+  return res.flat();
+}
 async function pagedList(q, cap){
-  const out = []; let page = 1, total = 1;
-  while(out.length < total && page <= Math.ceil(cap/500)){
-    const j = await api({...q, numOfRows:500, pageNo:page}); total = +j.totalCount || 0; out.push(...j.items); if(!j.items.length) break; page++;
-    say(`기관 검색 중… ${out.length.toLocaleString()} / ${total.toLocaleString()}`);
-  }
-  return {items: out, total};
+  const j = await api({...q, numOfRows:500, pageNo:1}), total = +j.totalCount || 0;
+  if(!j.items.length || total <= 500) return {items: j.items, total};
+  say(`기관 검색 중… ${j.items.length.toLocaleString()} / ${total.toLocaleString()}`);
+  const items = await pagesPar(j.items, total, Math.ceil(cap / 500), async p => (await api({...q, numOfRows:500, pageNo:p})).items);
+  return {items, total};
 }
 function drawList(L){
   if(KOK) return kDrawList(L);
@@ -1980,8 +2403,11 @@ async function showDetail(it){
   $("nOut").scrollIntoView({behavior:"smooth", block:"nearest"});
   let asmIt = null, t5 = null, dtl = null; BD = null;
   if(!ph){
-    const one = async svc => { try{ const j = await api({svc, ykiho: it.ykiho}); return j.items[0] || null; }catch(e){ return undefined; } };
+    const want = {asm: true, top5: QF.top5 || it._more, dtl: QF.dtl || it._more};
+    const one = async svc => { if(!want[svc]) return SKIP; const c = detGet(it.ykiho, svc); if(c !== undefined) return c;
+      try{ const j = await api({svc, ykiho: it.ykiho}); const v = j.items[0] || null; detSet(it.ykiho, svc, v); return v; }catch(e){ return undefined; } };
     [asmIt, t5, dtl] = await Promise.all([one("asm"), one("top5"), one("dtl")]);
+    var skT5 = t5 === SKIP, skDtl = dtl === SKIP; if(skT5) t5 = null; if(skDtl) dtl = null;
     it._subj = subjOf(it.yadmNm) || (t5 && t5.shwSbjtCdNm ? (SUBJ_NORM[t5.shwSbjtCdNm] || t5.shwSbjtCdNm) : "");
   }
   const info = [["종류", it.clCdNm || (ph ? "약국" : "")], ["주소", it.addr], ["전화", it.telno], ["개설일", ymd(it.estbDd) ? `${ymd(it.estbDd)} (${yrsOf(it.estbDd)}년)` : ""]];
@@ -2001,25 +2427,30 @@ async function showDetail(it){
           const md = c === "24" ? "hd" : c === "17" ? "copd" : c === "16" ? "ast" : "";
           return `<span class="${good ? "good" : ""}"><label class="bdck" title="체크하면 대표 이미지에 들어갑니다"><input type="checkbox" data-bc="${c}" ${good ? "checked" : ""}>${md ? `<span class="em ${md}" style="margin:0 2px 0 0">${MEDAL}</span>` : ""}${esc(ASM_NAME[c] || "평가항목 " + c)} <b>${n ? n + "등급" : esc(v === "0" ? "-" : v)}</b></label></span>`; }).join("")}</div><div class="note" style="margin-top:4px">비대면 진료 사이트에 자랑할 항목을 체크하고 <b>🏅 JPG·GIF 만들기</b>를 누르세요 (1~2등급·양호는 미리 체크됨)</div>` : `<div class="sub">평가 기록이 없습니다 (평가 대상이 아니거나 신규 기관).</div>`}</div>`;
     }
+    const moreSec = t => `<div class="dsec"><h4>${t}</h4><button type="button" class="q2 dmore">＋ 불러오기</button> <span class="sub">조회 방식이 '필요할 때만'이라 아직 부르지 않았어요</span></div>`;
+    if(skT5) html += moreSec("진료 많은 질병 5"); else {
     const ds = t5 ? [1,2,3,4,5].map(n => String(t5["mfrnIntrsIlnsCdNm"+n] ?? t5["mfrnIntrsIlnsNm"+n] ?? "").trim()).filter(Boolean) : [];
     html += `<div class="dsec"><h4>진료 많은 질병 5${t5?.crtrYm ? ` <span class="sub">(${t5.crtrYm.slice(0,4)}년 ${+t5.crtrYm.slice(4,6)}월 기준${t5.shwSbjtCdNm ? " · 표시과목 " + esc(t5.shwSbjtCdNm) : ""})</span>` : ""}</h4>${ds.length ? `<div>${t5Merge(ds).map(([d, lab, rk]) => { const t = ruleOf(d); return `<span class="chip ${t ? (t.tier === "core" ? "hit" : t.tier) : "unk"}" title="심평원 분류: ${esc(d)}">${esc(lab)}</span>`; }).join(" ")}</div><div class="note">진료량 상위 5개 질병을 <b>가나다순</b>으로 보여 줍니다 (심평원 제공 방식 · 순서는 순위가 아님) · 진한 테두리 = 비대면 만성질환 · 주황 = 조건부 · 흐림 = 비대면 부적합${ds.some(d => /대사증후군/.test(d)) ? "<br>※ 심평원 질병 분류에는 '고혈압'이 따로 없고 '대사증후군'(고혈압·이상지질혈증 등) 묶음으로 집계되는 것으로 보여, 고혈압·당뇨병을 한 묶음으로 표시합니다." : ""}</div>` : `<div class="sub">${it.clCdNm === "의원" ? "자료가 없습니다." : "질병 Top5는 의원만 제공됩니다."}</div>`}</div>`;
+    }
+    if(skDtl) html += moreSec("진료시간"); else {
     const hr = parseHours(dtl);
     html += `<div class="dsec"><h4>진료시간</h4><div class="sub">${hr ? `평일 ${esc(hr.wk || "-")} · 야간진료 ${hr.night}일 · 토요일 ${hr.sat ? "진료" : "휴진"} · 일요일 ${hr.sun ? "진료" : "휴진"}` : "자료 없음 (의료기관별상세정보서비스 승인 필요)"}</div></div>`;
+    }
   }
   html += `<div class="dsec"><h4>주변 분석</h4><div id="nNear"><div class="pempty">주변 기관·약국을 세는 중…</div></div></div>`;
   $("nOut").innerHTML = html; $("nClear").style.display = "";
   if(ph || !BD || BD.it !== it) BD = ph ? null : BD;
   $("nOut").querySelectorAll(".bdck input").forEach(el => el.onchange = () => { const x = BD && BD.items.find(y => y.c === el.dataset.bc); if(x) x.on = el.checked; });
   const bo = $("bdOpen"); if(bo) bo.onclick = bdOpen;
-  nearAnalyze(it);
+  $("nOut").querySelectorAll(".dmore").forEach(b => b.onclick = () => { it._more = true; showDetail(it); });
+  if(QF.near === "auto" || it._nearGo) nearAnalyze(it);
+  else { const r = +$("nR").value; $("nNear").innerHTML = `<button type="button" class="btn" id="nNearGo">📍 주변 병의원·약국 분석 (반경 ${r >= 1000 ? r / 1000 + "km" : r + "m"})</button> <span class="sub">누르면 불러옵니다</span>`;
+    $("nNearGo").onclick = () => { it._nearGo = true; $("nNear").innerHTML = '<div class="pempty">주변 기관·약국을 세는 중…</div>'; nearAnalyze(it); }; }
 }
 async function pagedNear(svc, x, y, r){
-  const out = []; let page = 1, total = 1;
-  while(out.length < total && page <= 20){
-    const j = await api({svc, xPos:x, yPos:y, radius:r, numOfRows:500, pageNo:page});
-    total = j.totalCount; out.push(...j.items); if(!j.items.length) break; page++;
-  }
-  return out;
+  const q = {svc, xPos:x, yPos:y, radius:r, numOfRows:500}, j = await api({...q, pageNo:1}), total = +j.totalCount || 0;
+  if(!j.items.length || total <= 500) return j.items;
+  return pagesPar(j.items, total, 20, async p => (await api({...q, pageNo:p})).items);
 }
 let NEAR_PICK = [];
 function nearListHTML(title, list, cls){
@@ -2082,12 +2513,16 @@ $("tabFav").onclick = e => { e.preventDefault(); showFav(); $("secNear").scrollI
 $("nEmd").oninput = nSync; $("nQ").oninput = nSync;
 document.querySelectorAll("#nEval input").forEach(i => i.onchange = nSync);
 document.querySelectorAll("#nSeg button").forEach(b => b.onclick = () => { NKIND = b.dataset.k; store.set("chronic_nkind", NKIND); nSync(); $("nQ").focus(); });
+$("nQf").onclick = qfOpen; $("qfX").onclick = qfClose; $("qfModal").onclick = e => { if(e.target.id === "qfModal") qfClose(); };
+["qfT5","qfDtl","qfNear","qfCap","qfEv"].forEach(id => $(id).onchange = qfCustom);
+$("qfClr").onclick = () => { if(!confirm("이 기기에 저장된 상세 정보와 평가 등급을 지울까요?")) return; DETC = {}; EVC = {}; API_MEM.clear(); try{ localStorage.removeItem("chronic_detc"); localStorage.removeItem("chronic_evc"); }catch(e){} qfRender(); };
+qfSave();
 $("nTele").onclick = tlOpen; $("tlX").onclick = tlClose; $("tlModal").onclick = e => { if(e.target.id === "tlModal") tlClose(); };
 $("tlFile").onchange = e => { tlUpload(e.target.files[0]); e.target.value = ""; };
 $("tlTpl").onclick = tlTemplate; $("tlExp").onclick = tlExport;
 $("tlDel").onclick = () => { if(!confirm("이 기기에 올린 비대면 명단을 지울까요?\n(공용 파일 data/partners.xlsx가 있으면 그것으로 돌아갑니다)")) return; TL_LOCAL = null; try{ localStorage.removeItem("chronic_tele"); }catch(e){} tlChanged(); tlRender(); };
 $("bdX").onclick = bdClose; $("bdModal").onclick = e => { if(e.target.id === "bdModal") bdClose(); };
-["bdName","bdHead","bdFoot"].forEach(id => $(id).oninput = bdPreview); ["bdSize","bdTheme"].forEach(id => $(id).onchange = bdPreview);
+["bdName","bdHead","bdFoot","bdRibbon"].forEach(id => $(id).oninput = bdPreview); ["bdSize","bdTheme","bdStyle"].forEach(id => $(id).onchange = bdPreview);
 $("bdJpg").onclick = bdJPG; $("bdGif").onclick = bdGIF;
 $("bdMJpg").onclick = () => bdMobile("jpg"); $("bdMGif").onclick = () => bdMobile("gif");
 $("bdPcLink").onclick = e => { e.preventDefault(); document.querySelector(".bdpc").classList.toggle("show"); };
