@@ -855,6 +855,42 @@ function friendly(e) {
   if (AUTH_LOST_RX.test(m)) { authLostCheck(m); return '로그인이 만료되었어요. 다시 로그인해 주세요.'; }
   return m;
 }
+/* 🔒 첨부파일 비공개 저장소(voy-files) — 화면에 들어오는 파일 주소를 자동으로 '임시 열람 주소(6시간)'로 바꿈
+   · DB에는 예전처럼 public 형태 주소가 저장돼 있어도, 경로만 뽑아 로그인 회원 권한으로 서명된 주소를 받아 씀 */
+const SF = {
+  PUB: /\/storage\/v1\/object\/public\/voy-files\//, TTL: 6 * 3600, cache: new Map(), BLANK: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+  path(u) { const m = String(u || '').match(/\/storage\/v1\/object\/(?:public|sign)\/voy-files\/([^?#]+)/); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return m ? m[1] : null; } },
+  fresh(p) { const c = this.cache.get(p); return c && c.exp > Date.now() + 120e3 ? c.url : null; },
+  async sign(paths) {
+    if (LOCAL || !sb) return;
+    paths = [...new Set(paths)].filter(p => p && !this.fresh(p));
+    for (let i = 0; i < paths.length; i += 100) {
+      try {
+        const { data } = await sb.storage.from('voy-files').createSignedUrls(paths.slice(i, i + 100), this.TTL);
+        (data || []).forEach(d => { if (d && d.signedUrl && d.path) this.cache.set(d.path, { url: d.signedUrl, exp: Date.now() + this.TTL * 1000 }); });
+      } catch (e) {}
+    }
+  },
+  async url(u) { const p = this.path(u); if (!p || LOCAL || !sb) return u; if (!this.fresh(p)) await this.sign([p]); return this.fresh(p) || u; },
+  ATTR: ['src', 'href', 'data-src', 'poster'],
+  scan(nodes) {
+    const hits = [];
+    const look = el => { if (el.nodeType !== 1) return; this.ATTR.forEach(a => { const v = el.getAttribute(a); if (v && this.PUB.test(v)) hits.push([el, a, v]); }); };
+    nodes.forEach(n => { if (n.nodeType !== 1) return; look(n); n.querySelectorAll && n.querySelectorAll('[src*="voy-files"],[href*="voy-files"],[data-src*="voy-files"],[poster*="voy-files"]').forEach(look); });
+    if (!hits.length || LOCAL || !sb) return;
+    const todo = [];
+    hits.forEach(([el, a, v]) => { const p = this.path(v), f = p && this.fresh(p); if (f) el.setAttribute(a, f); else { todo.push([el, a, v, p]); if (a === 'src' && el.tagName === 'IMG') el.setAttribute('src', this.BLANK); } });   // 실패 요청 없이 잠깐 빈 그림
+    if (!todo.length) return;
+    this.sign(todo.map(x => x[3])).then(() => todo.forEach(([el, a, v, p]) => { el.setAttribute(a, this.fresh(p) || v); }));
+  },
+  start() {
+    if (this.on || typeof MutationObserver === 'undefined') return; this.on = true;
+    new MutationObserver(ms => { const ns = []; ms.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => ns.push(n)); else ns.push(m.target); }); this.scan(ns); })
+      .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: this.ATTR });
+    if (document.body) this.scan([document.body]);
+  },
+};
+SF.start();
 function must(res) { if (res.error) { if (res.error.code === 'PT401' || /로그인이 만료/.test(res.error.message || '')) setTimeout(() => window.dispatchEvent(new CustomEvent('voy-auth-check')), 0); throw new Error(friendly(res.error)); } return res.data; }   // PT401: 서버가 세션 폐기를 확인 → 다시 로그인
 
 /* 이미지 압축 (긴 변 maxPx, JPEG) — 저장공간·트래픽 절감 */
@@ -4045,7 +4081,7 @@ document.addEventListener('click', async e => {
       if (!list.length) { out.textContent = '색인할 PDF가 없어요 — 모든 PDF가 본문까지 검색됩니다'; t.disabled = false; break; }
       let ok = 0, empty = 0, fail = 0;
       for (let i = 0; i < list.length; i++) { const x = list[i]; out.textContent = `${i + 1} / ${list.length} 처리 중… ${x.title || ''}`;
-        try { const r = await fetch(x.url); if (!r.ok) throw 0; const txt = await pdfExtractText(new Uint8Array(await r.arrayBuffer())); await API.adminSetPdfText(x.id, txt); txt ? ok++ : empty++; } catch (er) { fail++; } }
+        try { const r = await fetch(await SF.url(x.url)); if (!r.ok) throw 0; const txt = await pdfExtractText(new Uint8Array(await r.arrayBuffer())); await API.adminSetPdfText(x.id, txt); txt ? ok++ : empty++; } catch (er) { fail++; } }
       out.innerHTML = `완료 — 본문 검색 가능 <b>${ok}</b>개 · 글자 없는 PDF(스캔·사진) <b>${empty}</b>개${fail ? ` · 실패 <b>${fail}</b>개 (파일이 지워졌거나 열 수 없음 · 다시 누르면 재시도)` : ''}`;
       t.disabled = false; break; }
     case 'ql-save': {

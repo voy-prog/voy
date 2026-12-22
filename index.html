@@ -1549,6 +1549,42 @@ function friendly(e) {
   if (AUTH_LOST_RX.test(m)) { authLostCheck(m); return '로그인이 만료되었어요. 다시 로그인해 주세요.'; }
   return m;
 }
+/* 🔒 첨부파일 비공개 저장소(voy-files) — 화면에 들어오는 파일 주소를 자동으로 '임시 열람 주소(6시간)'로 바꿈
+   · DB에는 예전처럼 public 형태 주소가 저장돼 있어도, 경로만 뽑아 로그인 회원 권한으로 서명된 주소를 받아 씀 */
+const SF = {
+  PUB: /\/storage\/v1\/object\/public\/voy-files\//, TTL: 6 * 3600, cache: new Map(), BLANK: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+  path(u) { const m = String(u || '').match(/\/storage\/v1\/object\/(?:public|sign)\/voy-files\/([^?#]+)/); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return m ? m[1] : null; } },
+  fresh(p) { const c = this.cache.get(p); return c && c.exp > Date.now() + 120e3 ? c.url : null; },
+  async sign(paths) {
+    if (LOCAL || !sb) return;
+    paths = [...new Set(paths)].filter(p => p && !this.fresh(p));
+    for (let i = 0; i < paths.length; i += 100) {
+      try {
+        const { data } = await sb.storage.from('voy-files').createSignedUrls(paths.slice(i, i + 100), this.TTL);
+        (data || []).forEach(d => { if (d && d.signedUrl && d.path) this.cache.set(d.path, { url: d.signedUrl, exp: Date.now() + this.TTL * 1000 }); });
+      } catch (e) {}
+    }
+  },
+  async url(u) { const p = this.path(u); if (!p || LOCAL || !sb) return u; if (!this.fresh(p)) await this.sign([p]); return this.fresh(p) || u; },
+  ATTR: ['src', 'href', 'data-src', 'poster'],
+  scan(nodes) {
+    const hits = [];
+    const look = el => { if (el.nodeType !== 1) return; this.ATTR.forEach(a => { const v = el.getAttribute(a); if (v && this.PUB.test(v)) hits.push([el, a, v]); }); };
+    nodes.forEach(n => { if (n.nodeType !== 1) return; look(n); n.querySelectorAll && n.querySelectorAll('[src*="voy-files"],[href*="voy-files"],[data-src*="voy-files"],[poster*="voy-files"]').forEach(look); });
+    if (!hits.length || LOCAL || !sb) return;
+    const todo = [];
+    hits.forEach(([el, a, v]) => { const p = this.path(v), f = p && this.fresh(p); if (f) el.setAttribute(a, f); else { todo.push([el, a, v, p]); if (a === 'src' && el.tagName === 'IMG') el.setAttribute('src', this.BLANK); } });   // 실패 요청 없이 잠깐 빈 그림
+    if (!todo.length) return;
+    this.sign(todo.map(x => x[3])).then(() => todo.forEach(([el, a, v, p]) => { el.setAttribute(a, this.fresh(p) || v); }));
+  },
+  start() {
+    if (this.on || typeof MutationObserver === 'undefined') return; this.on = true;
+    new MutationObserver(ms => { const ns = []; ms.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => ns.push(n)); else ns.push(m.target); }); this.scan(ns); })
+      .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: this.ATTR });
+    if (document.body) this.scan([document.body]);
+  },
+};
+SF.start();
 function must(res) { if (res.error) { if (res.error.code === 'PT401' || /로그인이 만료/.test(res.error.message || '')) setTimeout(() => window.dispatchEvent(new CustomEvent('voy-auth-check')), 0); throw new Error(friendly(res.error)); } return res.data; }   // PT401: 서버가 세션 폐기를 확인 → 다시 로그인
 
 /* 이미지 압축 (긴 변 maxPx, JPEG) — 저장공간·트래픽 절감 */
@@ -4148,7 +4184,7 @@ function pdfAttHTML(p) {
 const PDFBUF = {};   // 방금 받은 PDF 바이트 (보여주기·다운로드·자료함에서 다시 받지 않도록, 최근 3개)
 async function pdfBytes(url) {
   if (PDFBUF[url]) return PDFBUF[url];
-  const r = await fetch(url); if (!r.ok) throw new Error('파일을 받지 못했어요');
+  const r = await fetch(await SF.url(url)); if (!r.ok) throw new Error('파일을 받지 못했어요');
   const b = await r.blob(), ks = Object.keys(PDFBUF); if (ks.length >= 3) delete PDFBUF[ks[0]];
   return PDFBUF[url] = b;
 }
@@ -4159,7 +4195,7 @@ function saveBlob(blob, name) {
 async function pdfDownload(btn, url, name) {
   btn && btn.classList.add('busy');
   try { saveBlob(await pdfBytes(url), name); toast('PDF를 저장했어요 — 다운로드 폴더(또는 파일 앱)에 있어요'); }
-  catch (e) { window.open(url, '_blank', 'noopener'); toast('새 창에서 열렸어요 — 공유·저장 버튼으로 저장해 주세요'); }
+  catch (e) { window.open(await SF.url(url), '_blank', 'noopener'); toast('새 창에서 열렸어요 — 공유·저장 버튼으로 저장해 주세요'); }
   btn && btn.classList.remove('busy');
 }
 /* 📦 Digital Hub(이 기기 안)에 PDF 담기 — 파일은 IndexedDB, 목록은 기기 저장소 (서버에는 아무것도 남지 않음) */
@@ -4319,7 +4355,7 @@ const inkIsLine = k => /^m/.test(k) || !!(DRAW_TOOLS.find(t => t.k === k) || {})
 function openImageEditor(src) {
   return new Promise(async resolve => {
     const img = new Image(); let ou = null;
-    if (src instanceof Blob) { ou = URL.createObjectURL(src); img.src = ou; } else { img.crossOrigin = 'anonymous'; img.src = src; }
+    if (src instanceof Blob) { ou = URL.createObjectURL(src); img.src = ou; } else { img.crossOrigin = 'anonymous'; img.src = await SF.url(src); }
     try { await img.decode(); } catch (e) { if (ou) URL.revokeObjectURL(ou); toast('사진을 열 수 없어요', 'err'); return resolve(null); }
     let base = document.createElement('canvas');
     { const sc = Math.min(1, 2560 / Math.max(img.naturalWidth, img.naturalHeight)); base.width = Math.round(img.naturalWidth * sc); base.height = Math.round(img.naturalHeight * sc);
@@ -5593,7 +5629,7 @@ document.addEventListener('click', async e => {
         <div class="modal-body" style="padding-top:8px"><p class="bx-view">📄 ${esc(x.name || '')} · ${fmtSize(x.size || 0)}<br><small class="muted">이 기기에만 저장된 파일이에요 (백업 파일에는 들어가지 않아요)</small></p></div>` : `${x.type !== 'memo' ? `<button class="btn" data-close data-act="box-go" data-id="${x.id}">열기</button>` : ''}<button class="btn" data-close data-act="box-copy" data-id="${x.id}">${x.type === 'memo' ? '내용 복사' : '복사'}</button>${x.type === 'memo' ? `<button class="btn" data-close data-act="box-copyall" data-id="${x.id}">전체 복사</button>` : ''}<button class="btn" data-close data-act="box-edit" data-id="${x.id}">수정</button><button class="btn danger" data-close data-act="box-del" data-id="${x.id}">삭제</button></div>
         <div class="modal-body" style="padding-top:8px"><p class="bx-view">${x.type === 'memo' ? linkify(x.text || '') : esc(x.url)}</p><div id="bxViewImgs"></div></div>`}`);
       if ((x.imgs || []).length) boxImgsHTML(x.imgs, 'bx-imgs big').then(h => { const el = document.getElementById('bxViewImgs'); if (el) el.innerHTML = h; }); break; }
-    case 'box-go': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (x) window.open(x.url, '_blank', 'noopener'); break; }
+    case 'box-go': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (x) { const w = window.open('about:blank', '_blank'); SF.url(x.url).then(u => { if (w) { w.opener = null; w.location = u; } }); } break; }
     case 'box-copy': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (!x) break; try { await navigator.clipboard.writeText(x.type === 'memo' ? x.text : x.url); toast('복사했어요'); } catch (er) { prompt('복사하세요', x.type === 'memo' ? x.text : x.url); } break; }
     case 'box-copyall': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (!x) break; const all = `${x.title}\n\n${x.text || ''}`; try { await navigator.clipboard.writeText(all); toast('제목과 내용을 모두 복사했어요'); } catch (er) { prompt('복사하세요', all); } break; }
     case 'box-edit': { const x = MY.load().box.find(y => y.id === t.dataset.id); if (x) setTimeout(() => boxForm(x), 50); break; }
