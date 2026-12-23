@@ -1683,12 +1683,13 @@ async function teamLoad(){
   if(a.expired){ TEAM.state = "expired"; tlChanged(); return; }
   TEAM.state = "loading";
   try{
-    const [rows, me] = await Promise.all([
-      voyRest("/rest/v1/tele_hospitals?select=name,subj,sido,sggu,emd,addr,ykiho,platform,memo,updated_at&order=id&limit=20000"),
+    const [res, me] = await Promise.all([
+      voyRest("/rest/v1/rpc/tele_list", {method: "POST", body: "{}"}),
       voyRest(`/rest/v1/profiles?select=role&id=eq.${a.uid}`).catch(() => [])
     ]);
-    TEAM.list = (rows || []).map(r => ({name: r.name, subj: r.subj || "", sido: r.sido || "", sggu: r.sggu || "", emd: r.emd || "", addr: r.addr || "", ykiho: r.ykiho || "", platform: r.platform || "", memo: r.memo || ""}));
-    TEAM.at = (rows || []).reduce((m, r) => r.updated_at > m ? r.updated_at : m, "") || null;
+    const rows = (res && res.rows) || [];
+    TEAM.list = rows.map(r => ({name: r[0] || "", subj: r[1] || "", sido: r[2] || "", sggu: r[3] || "", emd: r[4] || "", addr: r[5] || "", ykiho: r[6] || "", platform: r[7] || "", memo: ""})).filter(p => p.name);
+    TEAM.at = (res && res.at) || null;
     TEAM.super = !!(me && me[0] && me[0].role === "super"); TEAM.state = "ok";
   }catch(e){ TEAM.state = e.code === "expired" ? "expired" : "error"; TEAM.msg = e.message; }
   tlChanged();
@@ -1699,8 +1700,16 @@ async function teamUpload(file){
     const list = parsePartners(await readSheet(file)).map(p => ({name: p.name, subj: p.subj, sido: p.sido, sggu: p.sggu, emd: p.emd, addr: p.addr, ykiho: p.ykiho, platform: p.platform, memo: p.memo}));
     if(!list.length){ alert("명단을 찾지 못했습니다. 첫 줄(제목 행)에 '병원명' 또는 '기관명' 칸이 있어야 합니다."); return; }
     if(!confirm(`팀 공용 명단을 이 파일(${list.length.toLocaleString()}곳)로 바꿉니다.\nVOY에 로그인한 회원 모두에게 보이게 됩니다.\n(담당자 칸은 올리지 않습니다)\n\n계속할까요?`)) return;
-    const n = await voyRest("/rest/v1/rpc/tele_replace", {method: "POST", body: JSON.stringify({rows_: list})});
-    alert(`팀 공용 명단을 ${(+n || 0).toLocaleString()}곳으로 바꿨습니다.`);
+    const CH = 5000, tot = Math.ceil(list.length / CH); let n = 0;
+    $("tlTeam").innerHTML = `☁ 팀 공용 명단 올리는 중… 0 / ${list.length.toLocaleString()}곳`;
+    for(let i = 0; i < tot; i++){
+      const part = list.slice(i * CH, (i + 1) * CH);
+      let ok = false, err = null;
+      for(let t = 0; t < 3 && !ok; t++){ try{ n += +(await voyRest("/rest/v1/rpc/tele_replace", {method: "POST", body: JSON.stringify({rows_: part, reset_: i === 0})})) || 0; ok = true; }catch(e){ err = e; if(e.code === "nologin" || e.code === "expired") break; await new Promise(r => setTimeout(r, 800)); } }
+      if(!ok){ err.message = `${(i * CH).toLocaleString()}곳까지 올린 뒤 멈췄습니다 (${err.message}). 같은 파일로 다시 올리면 처음부터 다시 올립니다`; throw err; }
+      $("tlTeam").innerHTML = `☁ 팀 공용 명단 올리는 중… ${n.toLocaleString()} / ${list.length.toLocaleString()}곳`;
+    }
+    alert(`팀 공용 명단을 ${n.toLocaleString()}곳으로 바꿨습니다.`);
     await teamLoad(); tlRender();
   }catch(e){ alert(e.code === "nologin" || e.code === "expired" ? "VOY 로그인 정보가 없거나 만료됐습니다. VOY 앱을 한 번 열었다가 다시 시도해 주세요." : "팀 명단을 올리지 못했습니다: " + e.message); }
 }
