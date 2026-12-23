@@ -401,6 +401,19 @@ tr.hema td.when{border-left-color:var(--hema)} tr.obgyn td.when{border-left-colo
 @media (max-width:760px){tr.basic td.when::before{background:var(--basic)}}
 @media print{.pe.basic{border-color:var(--basic);background:var(--basic-bg)}}
 .yh{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0B6E4F;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+
+/* ---------- Mobile zoom emphasis (yhdbt style) ---------- */
+@keyframes socPop{0%{transform:scale(1)}22%{transform:scale(var(--fx-s,1.4))}62%{transform:scale(var(--fx-s,1.4))}100%{transform:scale(1)}}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  .fx-pop{display:inline-block;transform-origin:left center;animation:socPop 1s cubic-bezier(.3,.7,.3,1) both;will-change:transform}
+  #pageTitle.fx-pop{--fx-s:1.18}
+  .venue.fx-pop,.fx-venue.fx-pop{--fx-s:1.4}
+}
+@media (max-width:760px){
+  .venue.hotel,.fx-venue.hotel{color:var(--today);font-weight:700;background:linear-gradient(transparent 62%,var(--part-bg) 62%);border-radius:2px}
+  .fx-venue{display:inline-block}
+}
+@media print{.fx-pop{animation:none!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -422,9 +435,9 @@ tr.hema td.when{border-left-color:var(--hema)} tr.obgyn td.when{border-left-colo
 
 <header class="top">
   <div>
-    <div class="titlerow"><h1 id="pageTitle">2026 국내·해외 주요 학술대회 연간 캘린더</h1><a class="yearbtn" id="yearBtn" href="?y=2027">2027 미리보기<span aria-hidden="true">→</span></a></div>
+    <div class="titlerow"><h1 id="pageTitle">2026 국내·해외 주요 학술대회 연간 캘린더</h1><a class="yearbtn" id="yearBtn" href="?y=2027">2027 연간 미리보기<span aria-hidden="true">→</span></a></div>
     <p class="lede" id="lede">내과계(순환기·내분비·신경과·신장·소화기·간·항암·혈액·류마티스)와 이비인후과·소아청소년과·정형외과·외과·흉부외과·대장항문·산부인과·피부과, 기초·진단의학(병리·핵의학·생리·의용생체)의 국내 학회와 해외 주요 학회를 한 화면에 모았습니다. 유한양행 사옥에서 열리는 행사는 별도 표시했습니다. 연간 보드의 일정을 누르면 아래 표의 해당 행으로 이동합니다.</p>
-    <div class="updated" id="updated"><span>최종 업데이트 <b id="updDate">2026.12.01</b></span><span aria-hidden="true">·</span><span>매월 공식 사이트 대조 점검</span></div>
+    <div class="updated" id="updated"><span>최종 업데이트 <b id="updDate">2026.12.23</b></span><span aria-hidden="true">·</span><span>매월 공식 사이트 대조 점검</span></div>
   </div>
   <div class="stats" id="stats"></div>
 </header>
@@ -472,13 +485,12 @@ tr.hema td.when{border-left-color:var(--hema)} tr.obgyn td.when{border-left-colo
 
 <div class="lower">
   <section class="panel" id="panelRemain">
-    <h3>남은 일정에서 먼저 볼 것 (12/1 기준)</h3>
+    <h3>2026년 일정 마감 · 2027년 초 먼저 볼 것 (12/23 기준)</h3>
     <ul>
-      <li><b>이번 주 12/2–6 · 심장:</b> LEFT MAIN SUMMIT(12/2–4, 소피텔 앰배서더 · 라이브 시술 13건), 코리아 에크모 심포지엄(12/5, 고대 안암병원), 한국심초음파학회 KSE 2026(12/5–6, 그랜드 워커힐)이 이어집니다. 에크모 심포지엄과 KSE는 같은 날(12/5) 열립니다.</li>
-      <li><b>이번 주 그 밖:</b> 근골격종양학회 추계(12/4), 항문질환연구회 집담회(12/6, 유한양행 본사 4층 강당).</li>
-      <li><b>12월 둘째 주 이후:</b> KOREADERMA(12/11–13), 대한혈관학회 동계·PH Academy 2026(12/12), 해외 ASH(12/12–15), 간암학회 STC(12/18), 심근경색학회 동계(12/18–19).</li>
-      <li><b>마감 임박:</b> PH Academy 사전등록 12/10, ICKSH 2027 초록 12/11.</li>
-      <li><b>2027 상반기 해외:</b> AAAAI(2/19–22), SCCM(3/14–16), JCS·APSC(3/26–28), IDF(4/10–12, 싱가포르), ATS(5/14–19), NLA(6/17–20) 등 Tier별 일정은 '2027 상반기 미리보기'에서 확인하세요.</li>
+      <li><b>2026년 행사는 모두 끝났습니다.</b> 상단 <b>'2027 연간 미리보기'</b>에서 2027년 1~12월 일정(국내 24건 · 해외 85건)을 볼 수 있습니다.</li>
+      <li><b>1~2월:</b> 대장항문학회 IBD·복강경 집담회(1/15), 해외 STS(1/28–31), ISC(2/10–12), AAAAI(2/19–22), KSN-BRC(2/27–28, 가톨릭대 성의회관).</li>
+      <li><b>3월:</b> ECCO·AAOS·ATTD(3/3–6), 간학회 춘계 STS(3/13), SCCM(3/14–16), HBP Surgery Week(3/18–20), ICKSH(3/26–27), JCS·APSC(3/26–28).</li>
+      <li><b>초록 마감 임박:</b> KCR 2027 12/28, HBP Surgery Week 1/8, AAIC 2027 1/18, ERS 2/4, Liver Week·APSDA×KSN 2/24, ESC 3/1.</li>
 </ul>
   </section>
   <section class="panel wide" id="tierPanel">
@@ -502,16 +514,17 @@ tr.hema td.when{border-left-color:var(--hema)} tr.obgyn td.when{border-left-colo
 </div>
 
 <section class="upd" id="updates" aria-labelledby="updTitle">
-  <div class="upd-head"><h3 id="updTitle">업데이트 안내</h3><span class="upd-date">2026.12.01 반영</span></div>
-  <p class="upd-intro">해외 학회를 <b>Tier 1·2·3 선정 기준</b>으로 다시 정리하고, 기준에 맞는데 빠져 있던 학회를 학회 공식 사이트와 공식 일정표 기준으로 채웠습니다. 2026년 30건, 2027 상반기 13건을 더했고, 해외 행사에는 모두 Tier 표시를 붙였습니다.</p>
+  <div class="upd-head"><h3 id="updTitle">업데이트 안내</h3><span class="upd-date">2026.12.23 반영</span></div>
+  <p class="upd-intro">2027 미리보기를 <b>1~12월 연간 캘린더</b>로 넓혔습니다. 지금까지의 검색 기준(국내 검색 대상 학회 + 해외 Tier 1·2·3)을 그대로 적용해 2027년 행사 49건을 새로 넣었고, 2027년은 모두 109건(국내 24 · 해외 85)입니다.</p>
   <ul class="upd-list">
-    <li><span class="utag add">Tier 1</span><span><b>그동안 비어 있던 분야:</b> 호흡기(ATS·ERS), 알레르기(AAAAI·EAACI), 중환자(SCCM·ESICM), 노인(AGS), 산부인과(ACOG), 소아감염(ESPID), 치매(AAIC), 혈전지혈(ISTH), 골대사(ASBMR), 비만(ObesityWeek), 심초음파(ASE), 척추(NASS), 족부(AOFAS), 피부(AAD 2026)</span></li>
-    <li><span class="utag add">Tier 2</span><span><b>세부·아시아 학회:</b> EHRA 2026, NLA(2026·2027), 일본순환기학회 JCS(2026·2027), 일본당뇨병학회·AASD 2026, 일본간장학회(2026·2027), 일본소화기병학회, 일본고혈압학회, 일본동맥경화학회, 일본호흡기학회(2026·2027)</span></li>
-    <li><span class="utag add">Tier 3</span><span><b>국제·격년 학회:</b> ICE 2026(교토), 세계심장학회 WCC 2026(리우), 국제고혈압학회 ISH 2026(두바이), 세계통증학회 IASP 2026(방콕), IDF 2027(싱가포르)</span></li>
-    <li><span class="utag chg">변경</span><span>IDF 2027 개최지가 카타르 도하에서 <b>싱가포르</b>로 바뀐 것을 반영했습니다. 국제고혈압학회(ISH)는 2026년부터 매년 열립니다.</span></li>
-    <li><span class="utag wait">주의</span><span>ESPID 2026, JAS 2026, AAAAI·ATS·ACOG·ASCRS 2027은 2차 출처 기준이라 '일부 확인'입니다. 일본신장학회는 2026년 WCN(요코하마)과 연계 개최되어 따로 넣지 않았습니다.</span></li>
+    <li><span class="utag add">2027</span><span><b>국내 하반기 확정:</b> APSDA×KSN(7/1–4, 코엑스), KSGE Days(9/10–11), A-PHPBA(9/22–25, 벡스코), APCM-ISPD(10/1–3, 벡스코), KSC 2027(10/14–16), KDDW 2027(11/18–20)</span></li>
+    <li><span class="utag add">2027</span><span><b>국내 상반기 추가:</b> KSN-BRC, 간학회 춘계 STS, HBP Surgery Week, AAIC IC-KDA(치매학회 공동), TCTAP, KAPARD-APAPARI, KCR, Liver Week(6/3–5)</span></li>
+    <li><span class="utag add">2027</span><span><b>해외 하반기 31건:</b> ESC·EASD·ESMO·ERS·UEG Week·TCT·ASN·AHA·AASLD·ASH·ACR·EADV·JDDW·APDW 등, Tier 3 ISA 2027(칠레)</span></li>
+    <li><span class="utag chg">변경</span><span>ACC.27은 WCC 공동 개최로 공식 확인. JAS 2026 장소(도쿄 게이오플라자호텔)를 확인해 '공식 확인'으로 바꿨습니다.</span></li>
+    <li><span class="utag wait">주의</span><span>2027 국내 학회 상당수는 아직 일정 공지 전입니다. 2027 미리보기 하단에 '아직 날짜가 발표되지 않은 주요 학회'를 예년 시기별로 정리했습니다.</span></li>
   </ul>
   <details><summary>이전 업데이트</summary>
+    <p>2026.12.01 — 해외 학회 Tier 1·2·3 선정 기준 도입, 2026년 30건·2027 상반기 13건 추가(ATS·ERS·AAAAI·SCCM·JCS·JDS·ICE·WCC·ISH·IASP·IDF 등), 해외 행사에 Tier 표시.</p>
     <p>2026.11.26 — 남은 일정 재점검(변동 없음), 코리아 에크모 심포지엄(12/5)·PH Academy 2026(12/12)·중환자의학회 2027 정기학술대회 추가, IMCVP·LEFT MAIN SUMMIT 내용 보강.</p>
     <p>2026.11.18 — 심장·신장·소화기·내분비·당뇨·지질 분야 정밀 점검: 국내 16건·해외 24건 추가, IMCVP 주최·SoLA·고혈압학회 춘계 장소·ICHNO 일정 등 5건 정정, WCN 2027 개최지 변경 반영.</p>
     <p>2026.11.11 — 정형외과의사회 추계 장소 확정, 노년근골격·정형외과초음파·근골격종양 추계와 의협 종합학술대회 추가, 족부족관절 추계 출처 차이 안내.</p>
@@ -524,27 +537,30 @@ tr.hema td.when{border-left-color:var(--hema)} tr.obgyn td.when{border-left-colo
 </section>
 
 <section class="upd p27" id="p27" hidden aria-labelledby="p27Title">
-  <div class="upd-head"><h3 id="p27Title">2027 미리보기 안내</h3><span class="upd-date">2026.11.18 기준</span></div>
-  <p class="upd-intro">2026 캘린더와 같은 방식(학회 공식 사이트 → 대한의학회 일정표 → 의학 전문 매체 순)으로 찾았고, 날짜와 장소가 발표된 행사만 달력에 넣었습니다. 2027년 1~6월은 아직 공지 전인 학회가 많아 매월 점검 때 계속 채워집니다.</p>
+  <div class="upd-head"><h3 id="p27Title">2027 연간 미리보기 안내</h3><span class="upd-date">2026.12.23 기준</span></div>
+  <p class="upd-intro">2026 캘린더와 같은 방식(학회 공식 사이트 → 대한의학회 일정표 → 의학 전문 매체 순)과 해외 학회 Tier 1·2·3 기준으로 1~12월을 모두 찾았습니다. 날짜가 발표된 행사만 달력에 넣었고, 공식 사이트 외 출처로만 확인된 일정은 '일부 확인'으로 표시했습니다.</p>
   <ul class="upd-list">
-    <li><span class="utag add">국내</span><span><b>확정 8건:</b> ICKSH(3월), 대장항문학회(4/3–5, 제주), SICEM(4/8–10), 춘계심혈관통합(4/16–17, 벡스코), 이비인후과 춘계(4/16–18), GBCC(4/22–24), 당뇨병학회 춘계(5/27–29, 제주) 등</span></li>
-    <li><span class="utag add">해외</span><span><b>확정 38건:</b> STS·ISC·ATTD·ECCO·AAOS·USCAP·AAD·WCN·APASL·APS Summit·AACR·COSM·ACC·EHRA·ESC Prevention·ESGE·PAS·AAN·AATS·ECE·HRS·DDW·EuroPCR·ECO·ESOC·EFORT·ESC HF·EAS·ERA·ASCO·SNMMI·ENDO·EULAR·EHA·ESH·EAN·EASL·ADA</span></li>
-    <li><span class="utag wait">주의</span><span><b>ICKSH 2027</b>은 공식 사이트 카운트다운 기준 개막일(3/26)만 확인되어 '일부 확인'입니다. <b>ACC.27</b>·<b>ECO 2027</b>도 공식 사이트 외 출처 기준입니다.</span></li>
+    <li><span class="utag add">국내</span><span><b>확정 24건</b> (해외 학회 국내 개최 10건 포함) — 상반기: HBP Surgery Week(3/18–20), ICKSH(3/26–27), 대장항문(4/3–5), SICEM(4/8–10), 춘계심혈관통합(4/16–17, 벡스코), AAIC IC-KDA(4/16–17), TCTAP(4/20–23), KAPARD-APAPARI(4/21–23), GBCC(4/22–24), KCR(5/19–21), 당뇨병 춘계(5/27–29), Liver Week(6/3–5) 등</span></li>
+    <li><span class="utag add">국내</span><span>하반기: <b>APSDA×KSN 2027</b>(7/1–4, 코엑스 · 신장·심장·당뇨 CKM 공동 세션), KSGE Days(9/10–11), A-PHPBA(9/22–25, 벡스코), APCM-ISPD(10/1–3, 벡스코), <b>KSC 2027</b>(10/14–16, 그랜드 워커힐), <b>KDDW 2027</b>(11/18–20, 그랜드 워커힐)</span></li>
+    <li><span class="utag add">해외</span><span><b>확정 85건</b> — 하반기 주요: ESC(8/27–30, 밀라노), EASD(9/21–24, 부다페스트), ESMO(9/17–21), ERS(9/11–14), UEG Week(10/16–19), TCT(10/18–21), ASN Kidney Week(10/27–31), AHA(11/5–8, 보스턴), AASLD(11/12–16), ASH(12/4–7)</span></li>
+    <li><span class="utag chg">변경</span><span><b>ACC.27</b>은 세계심장학회(WCC)와 공동 개최(4/10–12, 휴스턴)로 공식 확인되어 '공식 확인'으로 바꿨습니다. IDF 2027은 개최지가 싱가포르로 바뀌었습니다.</span></li>
+    <li><span class="utag wait">주의</span><span>ESMO·WCLC·ASH·ECP·EMBC 2027과 TCTAP 2027, ICKSH 2027, 간학회 춘계 STS·간질환 연수강좌(장소 미정), KSGE Days(장소 미정)는 '일부 확인'입니다.</span></li>
   </ul>
-  <h3 style="margin:16px 0 0;font-size:14px">아직 날짜가 발표되지 않은 주요 국내 학회</h3>
+  <h3 style="margin:16px 0 0;font-size:14px">아직 날짜가 발표되지 않은 주요 학회 (예년 시기 기준)</h3>
   <table>
-    <thead><tr><th>예년 시기</th><th>학회 (2026년 개최 참고)</th></tr></thead>
+    <thead><tr><th>예년 시기</th><th>국내 학회 (2026년 개최 참고)</th></tr></thead>
     <tbody>
-      <tr><td class="m">3월</td><td>간학회 춘계 STS, 심뇌혈관질환예방학회 춘계, 정형외과의사회 춘계</td></tr>
-      <tr><td class="m">4월</td><td>내과학회 춘계, 신경과학회 춘계, 치매학회 춘계, 뇌졸중학회 춘계, KMDS 춘계, SoLA(지질·동맥경화), 소아청소년과학회 춘계, 정형외과학회 춘계, 산부인과 통합학술대회, 소아혈액종양 춘계, 간학회 지방간연구회 집담회(유한양행 본사)</td></tr>
-      <tr><td class="m">5월</td><td>KCR(류마티스), KSMO 춘계, 고혈압학회 춘계, 외과학회 춘계, ICKKS(슬관절), 레이저피부모발학회 춘계</td></tr>
-      <tr><td class="m">6월</td><td>The Liver Week, KSN(신장학회), 폐암학회 춘계, 대한암학회, SSBH(골대사)</td></tr>
+      <tr><td class="m">3~4월</td><td>심뇌혈관질환예방학회 춘계, 정형외과의사회 춘계, SoLA(지질·동맥경화), 내과학회 춘계, 신경과학회 춘계, 치매학회 춘계, 뇌졸중학회 춘계, KMDS 춘계, 소아청소년과학회 춘계, 정형외과학회 춘계, 산부인과 통합학술대회, 소아혈액종양 춘계, HUG 2027(상부위장관·헬리코박터, 창립 30주년)</td></tr>
+      <tr><td class="m">5~6월</td><td>고혈압학회 춘계, KSMO 춘계, 외과학회 춘계, ICKKS(슬관절), 폐암학회 춘계, 대한암학회, SSBH(골대사), IDEN 2027(서울), KHRS(부정맥)</td></tr>
+      <tr><td class="m">9~10월</td><td>ICOMES(비만), ICoLA(지질), KSMO, HF Seoul(심부전), KINGCA WEEK, ICDM(당뇨병), 내과학회·가정의학회 추계, 내분비학회 추계, 정형외과학회 국제학술대회, 이비인후과 종합학술대회</td></tr>
+      <tr><td class="m">11~12월</td><td>Hypertension Seoul(고혈압 추계), 치매·두통학회 추계, 혈액학회 추계, 노인병학회 추계, KOREADERMA, KSE(심초음파), 심근경색학회 동계</td></tr>
     </tbody>
   </table>
+  <p class="upd-intro" style="margin-top:10px">해외: 일본당뇨병학회·일본소화기병학회·일본고혈압학회·일본동맥경화학회 2027, EANM'27, ESCP 2027은 아직 날짜가 공개되지 않았습니다. ICE·IASP는 격년 개최로 2027년에는 열리지 않습니다.</p>
 </section>
 
 <div class="footrow">
-  <div class="footwrap"><p class="foot">학회 공식 사이트, 대한의학회 학술대회 일정(<a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener noreferrer">kams.or.kr</a>), 대한신경과학회 국내외행사일정(<a href="https://renew.neuro.or.kr/kr/board_list/do-schedule?year=2026" target="_blank" rel="noopener noreferrer">neuro.or.kr</a>), 대한정형외과학회 연간 일정(<a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener noreferrer">koa.or.kr</a>), 대한소아청소년과학회 주요학술행사(<a href="https://pediatrics.or.kr/calendar/" target="_blank" rel="noopener noreferrer">pediatrics.or.kr</a>), 대한당뇨병학회 학술행사(<a href="https://www.diabetes.or.kr/bbs/?code=schedule" target="_blank" rel="noopener noreferrer">diabetes.or.kr</a>), 대한대장항문학회 행사일정(<a href="https://www.colon.or.kr/event_schedule/index.kin?gubun=1&tabs=3" target="_blank" rel="noopener noreferrer">colon.or.kr</a>), 의학 전문지(메디포뉴스·메디파나뉴스·데일리메디·메디칼타임즈·메디팜헬스) 보도를 근거로 <span id="updFoot">2026년 12월 1일</span> 기준으로 정리했습니다. 해외 학회 날짜는 현지 날짜입니다. 후원·출장 계약 전에는 각 학회 사무국에 최종 확인하세요.</p>
+  <div class="footwrap"><p class="foot">학회 공식 사이트, 대한의학회 학술대회 일정(<a href="https://www.kams.or.kr/bbs/?code=ws" target="_blank" rel="noopener noreferrer">kams.or.kr</a>), 대한신경과학회 국내외행사일정(<a href="https://renew.neuro.or.kr/kr/board_list/do-schedule?year=2026" target="_blank" rel="noopener noreferrer">neuro.or.kr</a>), 대한정형외과학회 연간 일정(<a href="https://www.koa.or.kr/schedule/" target="_blank" rel="noopener noreferrer">koa.or.kr</a>), 대한소아청소년과학회 주요학술행사(<a href="https://pediatrics.or.kr/calendar/" target="_blank" rel="noopener noreferrer">pediatrics.or.kr</a>), 대한당뇨병학회 학술행사(<a href="https://www.diabetes.or.kr/bbs/?code=schedule" target="_blank" rel="noopener noreferrer">diabetes.or.kr</a>), 대한대장항문학회 행사일정(<a href="https://www.colon.or.kr/event_schedule/index.kin?gubun=1&tabs=3" target="_blank" rel="noopener noreferrer">colon.or.kr</a>), 의학 전문지(메디포뉴스·메디파나뉴스·데일리메디·메디칼타임즈·메디팜헬스) 보도를 근거로 <span id="updFoot">2026년 12월 23일</span> 기준으로 정리했습니다. 해외 학회 날짜는 현지 날짜입니다. 후원·출장 계약 전에는 각 학회 사무국에 최종 확인하세요.</p>
   <details class="soclist" id="socList"><summary>검색 대상 학회 보기 <span id="socCount"></span></summary><div id="socBody"></div></details></div>
   <div class="visits" id="visits" hidden aria-label="방문자 수">
     <span id="vWrapToday" title="오늘 방문자 (한국시간 기준)"><b>V</b><span id="vToday">–</span></span>
@@ -842,7 +858,7 @@ const EVENTS_2026 = [
   {id:1630,r:"intl",cat:"etc",soc:"유럽알레르기임상면역학회 (EAACI)",ev:"EAACI Congress 2026",short:"EAACI 2026",s:"2026-06-12",e:"2026-06-15",time:"현지 기준",venue:"튀르키예 이스탄불",vd:"Istanbul Congress Center",credit:"해외 학회",notes:["대한천식알레르기학회 대응 학회"],v:"ok",tier:1,links:[["EAACI 2026", "https://eaaci.org/events_congress/eaaci-congress-2026/"]]},
   {id:1631,r:"intl",cat:"gi",soc:"일본간장학회 (JSH)",ev:"第62回 日本肝臓学会総会",short:"JSH 2026",s:"2026-06-18",e:"2026-06-19",time:"현지 기준",venue:"일본 니가타",vd:"朱鷺メッセ · 호텔 닛코 니가타",credit:"해외 학회",notes:["아시아 대표 간 학회"],v:"ok",tier:2,links:[["후지필름 학회 안내", "https://www.fujifilm.com/jp/ja/healthcare/events/14581"]]},
   {id:1632,r:"intl",cat:"cardio",soc:"미국심초음파학회 (ASE)",ev:"ASE 2026 Scientific Sessions",short:"ASE 2026",s:"2026-06-26",e:"2026-06-28",time:"현지 기준",venue:"미국 오로라 (콜로라도)",vd:"Gaylord Rockies Resort",credit:"해외 학회",notes:["한국심초음파학회 대응 학회 · 제37회"],v:"ok",tier:1,links:[["ASE 2026 교육행사 일정", "https://www.asecho.org/news/ase-2026-education-events/"]]},
-  {id:1633,r:"intl",cat:"cardio",soc:"일본동맥경화학회 (JAS)",ev:"The 58th Annual Scientific Meeting of the Japan Atherosclerosis Society (JAS2026)",short:"JAS 2026",s:"2026-07-04",e:"2026-07-05",time:"현지 기준",venue:"일본 (장소 확인 필요)",vd:"",credit:"해외 학회",notes:["아시아 대표 지질·동맥경화 학회"],fix:"개최 도시·장소는 공식 사이트 재확인 필요",v:"partial",tier:2,links:[["JAS2026 안내", "https://jas2026.umin.jp/en/guide.html"]]},
+  {id:1633,r:"intl",cat:"cardio",soc:"일본동맥경화학회 (JAS)",ev:"The 58th Annual Scientific Meeting of the Japan Atherosclerosis Society (JAS2026)",short:"JAS 2026",s:"2026-07-04",e:"2026-07-05",time:"현지 기준",venue:"일본 도쿄",vd:"게이오플라자호텔 신주쿠",credit:"해외 학회",notes:["아시아 대표 지질·동맥경화 학회"],v:"ok",tier:2,links:[["JAS2026 안내", "https://jas2026.umin.jp/en/guide.html"]]},
   {id:1634,r:"intl",cat:"hema",soc:"국제혈전지혈학회 (ISTH)",ev:"ISTH 2026 Congress",short:"ISTH 2026",s:"2026-07-11",e:"2026-07-15",time:"현지 기준",venue:"프랑스 파리",vd:"Paris Expo Porte de Versailles",credit:"해외 학회",notes:["대한혈전지혈학회 대응 학회 · 제34회"],v:"ok",tier:1,links:[["EACCME 인증 정보", "https://eaccme.uems.eu/course/31354"]]},
   {id:1635,r:"intl",cat:"neuro",soc:"알츠하이머협회 (AA)",ev:"Alzheimer's Association International Conference (AAIC 2026)",short:"AAIC 2026",s:"2026-07-12",e:"2026-07-15",time:"현지 기준",venue:"영국 런던",vd:"ExCeL London",credit:"해외 학회",notes:["대한치매학회 대응 학회", "7/10–11 사전 워크숍"],v:"ok",tier:1,links:[["AAIC 안내", "https://aaic.alz.org/about/"]]},
   {id:1636,r:"intl",cat:"etc",soc:"유럽호흡기학회 (ERS)",ev:"ERS Congress 2026",short:"ERS 2026",s:"2026-09-05",e:"2026-09-09",time:"현지 기준",venue:"스페인 바르셀로나",vd:"Fira Barcelona Gran Via",credit:"해외 학회",notes:["대한결핵및호흡기학회 대응 학회"],v:"ok",tier:1,links:[["ERS 2026 (European Lung Foundation)", "https://europeanlung.org/en/get-involved/events/ers-congress-2026/"]]},
@@ -871,7 +887,7 @@ const EVENTS_2027 = [
   {id:1104,r:"intl",cat:"derm",soc:"미국피부과학회 (AAD)",ev:"2027 AAD Annual Meeting",short:"AAD 2027",s:"2027-03-19",e:"2027-03-23",time:"현지 기준",venue:"미국 샌프란시스코",vd:"Moscone Center",credit:"해외 학회",notes:["피부과 세계 최대 학회"],v:"ok",links:[["AAD 2027 공식","https://www.aad.org/member/meetings-education/am27"]]},
   {id:1105,r:"intl",cat:"gi",soc:"아시아태평양간학회 (APASL)",ev:"APASL 2027 Annual Meeting",short:"APASL 2027",s:"2027-04-01",e:"2027-04-04",time:"현지 기준",venue:"호주 시드니",vd:"ICC Sydney",credit:"해외 학회",notes:["아시아태평양 간 학회"],v:"ok",links:[["APASL 공식","https://www.apasl.info/"]]},
   {id:1106,r:"intl",cat:"onc",soc:"미국암연구학회 (AACR)",ev:"AACR Annual Meeting 2027",short:"AACR 2027",s:"2027-04-02",e:"2027-04-07",time:"현지 기준",venue:"미국 올랜도",vd:"Orange County Convention Center",credit:"해외 학회",notes:["항암 신약 초기 임상·기초연구 발표"],v:"ok",links:[["AACR 2027 공식","https://www.aacr.org/meeting/aacr-annual-meeting-2027/"]]},
-  {id:1107,r:"intl",cat:"cardio",soc:"미국심장학회 (ACC)",ev:"ACC.27 Annual Scientific Session & Expo",short:"ACC.27",s:"2027-04-10",e:"2027-04-12",time:"현지 기준",venue:"미국 휴스턴",vd:"",credit:"해외 학회",notes:["ACC 공식 사이트에는 아직 2027 일정 미표기"],v:"partial",links:[["ACC 2027 일정(Clocate)","https://www.clocate.com/american-college-of-cardiology-scientific-session-and-expo-acc/2965/"],["ACC 향후 일정","https://accscientificsession.acc.org/Information-Pages/Future-Meetings"]]},
+  {id:1107,r:"intl",cat:"cardio",soc:"미국심장학회 (ACC) · 세계심장연맹 (WHF)",ev:"ACC.27 Together With WCC",short:"ACC.27",s:"2027-04-10",e:"2027-04-12",time:"현지 기준",venue:"미국 휴스턴",vd:"George R. Brown Convention Center",credit:"해외 학회",notes:["ACC 제76차 연례학술대회 · 세계심장학회(WCC) 공동 개최", "2026.12 기준 ACC 공식 일정 확인"],v:"ok",links:[["ACC 향후 일정", "https://accscientificsession.acc.org/Information-Pages/Future-Meetings"]]},
   {id:1108,r:"intl",cat:"peds",soc:"Pediatric Academic Societies (PAS)",ev:"PAS 2027 Meeting",short:"PAS 2027",s:"2027-04-30",e:"2027-05-03",time:"현지 기준",venue:"미국 미니애폴리스",vd:"Minneapolis Convention Center",credit:"해외 학회",notes:["소아청소년 연구 최대 학회"],v:"ok",links:[["PAS 2027 안내서","https://www.pas-meeting.org/wp-content/uploads/PAS-Prospectus-2027-f.pdf"]]},
   {id:1109,r:"intl",cat:"neuro",soc:"미국신경과학회 (AAN)",ev:"AAN 2027 Annual Meeting",short:"AAN 2027",s:"2027-05-01",e:"2027-05-05",time:"현지 기준",venue:"미국 워싱턴 DC",vd:"온라인 병행",credit:"해외 학회",notes:["신경과 세계 최대 학회"],v:"ok",links:[["AAN 학회 일정","https://www.aan.com/conferences-community/upcoming-conference-dates/"]]},
   {id:1110,r:"intl",cat:"gi",soc:"AGA·AASLD·ASGE·SSAT",ev:"DDW 2027 (Digestive Disease Week)",short:"DDW 2027",s:"2027-05-15",e:"2027-05-18",time:"현지 기준",venue:"미국 워싱턴 DC",vd:"",credit:"해외 학회",notes:["소화기 세계 최대 학회"],v:"ok",links:[["DDW 2027 일정(일본소화기내시경학회)","https://www.jges.net/english/conference/event/2025-104200"]]},
@@ -916,14 +932,63 @@ const EVENTS_2027 = [
   {id:1149,r:"intl",cat:"cardio",soc:"미국심초음파학회 (ASE)",ev:"ASE 2027 Scientific Sessions",short:"ASE 2027",s:"2027-06-04",e:"2027-06-06",time:"현지 기준",venue:"미국 탬파",vd:"Tampa Convention Center",credit:"해외 학회",notes:["한국심초음파학회 대응 학회"],v:"ok",tier:1,links:[["ASE 2026 등록 안내 (향후 일정)", "https://www.asecho.org/ase-2026-registraton-notification/"]]},
   {id:1150,r:"intl",cat:"gi",soc:"일본간장학회 (JSH)",ev:"第63回 日本肝臓学会総会",short:"JSH 2027",s:"2027-06-10",e:"2027-06-11",time:"현지 기준",venue:"일본 마쓰야마",vd:"에히메현민문화회관",credit:"해외 학회",notes:["아시아 대표 간 학회"],v:"ok",tier:2,links:[["협찬 취지서", "https://site2.convention.co.jp/jsh63/sponsor/jsh63_sponsor_syuisyo.pdf"]]},
   {id:1151,r:"intl",cat:"cardio",soc:"미국지질학회 (NLA)",ev:"2027 NLA Scientific Sessions (25주년)",short:"NLA 2027",s:"2027-06-17",e:"2027-06-20",time:"현지 기준",venue:"미국 내슈빌",vd:"Omni Nashville",credit:"해외 학회",notes:["이상지질혈증 전문 학회"],v:"ok",tier:2,links:[["NLA 2027 등록", "https://www.lipid.org/?p=17029"]]},
-  {id:1152,r:"intl",cat:"hema",soc:"국제혈전지혈학회 (ISTH)",ev:"ISTH 2027 Congress",short:"ISTH 2027",s:"2027-06-26",e:"2027-06-30",time:"현지 기준",venue:"캐나다 밴쿠버",vd:"Vancouver Convention Centre",credit:"해외 학회",notes:["대한혈전지혈학회 대응 학회"],v:"ok",tier:1,links:[["캐나다혈액서비스 안내", "https://profedu.blood.ca/en/2027-congress"]]}
+  {id:1152,r:"intl",cat:"hema",soc:"국제혈전지혈학회 (ISTH)",ev:"ISTH 2027 Congress",short:"ISTH 2027",s:"2027-06-26",e:"2027-06-30",time:"현지 기준",venue:"캐나다 밴쿠버",vd:"Vancouver Convention Centre",credit:"해외 학회",notes:["대한혈전지혈학회 대응 학회"],v:"ok",tier:1,links:[["캐나다혈액서비스 안내", "https://profedu.blood.ca/en/2027-congress"]]},
+  {id:1153,r:"intl",cat:"cardio",soc:"유럽심장학회 (ESC)",ev:"ESC Congress 2027",short:"ESC 2027",s:"2027-08-27",e:"2027-08-30",time:"현지 기준",venue:"이탈리아 밀라노",vd:"",credit:"해외 학회",notes:["세계 최대 심장 학회 · 밀라노 첫 개최", "초록 마감 2027.3.1"],v:"ok",tier:1,links:[["ESC 향후 개최지", "https://www.escardio.org/events/congresses/esc-congress/future-destinations/"]]},
+  {id:1154,r:"intl",cat:"endo",soc:"유럽당뇨병학회 (EASD)",ev:"63rd EASD Annual Meeting",short:"EASD 2027",s:"2027-09-21",e:"2027-09-24",time:"현지 기준",venue:"헝가리 부다페스트",vd:"HUNGEXPO",credit:"해외 학회",notes:["유럽 최대 당뇨병 학회"],v:"ok",tier:1,links:[["EASD 연례회의", "https://www.easd.org/annual-meeting.html"]]},
+  {id:1155,r:"intl",cat:"renal",soc:"미국신장학회 (ASN)",ev:"ASN Kidney Week 2027",short:"ASN Kidney Week",s:"2027-10-27",e:"2027-10-31",time:"현지 기준",venue:"미국 샌디에이고",vd:"San Diego Convention Center",credit:"해외 학회",notes:["신장 분야 세계 최대 학회"],v:"ok",tier:1,links:[["ASN Kidney Week", "https://www.asn-online.org/education/kidneyweek/2026/meeting-overview.aspx"]]},
+  {id:1156,r:"intl",cat:"cardio",soc:"미국심장협회 (AHA)",ev:"AHA Scientific Sessions 2027",short:"AHA 2027",s:"2027-11-05",e:"2027-11-08",time:"현지 기준",venue:"미국 보스턴",vd:"Thomas M. Menino Convention & Exhibition Center",credit:"해외 학회",notes:["미국 최대 심장 학회"],v:"ok",tier:1,links:[["AHA 향후 일정", "https://exhibitatsessions.org/scientific-sessions/future-meetings/"]]},
+  {id:1157,r:"intl",cat:"onc",soc:"유럽종양내과학회 (ESMO)",ev:"ESMO Congress 2027",short:"ESMO 2027",s:"2027-09-17",e:"2027-09-21",time:"현지 기준",venue:"스페인 바르셀로나",vd:"",credit:"해외 학회",notes:["유럽 최대 종양 학회"],fix:"2차 출처 기준 · ESMO 공식 일정 재확인 필요",v:"partial",tier:1,links:[["ESMO 2027 (OncoDaily)", "https://oncodaily.com/event/esmo-congress-2027-417485"]]},
+  {id:1158,r:"intl",cat:"gi",soc:"유럽소화기연합 (UEG)",ev:"UEG Week 2027",short:"UEG Week 2027",s:"2027-10-16",e:"2027-10-19",time:"현지 기준",venue:"덴마크 코펜하겐",vd:"Bella Center · 온라인 병행",credit:"해외 학회",notes:["초록 접수 2027.2.22 시작 · 등록 4.1 시작"],v:"ok",tier:1,links:[["UEG Week", "https://ueg.eu/week"]]},
+  {id:1159,r:"intl",cat:"gi",soc:"미국간학회 (AASLD)",ev:"The Liver Meeting 2027",short:"AASLD TLM 2027",s:"2027-11-12",e:"2027-11-16",time:"현지 기준",venue:"미국 필라델피아",vd:"",credit:"해외 학회",notes:["미국 최대 간 학회"],v:"ok",tier:1,links:[["AASLD 발표", "https://www.aasld.org/liver-meetingr-2026-draws-highest-registration-total-2019-features-new-research-mash-hepatitis-b"]]},
+  {id:1160,r:"intl",cat:"onc",soc:"세계폐암학회 (IASLC)",ev:"2027 World Conference on Lung Cancer",short:"WCLC 2027",s:"2027-09-11",e:"2027-09-14",time:"현지 기준",venue:"미국 덴버",vd:"",credit:"해외 학회",notes:["폐암 분야 세계 최대 학회"],fix:"2차 출처 기준 · IASLC 공식 일정 재확인 필요",v:"partial",tier:1,links:[["Clocate 종양 학회 목록", "https://www.clocate.com/conferences-on+oncology+2027/c3UtOTUreXI=/p2/"]]},
+  {id:1161,r:"intl",cat:"hema",soc:"미국혈액학회 (ASH)",ev:"69th ASH Annual Meeting & Exposition",short:"ASH 2027",s:"2027-12-04",e:"2027-12-07",time:"현지 기준",venue:"미국 샌디에이고",vd:"San Diego Convention Center",credit:"해외 학회",notes:["혈액학 분야 세계 최대 학회"],fix:"ASH 공식 사이트에 2027 일정 미게시 · 2차 출처 기준",v:"partial",tier:1,links:[["ASH Annual Meeting", "https://www.hematology.org/meetings/annual-meeting"], ["CantonFair 일정", "https://www.cantonfair.net/event/85553-ash-annual-meeting-exposition-san-diego"]]},
+  {id:1162,r:"intl",cat:"rheum",soc:"미국류마티스학회 (ACR)",ev:"ACR Convergence 2027",short:"ACR 2027",s:"2027-10-29",e:"2027-11-03",time:"현지 기준",venue:"미국 샌프란시스코",vd:"",credit:"해외 학회",notes:["류마티스 분야 세계 최대 학회"],v:"ok",tier:1,links:[["ACR Convergence", "https://rheumatology.org/meetings/acr-convergence"]]},
+  {id:1163,r:"intl",cat:"derm",soc:"유럽피부과학회 (EADV)",ev:"36th EADV Congress 2027",short:"EADV 2027",s:"2027-09-22",e:"2027-09-25",time:"현지 기준",venue:"네덜란드 암스테르담",vd:"",credit:"해외 학회",notes:["유럽 최대 피부과 학회", "EADV Symposium 2027은 5/20–22 드레스덴"],v:"ok",tier:1,links:[["EADV 일정", "https://www.eadv.org/calendar"]]},
+  {id:1164,r:"intl",cat:"cardio",soc:"Cardiovascular Research Foundation (CRF)",ev:"TCT 2027",short:"TCT 2027",s:"2027-10-18",e:"2027-10-21",time:"현지 기준",venue:"미국 샌프란시스코",vd:"Moscone Center",credit:"해외 학회",notes:["중재시술 분야 세계 최대 학회"],v:"ok",tier:2,links:[["TCTMD 일정", "https://www.tctmd.com/node/50962"]]},
+  {id:1165,r:"intl",cat:"cardio",soc:"미국심부전학회 (HFSA)",ev:"HFSA Annual Scientific Meeting 2027",short:"HFSA 2027",s:"2027-09-24",e:"2027-09-27",time:"현지 기준",venue:"미국 샬럿",vd:"",credit:"해외 학회",notes:["심부전 전문 학회"],v:"ok",tier:2,links:[["HFSA 행사", "https://www.hfsa.org/professional-development/events?page=2"]]},
+  {id:1166,r:"intl",cat:"cardio",soc:"미국심장협회 (AHA) 고혈압위원회",ev:"AHA Hypertension Scientific Sessions 2027",short:"AHA Hypertension",s:"2027-09-08",e:"2027-09-12",time:"현지 기준",venue:"미국 보스턴",vd:"Sheraton Boston",credit:"해외 학회",notes:["고혈압 전문 학술대회"],v:"ok",tier:2,links:[["AHA Hypertension", "https://professional.heart.org/en/meetings/hypertension/registration-and-housing"]]},
+  {id:1167,r:"intl",cat:"etc",soc:"유럽호흡기학회 (ERS)",ev:"ERS Congress 2027",short:"ERS 2027",s:"2027-09-11",e:"2027-09-14",time:"현지 기준",venue:"이탈리아 밀라노",vd:"Allianz MiCo",credit:"해외 학회",notes:["대한결핵및호흡기학회 대응 학회", "2027년부터 토요일 개막으로 형식 변경 · 초록 마감 2.4"],v:"ok",tier:1,links:[["ERS Congress", "https://www.ersnet.org/congress-and-events/congress"]]},
+  {id:1168,r:"intl",cat:"etc",soc:"유럽중환자의학회 (ESICM)",ev:"LIVES 2027 (40th Annual Congress)",short:"LIVES 2027",s:"2027-09-25",e:"2027-09-29",time:"현지 기준",venue:"덴마크 코펜하겐",vd:"Bella Center Copenhagen",credit:"해외 학회",notes:["대한중환자의학회 대응 학회"],v:"ok",tier:1,links:[["ESICM LIVES 2027", "https://www.esicm.org/events/40th-annual-congress-copenhagen/"]]},
+  {id:1169,r:"intl",cat:"endo",soc:"미국비만학회 (TOS)",ev:"ObesityWeek 2027",short:"ObesityWeek 2027",s:"2027-11-07",e:"2027-11-10",time:"현지 기준",venue:"미국 올랜도",vd:"Orange County Convention Center",credit:"해외 학회",notes:["대한비만학회 대응 학회", "초록 접수 3/8–4/12"],v:"ok",tier:1,links:[["ObesityWeek", "https://obesityweek.org"]]},
+  {id:1170,r:"intl",cat:"endo",soc:"미국골대사학회 (ASBMR)",ev:"ASBMR 2027 Annual Meeting",short:"ASBMR 2027",s:"2027-10-15",e:"2027-10-18",time:"현지 기준",venue:"캐나다 토론토",vd:"Metro Toronto Convention Centre",credit:"해외 학회",notes:["대한골대사학회 대응 학회"],v:"ok",tier:1,links:[["ASBMR 향후 일정", "https://www.asbmr.org/Annual-Meeting/Future-Meetings"]]},
+  {id:1171,r:"intl",cat:"ortho",soc:"미국족부족관절학회 (AOFAS)",ev:"AOFAS Annual Meeting 2027",short:"AOFAS 2027",s:"2027-10-13",e:"2027-10-16",time:"현지 기준",venue:"미국 샌안토니오",vd:"Henry B. González Convention Center",credit:"해외 학회",notes:["대한족부족관절학회 대응 학회", "초록 마감 3/8"],v:"ok",tier:1,links:[["AOFAS 2027", "https://aofas.org/at-home"]]},
+  {id:1172,r:"intl",cat:"neuro",soc:"알츠하이머협회 (AA)",ev:"Alzheimer's Association International Conference (AAIC 2027)",short:"AAIC 2027",s:"2027-07-18",e:"2027-07-21",time:"현지 기준",venue:"미국 시카고",vd:"McCormick Place · 온라인 병행",credit:"해외 학회",notes:["대한치매학회 대응 학회", "초록 마감 1/18"],v:"ok",tier:1,links:[["AAIC 2027", "https://aaic.alz.org/"]]},
+  {id:1173,r:"intl",cat:"ortho",soc:"북미척추학회 (NASS)",ev:"NASS 2027 Annual Meeting",short:"NASS 2027",s:"2027-09-23",e:"2027-09-25",time:"현지 기준",venue:"미국 보스턴",vd:"",credit:"해외 학회",notes:["대한척추외과학회 대응 학회", "초록 접수 2026.12.2 시작"],v:"ok",tier:1,links:[["NASS Annual Meeting", "https://www.spine.org/am"]]},
+  {id:1174,r:"intl",cat:"surg",soc:"미국외과학회 (ACS)",ev:"Clinical Congress 2027",short:"ACS CC 2027",s:"2027-10-16",e:"2027-10-19",time:"현지 기준",venue:"미국 샌디에이고",vd:"",credit:"해외 학회",notes:["대한외과학회 대응 학회"],v:"ok",tier:1,links:[["ACS 발표", "https://www.facs.org/for-medical-professionals/conferences-and-meetings/clinical-congress-2026/cc2026-news/mark-your-calendar-with-clinical-congress-2027-dates/"]]},
+  {id:1175,r:"intl",cat:"surg",soc:"유럽심장흉부외과학회 (EACTS)",ev:"41st EACTS Annual Meeting",short:"EACTS 2027",s:"2027-10-06",e:"2027-10-09",time:"현지 기준",venue:"독일 베를린",vd:"",credit:"해외 학회",notes:["대한심장혈관흉부외과학회 대응 학회"],v:"ok",tier:1,links:[["EACTS", "https://www.eacts.org"]]},
+  {id:1176,r:"intl",cat:"basic",soc:"유럽병리학회 (ESP)",ev:"European Congress of Pathology 2027",short:"ECP 2027",s:"2027-09-04",e:"2027-09-08",time:"현지 기준",venue:"네덜란드 마스트리흐트",vd:"MECC",credit:"해외 학회",notes:["대한병리학회 대응 학회"],fix:"2차 출처 기준 · ESP 공식 일정 재확인 필요",v:"partial",tier:1,links:[["Luminik 행사 정보", "https://www.luminik.io/events/european-congress-of-pathology-maastricht/"]]},
+  {id:1177,r:"intl",cat:"peds",soc:"미국소아과학회 (AAP)",ev:"AAP National Conference & Exhibition 2027",short:"AAP NCE 2027",s:"2027-10-15",e:"2027-10-19",time:"현지 기준",venue:"미국 시카고",vd:"McCormick Place",credit:"해외 학회",notes:["대한소아청소년과학회 대응 학회"],v:"ok",tier:1,links:[["AAP 향후 일정", "https://aapexperience.org/future-dates/"]]},
+  {id:1178,r:"intl",cat:"ent",soc:"미국이비인후과학회 (AAO-HNSF)",ev:"AAO-HNSF 2027 Annual Meeting & OTO EXPO",short:"AAO-HNSF 2027",s:"2027-09-18",e:"2027-09-21",time:"현지 기준",venue:"미국 뉴올리언스",vd:"",credit:"해외 학회",notes:["대한이비인후과학회 대응 학회"],v:"ok",tier:1,links:[["AAO-HNSF 초록 안내", "https://www.entnet.org/events/annual-meeting/call-for-science/call-for-science-submission-guidelines"]]},
+  {id:1179,r:"intl",cat:"hema",soc:"국제소아종양학회 (SIOP)",ev:"59th SIOP Annual Congress",short:"SIOP 2027",s:"2027-09-08",e:"2027-09-11",time:"현지 기준",venue:"호주 시드니",vd:"ICC Sydney",credit:"해외 학회",notes:["대한소아혈액종양학회 대응 학회"],fix:"SIOP 일부 안내문은 9/7–10으로 표기 · 행사 페이지 기준 9/8–11",v:"ok",tier:1,links:[["SIOP 2027", "https://siop-online.org/event/siop-2027/"]]},
+  {id:1180,r:"intl",cat:"basic",soc:"IEEE 의공학회 (EMBS)",ev:"EMBC 2027 (49th IEEE EMBS International Conference)",short:"EMBC 2027",s:"2027-07-11",e:"2027-07-15",time:"현지 기준",venue:"싱가포르",vd:"Suntec Singapore Convention & Exhibition Centre",credit:"해외 학회",notes:["대한의용생체공학회 대응 학회"],fix:"2차 출처 기준 · EMBS 공식 일정 재확인 필요",v:"partial",tier:1,links:[["EMBC 2027 일정 (2차)", "https://www.beri.net/events/embc-2027"]]},
+  {id:1181,r:"intl",cat:"gi",soc:"아시아태평양소화기주간연맹 (APDWF)",ev:"APDW 2027",short:"APDW 2027",s:"2027-09-02",e:"2027-09-05",time:"현지 기준",venue:"홍콩",vd:"Hong Kong Convention and Exhibition Centre",credit:"해외 학회",notes:["아시아·태평양 소화기 학회"],v:"ok",tier:2,links:[["JGES 행사 일정", "https://www.jges.net/english/conference/event/2025-102429"]]},
+  {id:1182,r:"intl",cat:"gi",soc:"일본소화기학회 연합 (JDDW)",ev:"JDDW 2027 (제114회 JGES 총회 포함)",short:"JDDW 2027",s:"2027-10-28",e:"2027-10-30",time:"현지 기준",venue:"일본 고베",vd:"Kobe Convention Center",credit:"해외 학회",notes:["아시아권 소화기 학회 · 국내 KOL 연자 참여 잦음"],v:"ok",tier:2,links:[["JGES 행사 일정", "https://www.jges.net/english/conference/event/2025-93083"]]},
+  {id:1183,r:"intl",cat:"etc",soc:"유럽알레르기임상면역학회 (EAACI)",ev:"EAACI Congress 2027",short:"EAACI 2027",s:"2027-06-11",e:"2027-06-14",time:"현지 기준",venue:"핀란드 헬싱키",vd:"Messukeskus",credit:"해외 학회",notes:["대한천식알레르기학회 대응 학회"],v:"ok",tier:1,links:[["EAACI 2027", "https://eaaci.org/eaaci-congress-2027/"]]},
+  {id:1184,r:"intl",cat:"cardio",soc:"국제동맥경화학회 (IAS)",ev:"21st International Symposium on Atherosclerosis (ISA 2027)",short:"ISA 2027",s:"2027-10-20",e:"2027-10-22",time:"현지 기준",venue:"칠레 산티아고",vd:"",credit:"해외 학회",notes:["3년마다 열리는 국제 동맥경화 학회 · 남미 첫 개최"],v:"ok",tier:3,links:[["IAS 행사", "https://athero.org/events/21st-international-symposium-on-atherosclerosis-2027/"]]},
+  {id:1185,r:"intl",cat:"peds",soc:"유럽소아감염학회 (ESPID)",ev:"ESPID 2027 (45th Annual Meeting)",short:"ESPID 2027",s:"2027-05-31",e:"2027-06-04",time:"현지 기준",venue:"독일 베를린",vd:"온라인 병행",credit:"해외 학회",notes:["대한소아감염학회 대응 학회"],v:"ok",tier:1,links:[["ESPID 2027", "https://espidmeeting.org/"]]},
+  {id:1186,r:"intl",cat:"etc",soc:"미국노인병학회 (AGS)",ev:"2027 AGS Annual Scientific Meeting",short:"AGS 2027",s:"2027-05-20",e:"2027-05-22",time:"현지 기준",venue:"미국 애틀랜타",vd:"Georgia World Congress Center",credit:"해외 학회",notes:["대한노인병학회 대응 학회", "5/19 사전 강좌 · 온디맨드 병행"],v:"ok",tier:1,links:[["AGS 2027", "https://meeting.americangeriatrics.org/"]]},
+  {id:1187,r:"krintl",cat:"neuro",soc:"알츠하이머협회 · 대한치매학회",ev:"AAIC Advancements: IC-KDA 2027",short:"AAIC IC-KDA 2027",s:"2027-04-16",e:"2027-04-17",time:"프로그램 확인",venue:"서울",vd:"장소 추후 공지 · 온라인 병행",credit:"해외 학회 · 국내 개최",notes:["알츠하이머협회와 대한치매학회 공동 개최", "주제: 새 치료제를 실제 진료로 연결"],v:"ok",links:[["AAIC Advancements IC-KDA", "https://www.alz.org/ic-kda"]]},
+  {id:1188,r:"krintl",cat:"gi",soc:"대한간학회 · 한국간담췌외과학회 · 대한간암학회 · 대한간이식학회",ev:"The Liver Week 2027",short:"Liver Week 2027",s:"2027-06-03",e:"2027-06-05",time:"프로그램 확인",venue:"코엑스",vd:"서울 강남구",credit:"공식 공지 확인 필요",notes:["간 관련 4개 학회 공동 국제학술대회", "초록 마감 2/24 · 사전등록 마감 5/7"],v:"ok",links:[["The Liver Week 2027", "https://www.theliverweek.org/2027/main.php"], ["대한간학회 학술행사", "https://www.kasl.org/event/index.php?ecode=plenary"]]},
+  {id:1189,r:"kr",cat:"gi",soc:"대한간학회",ev:"제45회 춘계 Single Topic Symposium",short:"간학회 춘계 STS",s:"2027-03-13",e:"2027-03-13",time:"프로그램 확인",venue:"장소 미정",vd:"",credit:"공식 공지 확인 필요",notes:["대한간학회 행사일정 기준"],fix:"장소 미정",v:"partial",links:[["대한간학회 행사일정", "https://new.liverday.com/bbs/index.html?code=schedule&mode=tlist&category=DO&page=1"]]},
+  {id:1190,r:"kr",cat:"gi",soc:"대한간학회",ev:"제11회 전임의·전공의·개원의를 위한 간질환 연수강좌",short:"간질환 연수강좌",s:"2027-07-04",e:"2027-07-04",time:"프로그램 확인",venue:"장소 미정",vd:"",credit:"공식 공지 확인 필요",notes:["대한간학회 행사일정 기준"],fix:"장소 미정",v:"partial",links:[["대한간학회 행사일정", "https://new.liverday.com/bbs/index.html?code=schedule&mode=tlist&category=DO&page=1"]]},
+  {id:1191,r:"krintl",cat:"gi",soc:"아시아태평양간담췌학회 (A-PHPBA) · 한국간담췌외과학회",ev:"제11차 아시아태평양간담췌학회 학술대회 (A-PHPBA 2027)",short:"A-PHPBA 2027",s:"2027-09-22",e:"2027-09-25",time:"프로그램 확인",venue:"BEXCO",vd:"부산 해운대구",credit:"해외 학회 · 국내 개최",notes:["간·담도·췌장 외과 아시아태평양 학회 국내 개최"],v:"ok",links:[["대한간학회 행사일정", "https://new.liverday.com/bbs/index.html?code=schedule&mode=tlist&category=DO&page=1"]]},
+  {id:1192,r:"kr",cat:"gi",soc:"대한소화기학회 · 대한간학회 · 대한소화기내시경학회 등",ev:"KDDW 2027 (제33차 추계학술대회)",short:"KDDW 2027",s:"2027-11-18",e:"2027-11-20",time:"프로그램 확인",venue:"그랜드 워커힐 서울",vd:"서울 광진구",credit:"공식 공지 확인 필요",notes:["국내 최대 소화기 연합 학술대회"],v:"ok",links:[["대한간학회 행사일정", "https://new.liverday.com/bbs/index.html?code=schedule&mode=tlist&category=DO&page=1"]]},
+  {id:1193,r:"kr",cat:"cardio",soc:"대한심장학회",ev:"KSC 2027 (제71차 추계학술대회)",short:"KSC 2027",s:"2027-10-14",e:"2027-10-16",time:"프로그램 확인",venue:"그랜드 워커힐 서울",vd:"서울 광진구",credit:"공식 공지 확인 필요",notes:["대한심장학회 추계 국제학술대회"],v:"ok",links:[["대한심장학회", "https://www.circulation.or.kr/eng/"], ["KSC 2026 다음 일정", "https://ksc2026.or.kr/"]]},
+  {id:1194,r:"kr",cat:"renal",soc:"대한신장학회",ev:"KSN-BRC 2027 (제20회 Board Review Course)",short:"KSN-BRC 2027",s:"2027-02-27",e:"2027-02-28",time:"프로그램 확인",venue:"가톨릭대학교 성의회관 마리아홀",vd:"서울 서초구",credit:"공식 공지 확인 필요",notes:["신장 전문의 대비 보드 리뷰 코스"],v:"ok",links:[["대한신장학회", "https://m.ksn.or.kr/"]]},
+  {id:1195,r:"krintl",cat:"renal",soc:"아시아태평양투석혈관학회 (APSDA) · 대한신장학회",ev:"APSDA × KSN 2027 (대한신장학회 국제학술대회)",short:"APSDA×KSN 2027",s:"2027-07-01",e:"2027-07-04",time:"프로그램 확인",venue:"코엑스",vd:"서울 강남구",credit:"공식 공지 확인 필요",notes:["주제 'Care Today, Cure Tomorrow'", "초록 마감 2/24 · 조기등록 5/13 · 사전등록 6/21", "7/2 APSDA 핸즈온 워크숍(별도 등록)","신장·심장·당뇨 3개 학회 Korean CKM Alliance 공동 세션 예정"],v:"ok",links:[["APSDA×KSN 2027", "https://www.ksnmeeting.kr/"]]},
+  {id:1196,r:"krintl",cat:"renal",soc:"국제복막투석학회 (ISPD) · 대한신장학회",ev:"APCM-ISPD 2027 (국제복막투석학회 아시아태평양 학술대회)",short:"APCM-ISPD 2027",s:"2027-10-01",e:"2027-10-03",time:"프로그램 확인",venue:"BEXCO",vd:"부산 해운대구",credit:"해외 학회 · 국내 개최",notes:["대한신장학회 유치 · 복막투석 분야 국제학회"],v:"ok",links:[["메디포뉴스", "https://www.medifonews.com/news/article.html?no=206663"]]},
+  {id:1197,r:"krintl",cat:"cardio",soc:"심장혈관연구재단 (CVRF) · 서울아산병원 심장병원",ev:"TCTAP 2027 (제32회 관상동맥중재시술 국제학술회의)",short:"TCTAP 2027",s:"2027-04-20",e:"2027-04-23",time:"프로그램 확인",venue:"코엑스",vd:"서울 강남구",credit:"해외 학회 · 국내 개최",notes:["아시아·태평양 대표 중재시술 학회 · 4/9 조기등록 마감"],fix:"2차 출처 기준 · TCTAP 공식 사이트 재확인 필요",v:"partial",links:[["CantonFair 일정 (2차)", "https://www.cantonfair.net/event/83223-tctap"]]},
+  {id:1198,r:"kr",cat:"rheum",soc:"대한류마티스학회",ev:"제47차 춘계학술대회 및 제21차 국제심포지엄 (KCR 2027)",short:"KCR 2027",s:"2027-05-19",e:"2027-05-21",time:"프로그램 확인",venue:"그랜드 인터컨티넨탈 서울 파르나스",vd:"서울 강남구",credit:"공식 공지 확인 필요",notes:["초록 마감 2026.12.28 · 채택 통보 2/22 · 발표자 등록 3/5"],v:"ok",links:[["메디포뉴스", "https://www.medifonews.com/news/article.html?no=220875"]]},
+  {id:1199,r:"kr",cat:"gi",soc:"대한소화기내시경학회",ev:"KSGE Days 2027",short:"KSGE Days 2027",s:"2027-09-10",e:"2027-09-11",time:"프로그램 확인",venue:"서울 (장소 추후 공지)",vd:"",credit:"공식 공지 확인 필요",notes:["대한소화기내시경학회 국제학술대회"],fix:"장소 미정 · 해외 학회 일정표 기준",v:"partial",links:[["JGES 국제행사 일정", "https://www.jges.net/english/conference/event/2026-110743"]]},
+  {id:1200,r:"krintl",cat:"peds",soc:"대한소아알레르기호흡기학회 (KAPARD) · 아시아태평양소아알레르기호흡기면역학회 (APAPARI)",ev:"2027 KAPARD-APAPARI 공동 국제학술대회",short:"KAPARD-APAPARI",s:"2027-04-21",e:"2027-04-23",time:"프로그램 확인",venue:"롯데호텔월드",vd:"서울 송파구 잠실",credit:"해외 학회 · 국내 개최",notes:["KAPARD 창립 40주년 · APAPARI 30주년 기념", "슬로건 'From 40 Years to the Future'"],v:"ok",links:[["메디컬월드뉴스", "https://medicalworldnews.co.kr/news/view.php?idx=1510974270"]]},
+  {id:1201,r:"kr",cat:"surg",soc:"한국간담췌외과학회",ev:"HBP Surgery Week 2027 (제66차 정기학술대회)",short:"HBP Surgery Week",s:"2027-03-18",e:"2027-03-20",time:"프로그램 확인",venue:"더 그랜드 롯데 서울",vd:"서울 중구",credit:"공식 공지 확인 필요",notes:["초록 마감 2027.1.8", "3/20 수술 술기 실습(별도 신청)"],v:"ok",links:[["메디포뉴스", "https://www.medifonews.com/news/article.html?no=220522"]]}
 ];
 const YEAR = (()=>{try{return new URLSearchParams(location.search).get("y")==="2027"?2027:2026}catch(e){return 2026}})();
-const NMON = YEAR===2027 ? 6 : 12;
+const NMON = 12;
 const EVENTS = YEAR===2027 ? EVENTS_2027 : EVENTS_2026;
 
 /* 일정 점검 후 이 날짜만 바꾸면 상단·하단 표시가 함께 바뀝니다 */
-const LAST_UPDATED = "2026-12-01";
+const LAST_UPDATED = "2026-12-23";
 (function(){
   const [y,m,d]=LAST_UPDATED.split("-").map(Number);
   document.getElementById("updDate").textContent=`${y}.${String(m).padStart(2,"0")}.${String(d).padStart(2,"0")}`;
@@ -959,13 +1024,13 @@ function stateTxt(e){return e.state==="done"?"종료":e.state==="live"?"진행 �
 (function(){
   document.documentElement.style.setProperty("--nmon", NMON);
   if(YEAR!==2027) return;
-  const t="2027 상반기 학술대회 미리보기 (1~6월)";
+  const t="2027 국내·해외 주요 학술대회 연간 캘린더 (미리보기)";
   document.title=t;
-  document.getElementById("pageTitle").innerHTML=`2027 국내·해외 주요 학술대회<span class="pv-badge">미리보기 · 1~6월</span>`;
+  document.getElementById("pageTitle").innerHTML=`2027 국내·해외 주요 학술대회<span class="pv-badge">연간 미리보기 · 1~12월</span>`;
   const b=document.getElementById("yearBtn"); b.href="./"; b.className="yearbtn back"; b.innerHTML=`<span aria-hidden="true">←</span>2026 캘린더로`;
-  document.getElementById("lede").textContent="2027년 1~6월 국내·해외 주요 학회 중 날짜와 장소가 발표된 행사만 모았습니다. 국내 학회는 대부분 연말~연초에 일정을 공지하므로 매월 점검 때 계속 추가됩니다. 연간 보드의 일정을 누르면 아래 표의 해당 행으로 이동합니다.";
-  document.getElementById("board-title").textContent="2027 상반기 일정 보드 · 국내 / 해외";
-  document.getElementById("mboard-title").textContent="2027 상반기 · 월별";
+  document.getElementById("lede").textContent="2027년 1~12월 국내·해외 주요 학회 중 날짜가 발표된 행사를 2026 캘린더와 같은 기준(해외 학회 Tier 1·2·3 포함)으로 모았습니다. 국내 학회는 대부분 연초~학회 2~3개월 전에 일정을 공지하므로 매월 점검 때 계속 추가됩니다. 연간 보드의 일정을 누르면 아래 표의 해당 행으로 이동합니다.";
+  document.getElementById("board-title").textContent="2027 연간 일정 보드 · 국내 / 해외";
+  document.getElementById("mboard-title").textContent="2027 · 월별";
   ["updates","panelRemain","mtoday"].forEach(id=>{const el=document.getElementById(id); if(el) el.hidden=true;});
   const pr=document.getElementById("panelRemain"); if(pr) pr.style.display="none";
   const mt=document.getElementById("mtoday"); if(mt) mt.style.display="none";
@@ -1055,6 +1120,9 @@ let drawBoard=()=>{};
   drawBoard(EVENTS);
 })();
 
+/* hotel names to emphasise on mobile */
+function isHotel(v){return /호텔|워커힐|파르나스|콘래드|롯데|신라|조선|시그니엘|소피텔|인터컨티넨탈|하얏트|힐튼|메리어트|웨스틴|페어몬트|노보텔|드래곤시티|반얀트리|포시즌스|JW|Hotel|Hilton|Hyatt|Marriott|Sheraton|Westin|Omni|Gaylord|Resort/i.test(v||"")}
+
 /* ---------- Mobile: today first ---------- */
 (function(){
   const box=document.getElementById("mtoday");
@@ -1062,7 +1130,7 @@ let drawBoard=()=>{};
   const soon=EVENTS.filter(e=>e.state==="up"&&e.dday<=7).sort((a,b)=>a.dday-b.dday||(isIntlGroup(a)-isIntlGroup(b)));
   const reg=e=>isIntlGroup(e)?"해외":"국내";
   const lastDay=e=>Math.round((e.ed-today)/DAY);
-  const item=(e,badge,cls)=>`<button type="button" class="tdi" data-id="${e.id}"><span class="dot" style="background:var(--${e.cat})"></span><span class="tn">${esc(e.short)}</span><span class="tb${cls}">${badge}</span><span class="tm">${reg(e)} · ${esc(e.soc)} · ${shortRange(e)} · ${esc(e.venue)}</span></button>`;
+  const item=(e,badge,cls)=>`<button type="button" class="tdi" data-id="${e.id}"><span class="dot" style="background:var(--${e.cat})"></span><span class="tn">${esc(e.short)}</span><span class="tb${cls}">${badge}</span><span class="tm">${reg(e)} · ${esc(e.soc)} · ${shortRange(e)} · <span class="fx-venue${isHotel(e.venue)?" hotel":""}">${esc(e.venue)}</span></span></button>`;
   let html=`<div class="mtoday-head"><h2 id="mtodayTitle">오늘의 학회<small>${fmt(today)}</small></h2><a href="#mboard-title">전체 일정 ↓</a></div>`;
   html+=`<h3>오늘 진행 중 ${live.length}건</h3>`;
   html+= live.length ? live.map(e=>item(e, lastDay(e)===0?"오늘 마지막 날":"진행 중","")).join("") : `<div class="tempty">오늘 열리는 학회는 없습니다.</div>`;
@@ -1144,7 +1212,7 @@ function render(){
     out+=`<tr id="ev-${e.id}" class="${e.cat}${e.state==="done"?" past":""}">
       <td class="when"><div class="d1">${dateTxt}</div><div class="time">${esc(e.time)}</div>${statusBadge(e)}</td>
       <td data-label="학회 · 행사명"><div class="tags"><span class="reg ${e.r}">${REG[e.r]}</span><span class="cat ${e.cat}">${CAT[e.cat]}</span>${e.tier?`<span class="tier t${e.tier}" title="해외 학회 선정 기준 Tier ${e.tier}">Tier ${e.tier}</span>`:""}</div><div class="soc">${esc(e.soc)}${/유한양행/.test(e.venue)?`<span class="yh">유한양행 사옥</span>`:""}</div><div class="ev">${esc(e.ev)}</div></td>
-      <td data-label="장소"><div class="venue">${esc(e.venue)}</div>${e.vd?`<div class="vd">${esc(e.vd)}</div>`:""}</td>
+      <td data-label="장소"><div class="venue${isHotel(e.venue)?" hotel":""}">${esc(e.venue)}</div>${e.vd?`<div class="vd">${esc(e.vd)}</div>`:""}</td>
       <td class="credit" data-label="평점 · 등록">${esc(e.credit)}</td>
       <td class="notes" data-label="특이사항"><ul>${notes}</ul></td>
       <td data-label="검증"><span class="vbadge ${e.v}">${VTXT[e.v]}</span></td>
@@ -1154,6 +1222,18 @@ function render(){
   tb.innerHTML=out;
 }
 render();
+
+/* ---------- Mobile zoom emphasis: title on load, venue/hotel names as they scroll in ---------- */
+(function(){
+  const mq=matchMedia("(max-width:760px)"), rm=matchMedia("(prefers-reduced-motion: reduce)");
+  if(!mq.matches||rm.matches||!("IntersectionObserver" in window)) return;
+  const pop=el=>{el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");el.addEventListener("animationend",()=>el.classList.remove("fx-pop"),{once:true});};
+  const t=document.getElementById("pageTitle"); if(t) setTimeout(()=>pop(t),250);
+  const io=new IntersectionObserver(ents=>ents.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);setTimeout(()=>pop(en.target),120);}}),{threshold:.7});
+  const watch=()=>document.querySelectorAll("#rows .venue:not([data-fx]), #mtoday .fx-venue:not([data-fx])").forEach(el=>{el.dataset.fx="1";io.observe(el);});
+  watch();
+  new MutationObserver(watch).observe(document.getElementById("rows"),{childList:true});
+})();
 
 /* ---------- PC: filter menu sits above the year board ---------- */
 (function(){
