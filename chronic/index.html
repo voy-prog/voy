@@ -362,6 +362,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tl{color:var(--sub);opacity:.5;font-size:12px}.tl.on{opacity:1;display:inline-flex;align-items:center;justify-content:center;width:46px;height:44px;margin:-8px 0;padding-top:7px;box-sizing:border-box;background:linear-gradient(160deg,#ffb84d,#e8701a 70%);color:#fff;font-weight:900;font-size:11.5px;letter-spacing:-.5px;text-shadow:0 1px 2px #7a3300;clip-path:polygon(50% 0%,63% 33%,99% 36%,72% 59%,81% 96%,50% 76%,19% 96%,28% 59%,1% 36%,37% 33%);vertical-align:middle}
 .tlb{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:#e8701a;border-radius:6px;padding:1px 7px;vertical-align:2px}
 .ntelb{color:#e8701a!important;font-weight:700}.ntelb b{color:inherit}
+#nRes.notl .tlc{display:none}
 .tlteam{font-size:13px;padding:8px 11px;border-radius:9px;background:var(--soft);margin:8px 0 2px;line-height:1.5}
 .qfpre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.qfp{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border:2px solid var(--line2);border-radius:12px;background:var(--card,#fff);cursor:pointer;font:inherit;color:var(--ink)}
 .qfp b{font-size:14px}.qfp span{font-size:12px;color:var(--sub);line-height:1.45}.qfp.on{border-color:var(--pri);box-shadow:0 0 0 3px #1e5a3d22}.qfp.on b{color:var(--pri)}
@@ -546,7 +547,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 <div class="wrap">
       <div class="card" id="secNear">
-        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><button type="button" class="q2 ntelb" id="nTele" title="비대면 진료 병원 명단 (엑셀로 바꾸기)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
+        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><button type="button" class="q2 ntelb" id="nTele" style="display:none" title="비대면 진료 유력 병원 명단 관리 (통합관리자)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="nstep"><span class="nsn">1</span><b>지역</b> 먼저 고르기 <span class="sub">(시도 → 시군구)</span></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
@@ -1581,8 +1582,9 @@ function evMarks(it){
    공용: 저장소 chronic/data/partners.xlsx (모든 사용자) · 이 기기: 화면에서 올린 엑셀이 있으면 그걸 우선 사용 */
 let TL_LOCAL = store.get("chronic_tele", null);   // {list:[...], name, at}
 let TLX = null, NTELEONLY = false;
-const tlList = () => (TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? TL_LOCAL.list : (typeof TEAM !== "undefined" && TEAM.list.length) ? TEAM.list : PARTNERS;
-const tlSrc = () => (TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? `이 기기에 올린 파일 · ${TL_LOCAL.name} · ${new Date(TL_LOCAL.at).toLocaleDateString("ko-KR")} (팀 명단보다 먼저 쓰임)`
+const tlIsSuper = () => typeof TEAM !== "undefined" && TEAM.super;
+const tlList = () => (tlIsSuper() && TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? TL_LOCAL.list : (typeof TEAM !== "undefined" && TEAM.list.length) ? TEAM.list : PARTNERS;
+const tlSrc = () => (tlIsSuper() && TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? `이 기기에 올린 파일 · ${TL_LOCAL.name} · ${new Date(TL_LOCAL.at).toLocaleDateString("ko-KR")} (팀 명단보다 먼저 쓰임)`
   : (typeof TEAM !== "undefined" && TEAM.list.length) ? "팀 공용 명단 (VOY)" : PARTNERS.length ? `공용 파일 ${P_SRC}` : "";
 function tlIndex(){
   if(TLX) return TLX;
@@ -1618,6 +1620,9 @@ const teleCell = it => { const p = teleOf(it); return p ? `<span class="tl on" t
 function tlChanged(){
   TLX = null; TL_VER++;
   const n = tlList().length; const b = $("nTeleN"); if(b) b.textContent = n ? n.toLocaleString() : "";
+  const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
+  const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
+  if(!tlIsSuper() && $("tlModal").classList.contains("on")) tlClose();
   if(typeof NLIST !== "undefined" && NLIST && NLIST.length && $("nRes").innerHTML.trim()) renderNList(NLIST, NTOTAL, NTITLE);
   if($("tlModal").classList.contains("on")) tlRender();
 }
@@ -1628,7 +1633,7 @@ function tlRender(){
   $("tlDel").style.display = loc ? "" : "none";
   $("tlPrev").innerHTML = L.length ? `<table><thead><tr><th>병원명</th><th>진료과</th><th>시도</th><th>시군구</th><th>동</th><th>주소</th><th>플랫폼</th></tr></thead><tbody>${L.slice(0, 200).map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.subj || "")}</td><td>${esc(p.sido)}</td><td>${esc(p.sggu)}</td><td>${esc(p.emd || "")}</td><td>${esc(p.addr)}</td><td>${esc(p.platform)}</td></tr>`).join("")}</tbody></table>${L.length > 200 ? `<div class="sub" style="padding:6px">… 앞 200곳만 보여 줍니다</div>` : ""}` : "";
 }
-function tlOpen(){ tlRender(); $("tlModal").classList.add("on"); document.body.style.overflow = "hidden"; }
+function tlOpen(){ if(!tlIsSuper()) return; tlRender(); $("tlModal").classList.add("on"); document.body.style.overflow = "hidden"; }
 function tlClose(){ $("tlModal").classList.remove("on"); document.body.style.overflow = ""; }
 async function tlUpload(file){
   if(!file) return;
@@ -2346,7 +2351,7 @@ function renderNList(L, total, title){
      <div class="nsub">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)} ${v.toLocaleString()}</span>`).join("")}</div>
      <div class="ntbl"><table><thead><tr><th class="st" title="즐겨찾기 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("tele","비대면").replace('class="srt', 'class="tlc srt')}${th("name","기관명")}${hasD ? th("dist","거리") : ""}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
        V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="즐겨찾기 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td class="tlc">${teleCell(it)}</td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
-     }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${tlList().length ? " · <b style=\"color:#e8701a\">★유력</b> = 비대면 진료 병원 명단에 있음" : " · 비대면 칸은 📋 비대면 명단에 엑셀을 올리면 표시됩니다"}${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
+     }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${tlList().length ? " · <b style=\"color:#e8701a\">★유력</b> = 비대면 진료 유력 병원" : ""}${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => { tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); };
     tr.onmouseenter = () => { clearTimeout(PF_T); PF_T = setTimeout(() => prefetchDet(NLIST[+tr.dataset.i]), 350); }; tr.onmouseleave = () => clearTimeout(PF_T); });
   { const ins = NLIST.filter(x => !x._ph).slice(0, 3); if(NLIST.length <= 5) ins.forEach(prefetchDet); }
