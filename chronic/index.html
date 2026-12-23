@@ -714,18 +714,18 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 <div class="modal" id="tlModal" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
   <div class="mbox">
     <div class="mhead"><h2 id="tlTitle">📋 비대면 진료 병원 명단</h2><button class="x" id="tlX" aria-label="닫기">×</button></div>
-    <div class="lead">엑셀(.xlsx/.csv)을 올리면 검색 결과의 <b>비대면</b> 칸에 <span class="tl on">유력</span> 별 표시가 됩니다. 첫 줄에 <b>기관명</b> 칸이 꼭 있어야 하고, <b>시도·시군구·주소</b>를 넣으면 같은 이름의 다른 지역 병원과 헷갈리지 않습니다.</div>
+    <div class="lead">통합관리자가 엑셀(.xlsx/.csv)을 올리면 모든 회원의 검색 결과 <b>비대면</b> 칸에 <span class="tl on">유력</span> 별 표시가 됩니다. 첫 줄에 <b>병원명(기관명)</b> 칸이 꼭 있어야 하고, <b>시도·시군구·동</b>이 있으면 같은 이름의 다른 지역 병원과 헷갈리지 않습니다.</div>
     <div class="tlteam" id="tlTeam"></div>
     <div class="tlbox" id="tlTeamUp" style="display:none"><label class="btn pri" style="cursor:pointer;margin:0">☁ 팀 공용 명단으로 올리기 (통합관리자)<input type="file" id="tlTeamFile" accept=".xlsx,.xls,.csv" hidden></label><span class="sub">VOY 로그인 회원 모두에게 보입니다 · 담당자 칸은 올라가지 않음</span></div>
     <div class="sub" id="tlStat" style="margin-top:6px"></div>
     <div class="tlbox">
-      <label class="btn" style="cursor:pointer;margin:0">📥 이 기기에만 올리기<input type="file" id="tlFile" accept=".xlsx,.xls,.csv" hidden></label>
+      <label class="btn" id="tlLocW" style="cursor:pointer;margin:0">📥 이 기기에만 올리기<input type="file" id="tlFile" accept=".xlsx,.xls,.csv" hidden></label>
       <button type="button" class="btn" id="tlTpl">양식 받기</button>
       <button type="button" class="btn" id="tlExp">현재 명단 내려받기</button>
       <button type="button" class="btn" id="tlDel">이 기기에 올린 명단 지우기</button>
     </div>
     <div class="tlprev" id="tlPrev"></div>
-    <div class="note" style="margin-bottom:12px">🔒 '이 기기에만 올리기'는 엑셀을 <b>인터넷으로 보내지 않고 이 기기 브라우저 안에서만</b> 읽어 저장합니다. (다른 사람·서버에서 볼 수 없음, '지우기'로 삭제)<br>⚠️ 저장소 <code>chronic/data/</code> 폴더에 파일을 올리면 <b>주소만 알면 누구나 내려받을 수 있는 공개 파일</b>이 되니, 담당자·실적 같은 정보가 있는 명단은 올리지 마세요.</div>
+    <div class="note" style="margin-bottom:12px">☁ 팀 공용 명단은 VOY에 로그인한 회원 모두가 <b>PC·모바일 어디서나 같은 명단</b>으로 봅니다.<br>🔒 '이 기기에만 올리기'(팀 명단이 없을 때만 보임)는 엑셀을 <b>인터넷으로 보내지 않고 이 기기 브라우저 안에서만</b> 읽어 저장합니다. (다른 사람·서버에서 볼 수 없음, '지우기'로 삭제)<br>⚠️ 저장소 <code>chronic/data/</code> 폴더에 파일을 올리면 <b>주소만 알면 누구나 내려받을 수 있는 공개 파일</b>이 되니, 담당자·실적 같은 정보가 있는 명단은 올리지 마세요.</div>
   </div>
 </div>
 <div class="modal" id="bdModal" role="dialog" aria-modal="true" aria-labelledby="bdTitle">
@@ -1583,9 +1583,11 @@ function evMarks(it){
 let TL_LOCAL = store.get("chronic_tele", null);   // {list:[...], name, at}
 let TLX = null, NTELEONLY = false;
 const tlIsSuper = () => typeof TEAM !== "undefined" && TEAM.super;
-const tlList = () => (tlIsSuper() && TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? TL_LOCAL.list : (typeof TEAM !== "undefined" && TEAM.list.length) ? TEAM.list : PARTNERS;
-const tlSrc = () => (tlIsSuper() && TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? `이 기기에 올린 파일 · ${TL_LOCAL.name} · ${new Date(TL_LOCAL.at).toLocaleDateString("ko-KR")} (팀 명단보다 먼저 쓰임)`
-  : (typeof TEAM !== "undefined" && TEAM.list.length) ? "팀 공용 명단 (VOY)" : PARTNERS.length ? `공용 파일 ${P_SRC}` : "";
+const teamOn = () => typeof TEAM !== "undefined" && TEAM.state === "ok" && TEAM.list.length > 0;
+// 팀 공용 명단(VOY)이 있으면 항상 그것을 씀 — 모든 회원·모든 기기에서 같은 명단
+const tlList = () => teamOn() ? TEAM.list : (tlIsSuper() && TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? TL_LOCAL.list : PARTNERS;
+const tlSrc = () => teamOn() ? "팀 공용 명단 (VOY) — 로그인한 모든 회원이 PC·모바일 어디서나 같은 명단으로 봅니다"
+  : (tlIsSuper() && TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length) ? `이 기기에 올린 파일 · ${TL_LOCAL.name} (팀 명단이 비어 있을 때만 쓰임)` : PARTNERS.length ? `공용 파일 ${P_SRC}` : "";
 function tlIndex(){
   if(TLX) return TLX;
   const byY = {}, byN = {}, byL = {};
@@ -1630,7 +1632,7 @@ function tlRender(){
   const L = tlList(), loc = !!(TL_LOCAL && TL_LOCAL.list && TL_LOCAL.list.length);
   $("tlTeam").innerHTML = teamStatHTML(); $("tlTeamUp").style.display = TEAM.super ? "" : "none";
   $("tlStat").innerHTML = L.length ? `현재 명단 <b>${L.length.toLocaleString()}곳</b> · ${esc(tlSrc())}` : `아직 명단이 없습니다. 엑셀을 올려 주세요.`;
-  $("tlDel").style.display = loc ? "" : "none";
+  $("tlDel").style.display = loc ? "" : "none"; $("tlLocW").style.display = teamOn() ? "none" : "";
   $("tlPrev").innerHTML = L.length ? `<table><thead><tr><th>병원명</th><th>진료과</th><th>시도</th><th>시군구</th><th>동</th><th>주소</th><th>플랫폼</th></tr></thead><tbody>${L.slice(0, 200).map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.subj || "")}</td><td>${esc(p.sido)}</td><td>${esc(p.sggu)}</td><td>${esc(p.emd || "")}</td><td>${esc(p.addr)}</td><td>${esc(p.platform)}</td></tr>`).join("")}</tbody></table>${L.length > 200 ? `<div class="sub" style="padding:6px">… 앞 200곳만 보여 줍니다</div>` : ""}` : "";
 }
 function tlOpen(){ if(!tlIsSuper()) return; tlRender(); $("tlModal").classList.add("on"); document.body.style.overflow = "hidden"; }
@@ -1691,6 +1693,7 @@ async function teamLoad(){
     TEAM.list = rows.map(r => ({name: r[0] || "", subj: r[1] || "", sido: r[2] || "", sggu: r[3] || "", emd: r[4] || "", addr: r[5] || "", ykiho: r[6] || "", platform: r[7] || "", memo: ""})).filter(p => p.name);
     TEAM.at = (res && res.at) || null;
     TEAM.super = !!(me && me[0] && me[0].role === "super"); TEAM.state = "ok";
+    if(TEAM.list.length && TL_LOCAL){ TL_LOCAL = null; try{ localStorage.removeItem("chronic_tele"); }catch(e){} }   // 예전 '이 기기에만' 명단 정리
   }catch(e){ TEAM.state = e.code === "expired" ? "expired" : "error"; TEAM.msg = e.message; }
   tlChanged();
 }
