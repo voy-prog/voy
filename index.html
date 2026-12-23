@@ -308,7 +308,7 @@ body{min-height:100vh}
 .lf-o{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer}
 .lf-o:active{background:rgba(255,255,255,.28)}
 .sw{display:block;width:24px;border-radius:99px;background:var(--c)}
-.sw-hy{height:14px;border-radius:2px}.sw-hr{height:7px;border-radius:2px}.sw-hg{height:11px;border-radius:99px;width:22px;transform:rotate(-25deg)}.sw-pr{height:2px;width:26px;transform:rotate(-25deg)}
+.sw-hy{height:14px;border-radius:2px}.sw-bk{height:10px;border-radius:1px;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}.sw-hr{height:7px;border-radius:2px}.sw-hg{height:11px;border-radius:99px;width:22px;transform:rotate(-25deg)}.sw-pr{height:2px;width:26px;transform:rotate(-25deg)}
 .lb-cmt{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
 .lb-cmt[hidden]{display:none}
 .img-dl.busy{opacity:.5}
@@ -4497,6 +4497,7 @@ function openImageEditor(src) {
 const DRAW_TOOLS = [   // line: 가로·세로 직선 형광펜 / free: 자유롭게
   { k: 'hy', l: '노랑 형광펜 (가로·세로 직선, 굵게)', c: 'rgba(255,214,0,.5)', w: .07, cap: 'butt', line: true },
   { k: 'hr', l: '빨강 형광펜 (가로·세로 직선)', c: 'rgba(255,60,60,.4)', w: .035, cap: 'butt', line: true },
+  { k: 'bk', l: '검정 매직 (가로·세로 직선으로 가리기)', c: '#111', w: .055, cap: 'butt', line: true },   // 아래 글자를 완전히 덮어 안 보이게
   { k: 'hg', l: '초록 형광펜 (자유롭게)', c: 'rgba(46,204,64,.42)', w: .035, cap: 'round' },
   { k: 'pr', l: '빨간 펜 (가늘게)', c: '#e03131', w: .0045, cap: 'round' },
 ]
@@ -4951,7 +4952,7 @@ function nickModal() {
 function pwRules(pw, cur) { pw = String(pw || ''); return { len: pw.length >= 8, sp: /[^A-Za-z0-9가-힣\s]/.test(pw), emp: !!pw && pw !== String(cur || '') }; }
 function pwModal(force, curPw) {
   openModal(`<div class="modal-head"><h3>${force ? '🔒 비밀번호를 바꿔주세요' : '비밀번호 변경'}</h3>${force ? '' : `<button class="icon-x" data-close>${I('x')}</button>`}</div>
-    <div class="modal-body">${force ? `<p class="hint" style="margin:0 0 4px">처음 로그인하셨네요! 초기 비밀번호(사번)는 다른 사람이 알 수 있어서, <b>나만 아는 비밀번호로 바꿔야</b> 이용할 수 있어요.<br>새 비밀번호는 <b>8자리 이상</b>, <b>! @ 같은 특수문자</b>를 꼭 넣어 주세요.</p>` : ''}
+    <div class="modal-body">${force ? `<p class="hint" style="margin:0 0 4px">처음 로그인하셨네요! 처음 받은 비밀번호는 다른 사람이 알 수 있어서, <b>나만 아는 비밀번호로 바꿔야</b> 이용할 수 있어요.<br>새 비밀번호는 <b>8자리 이상</b>, <b>! @ 같은 특수문자</b>를 꼭 넣어 주세요.</p>` : ''}
       <label class="lbl" ${curPw ? 'style="display:none"' : ''}>현재 비밀번호</label><input type="password" id="pw0" autocomplete="current-password" ${curPw ? 'style="display:none"' : ''}>
       <label class="lbl">새 비밀번호</label><input type="password" id="pw1" autocomplete="new-password" placeholder="8자리 이상 · 특수문자 포함">
       <ul class="pw-rule" id="pwrule"><li data-r="len">8자리 이상</li><li data-r="sp">특수문자 1개 이상 포함 (예: ! @ # $ % ^ &amp; *)</li><li data-r="emp">사번과 다른 비밀번호</li></ul>
@@ -5499,7 +5500,6 @@ async function renderAuth() {
       <p class="hint">회사 이메일에서 <b>@${COMPANY_DOMAIN} 앞부분</b>만 입력하세요.</p>
       <div id="pwBlock" ${ms ? 'hidden' : ''}>
         <label class="lbl">비밀번호</label><span class="pw-wrap"><input id="apw" type="password" name="voy-pw-once" autocomplete="new-password" readonly data-lpignore="true" data-1p-ignore ${ms ? '' : 'required'} data-eye="1"><button type="button" class="pw-eye" id="apwEye" tabindex="-1" aria-label="비밀번호 보기" title="비밀번호 보기">${I('eye', 19)}</button></span>
-        <p class="hint">처음 로그인하는 경우 초기 비밀번호는 <b>사번</b>입니다.<br>(사번은 사번 숫자 전체 <b>8자리</b>입니다.)</p>
       </div>
       <div class="err-msg" id="aerr"></div>
       <button class="btn primary block ${ms ? 'ms-btn' : ''}" id="asub">${ms ? `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="flex:none"><rect x="1" y="1" width="8" height="8" rx="1.2" fill="#fff" opacity=".95"/><rect x="11" y="1" width="8" height="8" rx="1.2" fill="#fff" opacity=".8"/><rect x="1" y="11" width="8" height="8" rx="1.2" fill="#fff" opacity=".8"/><rect x="11" y="11" width="8" height="8" rx="1.2" fill="#fff" opacity=".65"/></svg> 회사 계정으로 로그인` : '로그인'}</button>
