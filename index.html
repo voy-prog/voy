@@ -202,7 +202,7 @@ body{min-height:100vh}
 .qlf{border:1.5px solid color-mix(in srgb,#2F4E8C 55%,var(--border));background:color-mix(in srgb,#2F4E8C 7%,var(--surface));border-radius:16px;padding:12px 12px 8px;margin:0 0 12px;transform-origin:top center}
 .qlf.in{animation:qlfIn .32s cubic-bezier(.2,.9,.3,1.2) both}.qlf.out{animation:qlfIn .2s ease reverse both}
 @keyframes qlfIn{0%{opacity:0;transform:translateY(-10px) scaleY(.85)}100%{opacity:1;transform:none}}
-.qlf-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qlf-ic{flex:none;display:flex}.qlf-t{flex:1;min-width:0}.qlf-t b{display:block;font-size:15px}.qlf-t small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.qlf-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.qlf-ic{flex:none;display:flex}.qlf-t{flex:1;min-width:0}.qlf-t b{display:block;font-size:15px}.qlf-t small{display:block;font-size:12px;color:var(--muted);margin-top:1px}.qlf-br{display:none}@media (max-width:640px){.qlf-br{display:inline}}
 .qlf-x{flex:none;border:0;background:none;color:var(--muted);padding:6px;border-radius:8px;cursor:pointer}.qlf-x:hover{background:var(--surface2)}
 .qlf-grid{display:flex;flex-wrap:wrap;gap:2px}.qlf-grid .ql-tile.mini{width:78px}
 .ql-tile.mini{width:74px;flex-shrink:0;padding:6px 2px;gap:5px}
@@ -4037,7 +4037,7 @@ function fitChips() {
 /* 📂 바로가기 폴더 (예: 영업 실전키트) — 누르면 피드 맨 위에 하위 메뉴가 펼쳐짐. 다시 누르거나 ✕ 로 접기 */
 function qlFolderHTML() {
   const l = S.qlFolder && QL.find(S.qlFolder); if (!l || !l.kids) return '';
-  return `<section class="qlf" id="qlFolder"><div class="qlf-h"><span class="qlf-ic">${qlIconSVG(l.icon, 30)}</span><div class="qlf-t"><b>${esc(String(l.name).replace(/\|/g, ' '))}</b><small>정부·의료 정책을 영업 현장에서 바로 쓰는 도구</small></div><button class="qlf-x" data-act="qlf-close" aria-label="접기">${I('x', 18)}</button></div>
+  return `<section class="qlf" id="qlFolder"><div class="qlf-h"><span class="qlf-ic">${qlIconSVG(l.icon, 30)}</span><div class="qlf-t"><b>${esc(String(l.name).replace(/\|/g, ' '))}</b><small>정부·의료 정책 알림과 영업 현장에서<br class="qlf-br"> 바로 쓰는 도구모음</small></div><button class="qlf-x" data-act="qlf-close" aria-label="접기">${I('x', 18)}</button></div>
     <div class="qlf-grid">${l.kids.map(k => QL.tile(k, 'mini')).join('')}</div></section>`;
 }
 function qlFolderOpen(id) {

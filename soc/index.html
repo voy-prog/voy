@@ -241,6 +241,7 @@ td.src a:hover{text-decoration:underline}
 .upd-intro{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
 .upd-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .upd-list li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.55}
+.upd-list{grid-template-columns:minmax(0,1fr)} .upd-list li>span:last-child{min-width:0;overflow-wrap:anywhere}
 .upd-list li b{font-weight:600}
 .utag{flex:none;min-width:44px;text-align:center;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 6px;margin-top:1px}
 .utag.add{color:var(--ok);background:var(--ok-bg)}
@@ -405,13 +406,14 @@ tr.hema td.when{border-left-color:var(--hema)} tr.obgyn td.when{border-left-colo
 /* ---------- Mobile zoom emphasis (yhdbt style) ---------- */
 @keyframes socPop{0%{transform:scale(1)}22%{transform:scale(var(--fx-s,1.4))}62%{transform:scale(var(--fx-s,1.4))}100%{transform:scale(1)}}
 @media (max-width:760px) and (prefers-reduced-motion:no-preference){
-  .fx-pop{display:inline-block;transform-origin:left center;animation:socPop 1s cubic-bezier(.3,.7,.3,1) both;will-change:transform}
+  .fx-pop{display:inline-block;transform-origin:left center;animation:socPop 1s cubic-bezier(.3,.7,.3,1) 2 both;will-change:transform}
   #pageTitle.fx-pop{--fx-s:1.18}
-  .venue.fx-pop,.fx-venue.fx-pop{--fx-s:1.4}
+  .venue.fx-pop,.fx-venue.fx-pop,#rows .soc.fx-pop,#rows .d1.fx-pop{--fx-s:1.4}
 }
 @media (max-width:760px){
   .venue.hotel,.fx-venue.hotel{color:var(--today);font-weight:700;background:linear-gradient(transparent 62%,var(--part-bg) 62%);border-radius:2px}
   .fx-venue{display:inline-block}
+  #rows .soc,#rows .d1,#rows .venue{display:inline-block;max-width:100%}
 }
 @media print{.fx-pop{animation:none!important;transform:none!important}}
 </style>
@@ -1223,14 +1225,14 @@ function render(){
 }
 render();
 
-/* ---------- Mobile zoom emphasis: title on load, venue/hotel names as they scroll in ---------- */
+/* ---------- Mobile zoom emphasis (fixed pattern, 2026·2027): title on load; society name · date · venue zoom in-out twice as each row scrolls in ---------- */
 (function(){
   const mq=matchMedia("(max-width:760px)"), rm=matchMedia("(prefers-reduced-motion: reduce)");
   if(!mq.matches||rm.matches||!("IntersectionObserver" in window)) return;
-  const pop=el=>{el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");el.addEventListener("animationend",()=>el.classList.remove("fx-pop"),{once:true});};
+  const pop=el=>{const base=parseFloat(getComputedStyle(el).getPropertyValue("--fx-s"))||1.4, room=(el.parentElement?el.parentElement.clientWidth:390)-2, w=el.offsetWidth||1; el.style.setProperty("--fx-s", Math.max(1.12, Math.min(1.4, room/w)).toFixed(2)); if(el.id==="pageTitle") el.style.setProperty("--fx-s","1.18"); el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");el.addEventListener("animationend",()=>el.classList.remove("fx-pop"),{once:true});};
   const t=document.getElementById("pageTitle"); if(t) setTimeout(()=>pop(t),250);
   const io=new IntersectionObserver(ents=>ents.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);setTimeout(()=>pop(en.target),120);}}),{threshold:.7});
-  const watch=()=>document.querySelectorAll("#rows .venue:not([data-fx]), #mtoday .fx-venue:not([data-fx])").forEach(el=>{el.dataset.fx="1";io.observe(el);});
+  const watch=()=>document.querySelectorAll("#rows .soc:not([data-fx]), #rows .d1:not([data-fx]), #rows .venue:not([data-fx]), #mtoday .fx-venue:not([data-fx])").forEach(el=>{el.dataset.fx="1";io.observe(el);});
   watch();
   new MutationObserver(watch).observe(document.getElementById("rows"),{childList:true});
 })();
