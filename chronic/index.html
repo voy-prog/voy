@@ -55,6 +55,9 @@ h1{font-size:20px;margin:0 0 4px}
 .nseg{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--soft);border:1px solid var(--line2);margin-bottom:10px}
 .nseg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer}
 .nseg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px #0002}
+.nstep{display:flex;align-items:center;gap:6px;font-size:13px;margin:10px 0 5px;color:var(--ink)}.nstep .sub{font-size:12px}
+.nsn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;font-weight:800;flex:none}
+.ntip{font-size:12.5px;line-height:1.5;padding:7px 11px;border-radius:9px;margin:6px 0 2px}.ntip.go{background:#fff4e6;color:#9a4a00;border:1px solid #f6c48a}.ntip.mid{background:#fff9ec;color:#8a5a00;border:1px solid #f3dba6}.ntip.ok{background:#e9f6ee;color:#1e5a3d;border:1px solid #b9dfc8}
 .nqrow input{flex:1 1 260px}.narea select{flex:0 1 auto}.narea input{flex:1 1 140px}
 .neval{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--soft);margin-bottom:8px}
 .neval label{display:flex;align-items:center;gap:3px;margin:0;cursor:pointer}.neval .em{margin:0}.neval select{width:auto;padding:4px 6px;font-size:13px}
@@ -543,8 +546,11 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
       <div class="card" id="secNear">
         <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><button type="button" class="q2 ntelb" id="nTele" title="비대면 진료 병원 명단 (엑셀로 바꾸기)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
-        <div class="ntools nqrow"><input type="text" id="nQ" placeholder="이름 (비우면 고른 지역 전체)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
+        <div class="nstep"><span class="nsn">1</span><b>지역</b> 먼저 고르기 <span class="sub">(시도 → 시군구)</span></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
+        <div class="ntip" id="nTip"></div>
+        <div class="nstep"><span class="nsn">2</span><b>이름</b> <span class="sub">(비우면 고른 지역 전체)</span></div>
+        <div class="ntools nqrow"><input type="text" id="nQ" placeholder="병의원·약국 이름 (예: 내과, 영채)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
         <div class="neval" id="nEval"><b>평가로 거르기</b>
           <label><input type="checkbox" value="24"><span class="em hd"></span>고혈압·당뇨병</label>
           <label><input type="checkbox" value="17"><span class="em copd"></span>COPD</label>
@@ -732,8 +738,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
         <datalist id="bdFootL"><option value="더 좋은 진료, 더 건강한 내일을 위해 / 언제나 최선을 다하겠습니다"><option value="비대면 진료 가능 / 만성질환, 꾸준히 함께 관리합니다"><option value="정확한 진료, 안전한 처방 / 우리 동네 주치의"><option value="고혈압·당뇨, 꾸준한 관리가 답입니다"></datalist>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
           <div><label for="bdSize">크기</label><select id="bdSize"><option value="sq">정사각 1080×1080</option><option value="wide">가로 1200×630</option><option value="tall">세로 1080×1350</option></select></div>
-          <div><label for="bdStyle">디자인</label><select id="bdStyle"><option value="auto">자동</option><option value="fest">축하형 (화려하게)</option><option value="clean">깔끔형</option></select></div>
-          <div><label for="bdTheme">색</label><select id="bdTheme"><option value="green">초록</option><option value="navy">남색</option><option value="white">흰색</option></select></div>
+          <div><label for="bdStyle">디자인</label><select id="bdStyle"><option value="auto">자동</option><option value="fest">축하형</option><option value="clean">깔끔형</option></select></div>
+          <div><label for="bdTheme">색</label><select id="bdTheme"><option value="green">초록</option><option value="navy">남색</option><option value="gray">그레이</option><option value="orange">주황</option><option value="pink">핫핑크</option><option value="white">흰색</option></select></div>
         </div>
         <div class="sub" id="bdHint" style="margin-top:8px;color:#e8701a;font-weight:700"></div>
         <div class="bdacts bdpc"><button type="button" class="btn pri" id="bdJpg">JPG 저장</button><button type="button" class="btn" id="bdGif">GIF 저장 (메달 반짝임)</button></div>
@@ -1647,7 +1653,10 @@ const BD_MEDAL = { 1:["#ffd84d","#d9a300","#a87400","#fff3b8"], 2:["#e9edf2","#b
 const BD_THEME = {
   green: {top:"#1e5a3d", top2:"#2f7a54", bg:"#f6f4ec", card:"#ffffff", line:"#e4e0d2", ink:"#1d2b24", sub:"#6b7a71", head:"#ffffff", pill:"#ffffff26"},
   navy:  {top:"#17325c", top2:"#24508f", bg:"#f2f5fa", card:"#ffffff", line:"#dfe5ee", ink:"#18243a", sub:"#66748a", head:"#ffffff", pill:"#ffffff26"},
-  white: {top:"#ffffff", top2:"#ffffff", bg:"#ffffff", card:"#f7f8f6", line:"#e6e8e3", ink:"#1d2b24", sub:"#6b7a71", head:"#1e5a3d", pill:"#1e5a3d14"}
+  white: {top:"#ffffff", top2:"#ffffff", bg:"#ffffff", card:"#f7f8f6", line:"#e6e8e3", ink:"#1d2b24", sub:"#6b7a71", head:"#1e5a3d", pill:"#1e5a3d14"},
+  gray:  {top:"#353b44", top2:"#5b6470", bg:"#f3f4f6", card:"#ffffff", line:"#e0e3e8", ink:"#22272e", sub:"#6b7280", head:"#ffffff", pill:"#ffffff26"},
+  orange:{top:"#b93d06", top2:"#f0801f", bg:"#fff7ef", card:"#ffffff", line:"#f5dcc4", ink:"#3a1d08", sub:"#8a6a52", head:"#ffffff", pill:"#ffffff2e"},
+  pink:  {top:"#b0124f", top2:"#ec3f86", bg:"#fff3f8", card:"#ffffff", line:"#f6d3e2", ink:"#3a0f22", sub:"#8a5a70", head:"#ffffff", pill:"#ffffff2e"}
 };
 const BD_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif';
 function bdRR(x, y, w, h, r){ const p = new Path2D(); p.moveTo(x+r, y); p.arcTo(x+w, y, x+w, y+h, r); p.arcTo(x+w, y+h, x, y+h, r); p.arcTo(x, y+h, x, y, r); p.arcTo(x, y, x+w, y, r); p.closePath(); return p; }
@@ -1749,7 +1758,7 @@ function bdDrawClean(cv, o, ph){   // 깔끔형 · ph: 애니메이션 단계 0~
   });
   // 아래 문구
   g.textAlign = "center"; g.textBaseline = "middle";
-  if(o.foot){ bdFit(g, o.foot, W * .86, Math.round(34 * u), 800); g.fillStyle = (BD_THEME[o.theme] || T).top === "#ffffff" ? "#1e5a3d" : T.top; g.fillText(o.foot, W/2, H - foot + 40 * u); }
+  if(o.foot){ const ft = o.foot.replace(/\s*\/\s*|\n/g, " "); bdFit(g, ft, W * .86, Math.round(34 * u), 800); g.fillStyle = (BD_THEME[o.theme] || T).top === "#ffffff" ? "#1e5a3d" : T.top; g.fillText(ft, W/2, H - foot + 40 * u); }
   bdFit(g, o.src, W * .9, Math.round(20 * u), 500, 10); g.fillStyle = T.sub; g.fillText(o.src, W/2, H - 34 * u);
   g.restore();
 }
@@ -1760,7 +1769,10 @@ const BD_SHORT = {"24":"고혈압·당뇨병","17":"만성폐쇄성폐질환\n(C
 const BD_FEST = {
   green: {b0:"#08401f", b1:"#17703a", b2:"#55b85f", ink:"#0d5128", head:"#ffffff", stroke:"#08361a", pill:"rgba(6,48,23,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"},
   navy:  {b0:"#0a1d42", b1:"#1b438a", b2:"#5c8de0", ink:"#10306a", head:"#ffffff", stroke:"#071631", pill:"rgba(6,20,48,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"},
-  white: {b0:"#f3f7ec", b1:"#fbfcf6", b2:"#ffffff", ink:"#145a2e", head:"#145a2e", stroke:"#ffffff", pill:"#145a2e", pillInk:"#ffffff", card:"#ffffff", foot:"#145a2e", ray:"#e8c15a", bok:"#e8c15a"}
+  white: {b0:"#f3f7ec", b1:"#fbfcf6", b2:"#ffffff", ink:"#145a2e", head:"#145a2e", stroke:"#ffffff", pill:"#145a2e", pillInk:"#ffffff", card:"#ffffff", foot:"#145a2e", ray:"#e8c15a", bok:"#e8c15a"},
+  gray:  {b0:"#1f2329", b1:"#454c57", b2:"#8d97a6", ink:"#2b3038", head:"#ffffff", stroke:"#15181c", pill:"rgba(20,23,28,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"},
+  orange:{b0:"#7a2e00", b1:"#d65a0a", b2:"#ffa95a", ink:"#8a3a00", head:"#ffffff", stroke:"#4f1e00", pill:"rgba(70,25,0,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"},
+  pink:  {b0:"#6e0b3d", b1:"#d0206f", b2:"#ff86bd", ink:"#8a1250", head:"#ffffff", stroke:"#4a0628", pill:"rgba(70,6,38,.82)", pillInk:"#ffffff", card:"#fffdf4", foot:"#ffffff", ray:"#ffffff", bok:"#ffffff"}
 };
 const BD_GOLD = ["#fff3b0", "#f6d365", "#e0a92e", "#a8740f"];
 const bdRng = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -2240,6 +2252,11 @@ function nSync(){
   $("nEvNote").textContent = evOk ? (evPicks().length ? "검색하면 기관마다 등급을 조회해 거릅니다" : "") : "시군구를 고르면 쓸 수 있어요";
   const what = NKIND === "all" ? "병의원·약국" : NKIND === "hos" ? "병의원" : "약국";
   const where = sd ? sidoName(sd) + (sg ? " " + sgWhere() : "") + ($("nEmd").value.trim() && sd ? " " + $("nEmd").value.trim() : "") : "전국";
+  const tip = $("nTip");
+  if(tip){ tip.className = "ntip " + (sg ? "ok" : sd ? "mid" : "go");
+    tip.innerHTML = sg ? `✓ <b>${esc(where)}</b>에서만 찾아서 빠르게 검색합니다`
+      : sd ? `💡 <b>시군구</b>까지 고르면 더 빨리 찾아요${hos ? " · 평가로 거르기도 시군구를 골라야 쓸 수 있어요" : ""}`
+      : `💡 <b>지역(시도·시군구)을 먼저 고르면</b> 그 지역만 찾아서 훨씬 빠릅니다. 전국 검색은 오래 걸릴 수 있어요.`; }
   $("nHint").innerHTML = q ? `<b>${esc(where)}</b>에서 이름에 <b>'${esc(q)}'</b>가 들어간 ${what}을 찾습니다`
     : sd ? `<b>${esc(where)}</b>의 ${what}을 모두 불러옵니다${sg ? "" : " · 시군구까지 고르면 빠릅니다"}` : `이름을 넣거나 지역을 고르세요`;
 }
