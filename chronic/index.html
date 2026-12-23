@@ -549,8 +549,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
         <div class="nstep"><span class="nsn">1</span><b>지역</b> 먼저 고르기 <span class="sub">(시도 → 시군구)</span></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
         <div class="ntip" id="nTip"></div>
-        <div class="nstep"><span class="nsn">2</span><b>이름</b> <span class="sub">(비우면 고른 지역 전체)</span></div>
-        <div class="ntools nqrow"><input type="text" id="nQ" placeholder="병의원·약국 이름 (예: 내과, 영채)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
+        <div class="nstep"><span class="nsn">2</span><b>상호명</b> <span class="sub">(비우면 고른 지역 전체)</span></div>
+        <div class="ntools nqrow"><input type="text" id="nQ" placeholder="병의원·약국 이름 (예: 내과, 유한)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
         <div class="neval" id="nEval"><b>평가로 거르기</b>
           <label><input type="checkbox" value="24"><span class="em hd"></span>고혈압·당뇨병</label>
           <label><input type="checkbox" value="17"><span class="em copd"></span>COPD</label>
@@ -886,7 +886,8 @@ async function apiRaw(params, tries){
       return j;
     }catch(e){
       if(e.quota || n >= tries || !BUSY.test(e.message)) throw (BUSY.test(e.message) ? new Error("심평원 서버가 지금 바빠서 응답하지 못했습니다. 잠시 뒤 다시 검색해 주세요. (" + e.message.slice(0, 80) + ")") : e);
-      await new Promise(ok => setTimeout(ok, 1200 * n));
+      if(params.svc === "basis" || params.svc === "pharm") window.N_RETRY = (window.N_RETRY || 0) + 1;
+      await new Promise(ok => setTimeout(ok, /ResourceLimit|resourcepool|No resources/i.test(e.message) ? 250 : 900 * n));
     }
   }
 }
@@ -2206,7 +2207,7 @@ const QF_PRESET = {
          desc:"모두 자동 · 목록 최대 6,000곳 · 평가 조회 확인 없이 진행"}
 };
 let QF = Object.assign({mode:"std"}, QF_PRESET.std, store.get("chronic_qf", {}));
-let N_CAPX = 0;
+let N_CAPX = 0, N_SEQ = 0, N_TICK = 0;
 const qfSave = () => { store.set("chronic_qf", QF); const b = $("nQf"); if(b) b.textContent = "⚙ " + (QF.mode === "custom" ? "직접 설정" : QF_PRESET[QF.mode].name.split(" ")[0]); };
 /* 상세 정보 기기 저장 (7일) — 같은 기관은 다시 부르지 않음 */
 const DET_FRESH = 7 * 864e5, SKIP = "__skip__";
@@ -2303,11 +2304,18 @@ async function nearSearch(){
     return {items, total: rs.reduce((t, r) => t + r.total, 0)}; };
   const cap = N_CAPX || Math.min(q ? 2000 : 6000, QF.cap); N_CAPX = 0;
   N_STOP = false; NFAVONLY = false; NTELEONLY = false;
-  $("nRes").innerHTML = '<div class="pempty">찾는 중…</div>'; $("nOut").innerHTML = "";
-  RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r])); const t0 = performance.now();
+  $("nRes").innerHTML = '<div class="pempty" id="nWait">찾는 중…</div>'; $("nOut").innerHTML = "";
+  RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r])); const t0 = performance.now(), seq = ++N_SEQ; window.N_RETRY = 0;
+  clearInterval(N_TICK); N_TICK = setInterval(() => { const w = $("nWait"); if(!w || seq !== N_SEQ){ clearInterval(N_TICK); return; } const s = Math.round((performance.now() - t0) / 1000);
+    w.innerHTML = `찾는 중… <b>${s}초</b>${s >= 6 ? `<br><span class="sub">심평원 서버 응답이 느립니다${window.N_RETRY ? ` · 서버가 바빠 다시 요청 중 (${window.N_RETRY}회)` : ""}. 같은 조건은 다음부터 바로 나옵니다.</span>` : ""}`; }, 1000);
   try{
-    const [a, b] = await Promise.all([NKIND === "ph" ? {items:[], total:0} : multi("basis", hk ? {clCd:hk} : {}),
-                                      NKIND === "hos" ? {items:[], total:0} : multi("pharm", {}).catch(() => ({items:[], total:0}))]);
+    // 병의원을 먼저 보여 주고, 약국은 늦으면 나중에 붙임
+    const pP = NKIND === "hos" ? Promise.resolve({items:[], total:0}) : multi("pharm", {}).catch(() => ({items:[], total:0}));
+    let pDone = null; pP.then(v => pDone = v);
+    const a = NKIND === "ph" ? {items:[], total:0} : await multi("basis", hk ? {clCd:hk} : {});
+    if(NKIND === "ph" || ev.length) await pP; else await new Promise(r => setTimeout(r, 30));
+    const pLate = !pDone; const b = pDone || {items:[], total:0};
+    clearInterval(N_TICK);
     const partial = a.items.length + b.items.length < a.total + b.total && cap < 6000;
     const han = a.items.length; a.items = a.items.filter(noHan); a.total -= han - a.items.length;
     b.items.forEach(it => { it.clCdNm = it.clCdNm || "약국"; it._ph = true; });
@@ -2334,7 +2342,11 @@ async function nearSearch(){
       if(r.fail) title += ` <span class="sub">(${r.fail}곳 조회 실패)</span>`;
     }
     const sec = (performance.now() - t0) / 1000; title += ` <span class="sub" title="걸린 시간">· ${sec < 10 ? sec.toFixed(1) : Math.round(sec)}초</span>`;
+    if(pLate) title += ` <span class="sub" id="nPhWait">· 약국 불러오는 중…</span>`;
     renderNList(L, total, title);
+    if(pLate) pP.then(bb => { if(seq !== N_SEQ) return; bb.items.forEach(it => { it.clCdNm = it.clCdNm || "약국"; it._ph = true; });
+      const L2 = [...NLIST, ...bb.items]; const t2 = NTITLE.replace(/ <span class="sub" id="nPhWait">[^<]*<\/span>/, "");
+      renderNList(L2, NTOTAL + bb.total, t2); const m2 = $("nMoreAll"); if(m2) m2.onclick = () => { N_CAPX = 6000; nearSearch(); }; drawList(L2); });
     const mb = $("nMoreAll"); if(mb) mb.onclick = () => { N_CAPX = 6000; nearSearch(); };
     drawList(L);
     if(L.length === 1) showDetail(L[0]);
