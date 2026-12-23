@@ -372,7 +372,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tlprev{max-height:46vh;overflow:auto;border:1px solid var(--line2);border-radius:10px;margin:8px 0 12px}
 .tlprev table{width:100%;border-collapse:collapse;font-size:12.5px}.tlprev th{position:sticky;top:0;background:var(--soft);text-align:left;padding:6px 8px}.tlprev td{padding:5px 8px;border-top:1px solid var(--line)}
 .dasm .bdck{display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0}.dasm .bdck input{width:15px;height:15px;margin:0;accent-color:#e8701a;flex:none}
-.bdbtn{margin-left:8px;border:1px solid #e8701a!important;color:#e8701a!important;font-weight:800}
+.bdbtn{margin-left:8px;border:1.5px solid #e8701a!important;color:#e8701a!important;font-weight:800;display:inline-flex!important;align-items:center;gap:5px;padding:3px 12px 3px 6px!important;vertical-align:middle}.bdbtn .bdico{font-size:1.75em;line-height:1;margin:-4px 0}
 .bdwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
 .bdwrap canvas{width:100%;height:auto;border-radius:12px;box-shadow:0 2px 12px #0002;background:#fff}
 .bdform label{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px;font-weight:600}.bdform input[type=text],.bdform select{width:100%}
@@ -548,7 +548,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 <div class="wrap">
       <div class="card" id="secNear">
         <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><button type="button" class="q2 ntelb" id="nTele" style="display:none" title="비대면 진료 유력 병원 명단 관리 (통합관리자)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
-        <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="all">병의원 + 약국</button><button type="button" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
+        <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="nstep"><span class="nsn">1</span><b>지역</b> 먼저 고르기 <span class="sub">(시도 → 시군구)</span></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
         <div class="ntip" id="nTip"></div>
@@ -730,7 +730,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 <div class="modal" id="bdModal" role="dialog" aria-modal="true" aria-labelledby="bdTitle">
   <div class="mbox" style="max-width:980px">
-    <div class="mhead"><h2 id="bdTitle">🏅 대표 이미지 만들기</h2><button class="x" id="bdX" aria-label="닫기">×</button></div>
+    <div class="mhead"><h2 id="bdTitle">🏅 온라인 배너 만들기</h2><button class="x" id="bdX" aria-label="닫기">×</button></div>
     <div class="bdwrap">
       <div><canvas id="bdCv" width="1080" height="1080"></canvas><div class="pempty" id="bdEmpty" style="display:none">오른쪽에서 자랑할 평가 항목을 하나 이상 고르세요.</div></div>
       <div class="bdform">
@@ -1532,7 +1532,7 @@ function nFillSggu(){
   const sd = $("nSido").value; NSG.clear(); $("nSggu").disabled = !sd; $("nSgguP").hidden = true;
   $("nSgguP").innerHTML = sd ? `<div class="mh"><span>시군구 여러 곳 선택</span><span><button type="button" data-a="all">모두</button>·<button type="button" data-a="none">해제</button></span></div>
     <div class="ml">${sgguTable(sd).map(([c,n]) => `<label><input type="checkbox" value="${c}">${esc(n)}</label>`).join("")}</div><div class="mf"><button type="button" class="btn pri" data-a="ok">선택 완료</button></div>` : "";
-  $("nSgguP").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? NSG.add(i.value) : NSG.delete(i.value); sgLabel(); nSync(); });
+  $("nSgguP").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? NSG.add(i.value) : NSG.delete(i.value); sgLabel(); nSync(); rgPrefetch(); });
   $("nSgguP").querySelectorAll("[data-a]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
     if(a === "ok"){ $("nSgguP").hidden = true; return; }
     $("nSgguP").querySelectorAll("input").forEach(i => { i.checked = a === "all"; i.checked ? NSG.add(i.value) : NSG.delete(i.value); }); sgLabel(); nSync(); });
@@ -2287,7 +2287,29 @@ const QF_PRESET = {
          desc:"모두 자동 · 목록 최대 6,000곳 · 평가 조회 확인 없이 진행"}
 };
 let QF = Object.assign({mode:"std"}, QF_PRESET.std, store.get("chronic_qf", {}));
-let N_CAPX = 0, N_SEQ = 0, N_TICK = 0, D_SEQ = 0, PF_T = 0;
+let N_CAPX = 0, N_SEQ = 0, N_TICK = 0, D_SEQ = 0, PF_T = 0, RG_T = 0;
+/* 시군구 목록 저장소: 같은 시군구는 하루 동안 다시 부르지 않음 (Vercel 캐시도 같은 주소라 다른 직원이 먼저 받았으면 빠름) */
+const RG_TTL = 864e5, RG_MEM = new Map(), RG_CACHE = "chronic-region-v1";
+const rgKey = (svc, sd, sg) => `${svc}|${sd}|${sg}`;
+async function rgGet(k){
+  const m = RG_MEM.get(k); if(m && Date.now() - m.at < RG_TTL) return m;
+  try{ if(!window.caches) return null; const c = await caches.open(RG_CACHE), r = await c.match("/__rg/" + encodeURIComponent(k)); if(!r) return null;
+    const v = await r.json(); if(Date.now() - v.at > RG_TTL){ c.delete("/__rg/" + encodeURIComponent(k)); return null; } RG_MEM.set(k, v); return v; }catch(e){ return null; }
+}
+async function rgPut(k, v){ RG_MEM.set(k, v); try{ if(window.caches){ const c = await caches.open(RG_CACHE); await c.put("/__rg/" + encodeURIComponent(k), new Response(JSON.stringify(v), {headers: {"Content-Type": "application/json"}})); } }catch(e){} }
+const RG_RUN = new Map();
+function regionList(svc, sd, sg){   // 시군구 전체(최대 6,000곳) — 같은 요청이 동시에 오면 하나로 묶음
+  const k = rgKey(svc, sd, sg); if(RG_RUN.has(k)) return RG_RUN.get(k);
+  const p = (async () => { const c = await rgGet(k); if(c) return {...c, cached: true};
+    const r = await pagedList({svc, sidoCd: sd, sgguCd: sg}, 6000); const v = {items: r.items, total: r.total, at: Date.now()};
+    if(r.items.length >= r.total || r.items.length >= 6000) rgPut(k, v); return v; })();
+  RG_RUN.set(k, p); p.finally(() => RG_RUN.delete(k)); return p;
+}
+function rgPrefetch(){   // 시군구를 고르면 검색 누르기 전에 미리 받기
+  clearTimeout(RG_T); RG_T = setTimeout(() => { const sd = $("nSido").value; if(!sd || !NSG.size || NSG.size > 3) return;
+    [...NSG].forEach(sg => { if(NKIND !== "ph") regionList("basis", sd, sg).catch(() => {}); if(NKIND !== "hos") regionList("pharm", sd, sg).catch(() => {}); }); }, 700);
+}
+const nmHas = (name, q) => { const a = String(name || "").replace(/\s/g, ""), b = String(q || "").replace(/\s/g, ""); return !b || a.includes(b); };
 const PEND = "__pending__";
 function prefetchDet(it){   // 목록에서 행 위에 잠깐 머물면 평가 등급을 미리 받아 둠 (누르면 바로 보이게)
   if(!it || it._ph || !it.ykiho || detGet(it.ykiho, "asm") !== undefined) return;
@@ -2327,7 +2349,7 @@ function qfCustom(){ QF.mode = "custom"; QF.top5 = $("qfT5").checked; QF.dtl = $
   const ev = +$("qfEv").value; QF.evAsk = ev > 0; QF.evMax = ev; qfSave(); qfRender(); }
 
 /* ── 찾기 화면 상태 ── */
-let NSORT = {k: "", d: 1}, NKIND = store.get("chronic_nkind", "all"), N_STOP = false, NFAVONLY = false, NTITLE = "", NTOTAL = 0;
+let NSORT = {k: "", d: 1}, NKIND = (k => k === "ph" ? "ph" : "hos")(store.get("chronic_nkind", "hos")), N_STOP = false, NFAVONLY = false, NTITLE = "", NTOTAL = 0;
 const evPicks = () => [...document.querySelectorAll("#nEval input:checked")].map(i => i.value);
 function nSync(){
   const sd = $("nSido").value, sg = NSG.size ? "1" : "", q = $("nQ").value.trim(), hos = NKIND !== "ph";
@@ -2386,7 +2408,17 @@ async function nearSearch(){
   if(q && q.length < 2 && !sg){ $("nRes").innerHTML = '<div class="pempty">이름은 2글자 이상 넣거나, 시군구까지 고른 뒤 검색하세요.</div>'; return; }
   const loc = {}; if(q) loc.yadmNm = q; if(sd) loc.sidoCd = sd; if(emd) loc.emdongNm = emd;
   const locs = sgs.length ? sgs.map(c => ({...loc, sgguCd: c})) : [loc];   // 시군구 여러 곳 → 곳마다 조회해서 합침
-  const multi = async (svc, extra) => { const rs = await Promise.all(locs.map(l => pagedList({svc, ...l, ...extra}, cap)));
+  const multi = async (svc, extra) => {
+    if(sgs.length){   // 시군구를 고른 경우: 시군구 전체 목록(저장본) → 이름·종류·읍면동은 화면에서 거름
+      const rs = await Promise.all(sgs.map(c => regionList(svc, sd, c)));
+      const seen = new Set(), items = [];
+      rs.forEach(r => r.items.forEach(it => { const k = it.ykiho || it.yadmNm + "|" + it.addr; if(seen.has(k)) return;
+        if(q && !nmHas(it.yadmNm, q)) return; if(extra.clCd && String(it.clCd) !== String(extra.clCd)) return;
+        if(emd && !(String(it.emdongNm || "").includes(emd) || String(it.addr || "").includes(emd))) return;
+        seen.add(k); items.push(it); }));
+      return {items, total: items.length};
+    }
+    const rs = await Promise.all(locs.map(l => pagedList({svc, ...l, ...extra}, cap)));
     const seen = new Set(), items = []; rs.forEach(r => r.items.forEach(it => { const k = it.ykiho || it.yadmNm + "|" + it.addr; if(!seen.has(k)){ seen.add(k); items.push(it); } }));
     return {items, total: rs.reduce((t, r) => t + r.total, 0)}; };
   const cap = N_CAPX || Math.min(q ? 2000 : 6000, QF.cap); N_CAPX = 0;
@@ -2394,7 +2426,7 @@ async function nearSearch(){
   $("nRes").innerHTML = '<div class="pempty" id="nWait">찾는 중…</div>'; $("nOut").innerHTML = "";
   RAWY = Object.fromEntries(RAW.map(r => [r.ykiho, r])); const t0 = performance.now(), seq = ++N_SEQ; window.N_RETRY = 0;
   clearInterval(N_TICK); N_TICK = setInterval(() => { const w = $("nWait"); if(!w || seq !== N_SEQ){ clearInterval(N_TICK); return; } const s = Math.round((performance.now() - t0) / 1000);
-    w.innerHTML = `찾는 중… <b>${s}초</b>${s >= 6 ? `<br><span class="sub">심평원 서버 응답이 느립니다${window.N_RETRY ? ` · 서버가 바빠 다시 요청 중 (${window.N_RETRY}회)` : ""}. 같은 조건은 다음부터 바로 나옵니다.</span>` : ""}`; }, 1000);
+    w.innerHTML = `찾는 중… <b>${s}초</b>${s >= 6 && sgs.length ? `<br><span class="sub">이 시군구 목록을 오늘 처음 받는 중입니다 — 받고 나면 오늘은 이 지역 검색이 바로 나옵니다.</span>` : ""}${s >= 6 && !sgs.length ? `<br><span class="sub">심평원 서버 응답이 느립니다${window.N_RETRY ? ` · 서버가 바빠 다시 요청 중 (${window.N_RETRY}회)` : ""}. 같은 조건은 다음부터 바로 나옵니다.</span>` : ""}`; }, 1000);
   try{
     // 병의원을 먼저 보여 주고, 약국은 늦으면 나중에 붙임
     const pP = NKIND === "hos" ? Promise.resolve({items:[], total:0}) : multi("pharm", {}).catch(() => ({items:[], total:0}));
@@ -2545,10 +2577,10 @@ async function showDetail(it){
       const ks = asmIt ? Object.keys(asmIt).filter(k => /^asmGrd\d+$/.test(k) && String(asmIt[k]).trim() !== "" && String(asmIt[k]).trim() !== "0") : [];
       const ordK = (a,b) => { const o = ["24","17","16"]; const ia = o.indexOf(a.slice(6)), ib = o.indexOf(b.slice(6)); return (ia<0?9:ia) - (ib<0?9:ib) || a.localeCompare(b); };
       BD = { it, items: [...ks].sort(ordK).map(k => { const c = k.slice(6), v = String(asmIt[k]).trim(), n = grdNum(v), good = (n && n <= 2) || /양호/.test(v); const pb = BD && BD.it === it ? BD : prevBD, pv = pb && pb.items.find(x => x.c === c); return {c, name: ASM_NAME[c] || "평가항목 " + c, v, n, good, on: pv ? pv.on : good}; }) };
-      html += `<div class="dsec"><h4>심평원 평가 등급${ks.length ? ` <button type="button" class="q2 bdbtn" id="bdOpen" title="체크한 항목으로 비대면 진료 사이트용 대표 이미지 만들기">🏅 JPG·GIF 만들기</button>` : ""}</h4>${ks.length ? `<div class="dasm">${ks.sort((a,b) => { const o = ["24","17","16"]; const ia = o.indexOf(a.slice(6)), ib = o.indexOf(b.slice(6)); return (ia<0?9:ia) - (ib<0?9:ib) || a.localeCompare(b); }).map(k => {
+      html += `<div class="dsec"><h4>심평원 평가 등급${ks.length ? ` <button type="button" class="q2 bdbtn" id="bdOpen" title="체크한 항목으로 비대면 진료 사이트용 대표 이미지(JPG·GIF) 만들기"><span class="bdico">🏅</span>온라인 배너 만들기</button>` : ""}</h4>${ks.length ? `<div class="dasm">${ks.sort((a,b) => { const o = ["24","17","16"]; const ia = o.indexOf(a.slice(6)), ib = o.indexOf(b.slice(6)); return (ia<0?9:ia) - (ib<0?9:ib) || a.localeCompare(b); }).map(k => {
           const c = k.slice(6), v = String(asmIt[k]).trim(), n = grdNum(v), good = (n && n <= 2) || /양호/.test(v);
           const md = c === "24" ? "hd" : c === "17" ? "copd" : c === "16" ? "ast" : "";
-          return `<span class="${good ? "good" : ""}"><label class="bdck" title="체크하면 대표 이미지에 들어갑니다"><input type="checkbox" data-bc="${c}" ${(BD && (BD.items.find(x => x.c === c) || {}).on) ? "checked" : ""}>${md ? `<span class="em ${md}" style="margin:0 2px 0 0">${MEDAL}</span>` : ""}${esc(ASM_NAME[c] || "평가항목 " + c)} <b>${n ? n + "등급" : esc(v === "0" ? "-" : v)}</b></label></span>`; }).join("")}</div><div class="note" style="margin-top:4px">비대면 진료 사이트에 자랑할 항목을 체크하고 <b>🏅 JPG·GIF 만들기</b>를 누르세요 (1~2등급·양호는 미리 체크됨)</div>` : `<div class="sub">평가 기록이 없습니다 (평가 대상이 아니거나 신규 기관).</div>`}</div>`;
+          return `<span class="${good ? "good" : ""}"><label class="bdck" title="체크하면 대표 이미지에 들어갑니다"><input type="checkbox" data-bc="${c}" ${(BD && (BD.items.find(x => x.c === c) || {}).on) ? "checked" : ""}>${md ? `<span class="em ${md}" style="margin:0 2px 0 0">${MEDAL}</span>` : ""}${esc(ASM_NAME[c] || "평가항목 " + c)} <b>${n ? n + "등급" : esc(v === "0" ? "-" : v)}</b></label></span>`; }).join("")}</div><div class="note" style="margin-top:4px">비대면 진료 사이트에 자랑할 항목을 체크하고 <b>🏅 온라인 배너 만들기</b>를 누르세요 (1~2등급·양호는 미리 체크됨)</div>` : `<div class="sub">평가 기록이 없습니다 (평가 대상이 아니거나 신규 기관).</div>`}</div>`;
     }
     const moreSec = t => `<div class="dsec"><h4>${t}</h4><button type="button" class="q2 dmore">＋ 불러오기</button> <span class="sub">조회 방식이 '필요할 때만'이라 아직 부르지 않았어요</span></div>`;
     if(skT5) html += moreSec("진료 많은 질병 5"); else if(pT) html += loadSec("진료 많은 질병 5"); else {
