@@ -543,7 +543,7 @@ body:has(.policy) .theme-fab{display:none}
 .w-submit{width:100%;height:52px;font-size:16px;font-weight:800;border-radius:14px;margin:18px 0 8px}
 .cprev{display:flex;gap:6px;flex-wrap:wrap}
 .thumb.sm{width:64px;height:64px;border-radius:10px}
-.thumb.sm button{width:20px;height:20px;top:3px;right:3px}
+.thumb.sm button{width:20px;height:20px;top:3px;right:3px}.thumb.sm .c-ed{top:auto;bottom:3px;background:var(--accent,#1f6f43)}.cprev .thumb.sm{width:76px;height:76px}.c-edtip{align-self:center;font-size:11.5px;color:var(--muted)}
 .cimg-btn{width:46px;height:46px;flex-shrink:0;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--muted);display:grid;place-items:center}
 .cimg-btn:hover{color:var(--accent);border-color:var(--accent)}
 .cmt-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -743,6 +743,10 @@ body:has(.policy) .theme-fab{display:none}
 .bx-types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:2px}.bx-types button{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px solid var(--border);background:var(--surface2);border-radius:11px;padding:9px 2px 7px;font-size:11.5px;font-weight:800;color:var(--text);cursor:pointer}
 .bx-form .bx-types button{padding:8px 2px;gap:0}.bx-form .lbl{margin-top:10px}.bx-form textarea{min-height:90px}
 .bx-save{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.bx-save .btn{flex:1}
+.bx-head{position:sticky;top:0;z-index:2;background:var(--surface);gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--border)}.bx-head h3{flex:1;text-align:center;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx-head .btn{min-width:64px}
+.bx-types button small{display:block;font-size:11px;font-weight:700;margin-top:3px;color:var(--muted)}.bx-types button.on small{color:var(--accent)}
+.bx-restore{margin:0 0 8px;font-size:12.5px;color:var(--accent);font-weight:700}
+@media (max-width:640px){.modal-back.bx-sheet{align-items:flex-start;padding:8px 8px 0}.bx-sheet .modal{max-height:calc(100% - 8px);border-radius:16px}.bx-sheet .bx-save{display:none}.bx-sheet .bx-form{padding-bottom:18px}}
 .bx-thumb{position:relative;flex-shrink:0;width:64px;height:36px;border-radius:7px;overflow:hidden;background:#000}.bx-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .bx-thumb.bx-noimg{background:#E53935}.bx-play{position:absolute;left:50%;top:50%;width:18px;height:13px;margin:-6.5px 0 0 -9px;border-radius:4px;background:rgba(229,57,53,.92)}.bx-play:after{content:'';position:absolute;left:7px;top:3.5px;border-style:solid;border-width:3px 0 3px 5px;border-color:transparent transparent transparent #fff}
 .bx-types button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
@@ -1003,20 +1007,38 @@ body:has(.policy) .theme-fab{display:none}
 @keyframes fxBubble{0%{transform:translateY(30px) scale(.2) rotate(-10deg);opacity:0}18%{transform:translateY(0) scale(1.12) rotate(4deg);opacity:1}30%{transform:translateY(-8px) scale(1) rotate(-2deg)}75%{transform:translateY(-160px) rotate(3deg);opacity:1}100%{transform:translateY(-260px) scale(.85) rotate(0);opacity:0}}
 .fx-bubble circle{animation:fxDot .6s ease-in-out infinite;transform-box:fill-box}.fx-bubble .d2{animation-delay:.15s}.fx-bubble .d3{animation-delay:.3s}@keyframes fxDot{50%{transform:translateY(-6px)}}
 .fx-bubble.calm{animation:fxPlaneCalm 1.6s ease both}.fx-bubble.calm circle{animation:none}
-.fxb{position:fixed;width:170px;height:170px;pointer-events:none;z-index:10001;animation:fxbIn .45s cubic-bezier(.3,1.6,.5,1) both}
+.fxb{position:fixed;width:200px;height:200px;pointer-events:none;z-index:10001;perspective:640px;animation:fxbIn .45s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes fxbIn{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
-.fxb-body{position:absolute;left:15px;right:15px;bottom:10px;height:96px;border-radius:8px;background:linear-gradient(180deg,#e2ad72,#c98b4e);border:3px solid #8a5a2b;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08),0 14px 24px rgba(0,0,0,.25);display:grid;place-items:center;z-index:3}
-.fxb-body b{font:900 22px/1 system-ui,sans-serif;color:#7a4a1c;letter-spacing:2px;opacity:.75;margin-top:18px}
-.fxb-tape{position:absolute;left:50%;top:0;width:26px;height:34px;margin-left:-13px;background:#f3d9a8;border-left:2px solid #c9a46a;border-right:2px solid #c9a46a;opacity:.9}
-.fxb-mouth{position:absolute;left:18px;right:18px;bottom:96px;height:16px;border-radius:50%;background:#5a3410;z-index:2;transition:opacity .15s}
-.fxb.shut .fxb-mouth{opacity:0}
-.fxb-flap{position:absolute;bottom:103px;width:72px;height:30px;background:linear-gradient(180deg,#d69c5e,#c18245);border:3px solid #8a5a2b;z-index:4;transition:transform .2s cubic-bezier(.5,1.6,.6,1)}
-.fxb-flap.l{left:15px;border-radius:6px 2px 2px 6px;transform-origin:3px 100%;transform:rotate(-125deg)}
-.fxb-flap.r{right:15px;border-radius:2px 6px 6px 2px;transform-origin:calc(100% - 3px) 100%;transform:rotate(125deg)}
-.fxb.shut .fxb-flap.l{transform:rotate(0)}.fxb.shut .fxb-flap.r{transform:rotate(0);transition-delay:.08s}
-.fxb-in{position:absolute;left:50%;top:-40px;font-size:54px;line-height:1;transform:translateX(-50%);z-index:1;opacity:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
-.fxb.drop .fxb-in{animation:fxbItem .45s cubic-bezier(.55,0,.8,.4) both}
-@keyframes fxbItem{0%{transform:translate(-50%,-50px) rotate(-20deg);opacity:0}25%{opacity:1}75%{transform:translate(-50%,58px) rotate(8deg);opacity:1}100%{transform:translate(-50%,95px) rotate(0);opacity:0}}
+.fxb-sh{position:absolute;left:28px;right:28px;bottom:16px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.38),rgba(0,0,0,0));transition:transform .2s}
+.fxb.thud .fxb-sh{transform:scale(1.15,.8)}
+.fxb-cube{position:absolute;left:100px;top:118px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-34deg)}
+.fxb-cube>*{position:absolute;box-sizing:border-box;transform-style:preserve-3d}
+.fxb-f{width:120px;height:90px;left:-60px;top:-45px;border:2px solid #8a5a2b;border-radius:3px;transform:translateZ(45px);background:linear-gradient(180deg,#ecbb80,#d39a5c 70%,#c98b4e);display:grid;place-items:center;overflow:hidden}
+.fxb-f::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:rgba(243,217,168,.85);border-left:1.5px solid #c9a46a;border-right:1.5px solid #c9a46a}
+.fxb-f b{position:relative;font:900 21px/1 system-ui,sans-serif;color:#7a4a1c;letter-spacing:2px;opacity:.8;margin-top:22px;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.fxb-bk{width:120px;height:90px;left:-60px;top:-45px;border:2px solid #7a4a1c;transform:rotateY(180deg) translateZ(45px);background:#a8703a}
+.fxb-r{width:90px;height:90px;left:-45px;top:-45px;border:2px solid #7a4a1c;transform:rotateY(90deg) translateZ(60px);background:linear-gradient(180deg,#c88a4c,#aa7038)}
+.fxb-l{width:90px;height:90px;left:-45px;top:-45px;border:2px solid #7a4a1c;transform:rotateY(-90deg) translateZ(60px);background:#9c6531}
+.fxb-bt{width:120px;height:90px;left:-60px;top:-45px;transform:rotateX(-90deg) translateZ(45px);background:#6e4218}
+.fxb-fl{border:2px solid #8a5a2b;background:linear-gradient(0deg,#d9a161,#c58747);transform-origin:50% 100%;transition:transform .22s cubic-bezier(.5,1.5,.6,1)}
+.fxb-fl.ff,.fxb-fl.fb{width:120px;height:45px;left:-60px;top:-45px}
+.fxb-fl.fr,.fxb-fl.fls{width:90px;height:60px;left:-45px;top:-60px}
+.fxb-fl.ff{transform:translateY(-45px) translateZ(45px) rotateX(-38deg)}
+.fxb-fl.fb{transform:translateY(-45px) translateZ(-45px) rotateY(180deg) rotateX(-38deg)}
+.fxb-fl.fr{transform:translateY(-45px) translateX(60px) rotateY(90deg) rotateX(-30deg)}
+.fxb-fl.fls{transform:translateY(-45px) translateX(-60px) rotateY(-90deg) rotateX(-30deg)}
+.fxb.shut .fxb-fl.fr{transform:translateY(-45px) translateX(60px) rotateY(90deg) rotateX(90deg)}
+.fxb.shut .fxb-fl.fls{transform:translateY(-45px) translateX(-60px) rotateY(-90deg) rotateX(90deg)}
+.fxb.shut .fxb-fl.ff{transform:translateY(-46px) translateZ(45px) rotateX(90deg);transition-delay:.1s}
+.fxb.shut .fxb-fl.fb{transform:translateY(-46px) translateZ(-45px) rotateY(180deg) rotateX(90deg);transition-delay:.1s}
+.fxb-tp{width:22px;height:92px;left:-11px;top:-46px;background:#f3d9a8;border-left:1.5px solid #c9a46a;border-right:1.5px solid #c9a46a;transform:translateY(-47px) rotateX(90deg);opacity:0;transition:opacity .12s .3s}
+.fxb.shut .fxb-tp{opacity:.95}
+.fxb-in{width:76px;height:76px;left:-38px;top:-38px;display:grid;place-items:center;font-size:58px;line-height:1;opacity:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.fxb-in .bxi,.fxb-in svg{width:72px!important;height:72px!important;display:block}
+.fxb.drop .fxb-in{animation:fxbItem .5s cubic-bezier(.55,0,.8,.4) both}
+@keyframes fxbItem{0%{transform:translate3d(0,-190px,0) rotateY(34deg) rotateX(24deg) rotate(-18deg) scale(1.15);opacity:0}
+  20%{opacity:1}70%{transform:translate3d(0,-40px,0) rotateY(34deg) rotateX(24deg) rotate(6deg);opacity:1}
+  100%{transform:translate3d(0,10px,0) rotateY(34deg) rotateX(24deg) scale(.8);opacity:0}}
 .fxb.thud{animation:fxbThud .4s ease-out}
 @keyframes fxbThud{0%{transform:translateY(-14px)}35%{transform:translateY(0) scale(1.12,.86)}65%{transform:scale(.96,1.05)}100%{transform:none}}
 .fxb.fly{animation:fxbFly .52s cubic-bezier(.5,-.25,.7,1) both}
@@ -1305,11 +1327,13 @@ const FX = {
     const t = typeof target === 'string' ? document.querySelector(target) : target;
     if (this.calm) { if (t) this.pop(t, 'fx-gulp'); return; }
     const b = document.createElement('div'); b.className = 'fxb';
-    b.innerHTML = `<div class="fxb-in">${item}</div><div class="fxb-mouth"></div><div class="fxb-flap l"></div><div class="fxb-flap r"></div><div class="fxb-body"><span class="fxb-tape"></span><b>VOY</b></div>`;
-    const W = 170; b.style.left = (innerWidth - W) / 2 + 'px'; b.style.top = (innerHeight * .42 - W / 2) + 'px';
+    const ico = typeof BOX_T !== 'undefined' && BOX_T[item] ? `<i class="bxi">${BOX_T[item][0]}</i>` : esc(item);   // 유튜브·인스타·웹·메모는 그 로고가 상자로 쏙
+    b.innerHTML = `<div class="fxb-sh"></div><div class="fxb-cube"><div class="fxb-bt"></div><div class="fxb-bk"></div><div class="fxb-l"></div><div class="fxb-in">${ico}</div><div class="fxb-r"></div><div class="fxb-f"><b>VOY</b></div>`
+      + `<div class="fxb-fl fb"></div><div class="fxb-fl fls"></div><div class="fxb-fl fr"></div><div class="fxb-fl ff"></div><div class="fxb-tp"></div></div>`;
+    const W = 200; b.style.left = (innerWidth - W) / 2 + 'px'; b.style.top = (innerHeight * .4 - W / 2) + 'px';
     this.layer().appendChild(b); this.play('whoosh');
     setTimeout(() => b.classList.add('drop'), 380);                               // 물건 쏙
-    setTimeout(() => b.classList.add('shut'), 800);                               // 뚜껑 닫힘
+    setTimeout(() => b.classList.add('shut'), 860);                               // 뚜껑 닫힘
     setTimeout(() => { b.classList.add('thud'); this.play('thud'); this.vib([25, 30, 40]); }, 1000);   // 쿵!
     setTimeout(() => {                                                            // Digital Hub로 날아감
       const tr = t && t.getBoundingClientRect(), br = b.getBoundingClientRect();
@@ -1456,7 +1480,7 @@ const VOICE_CATS = [
   { k: 'merit',     g: 'review', t: '장려 Voice',   e: '🥉', d: '본사 심의로 선정' },
   { k: 'popular',   g: 'result', t: '인기 Voice',   e: '🔥', d: '받은 좋아요, 댓글|점수 1위권' },   // '|' = 모바일 줄바꿈
   { k: 'reaction',  g: 'result', t: '리액션 Voice', e: '💬', d: '댓글을 가장 많이 쓴 회원' },
-  { k: 'big',       g: 'result', t: 'Big Voice',    e: '📣', d: '글을 가장 많이 쓴 회원' },
+  { k: 'big',       g: 'result', t: 'Active Voice', e: '📣', d: '글을 가장 많이 쓴 회원' },
   { k: 'nth',       g: 'event',  t: 'N번째 Voice',  e: '🎁', d: '히든보이스 이벤트 당첨' },
   { k: 'survey',    g: 'event',  t: '설문 이벤트 당첨', e: '📋', d: 'VOY Research 참여 추첨' }
 ];
@@ -1529,9 +1553,9 @@ function fmtDT(iso) { if (!iso) return ''; const d = new Date(new Date(iso).getT
 // MEMBER_LITE: 회원 정보는 이메일·성명·부서명·지점명·직책만 받습니다 (사번·구분·영업소·직위 미수집).
 // 전체 항목으로 되돌리려면 false로 바꾸면 됩니다. (DB 컬럼은 그대로 두고 화면·등록에서만 제외)
 const MEMBER_LITE = true;
-const MEMBER_FIELDS_ALL = [['real_name', '성명'], ['emp_no', '사번'], ['category', '구분'], ['org_branch', '조직지점'], ['work_branch', '근무지점'], ['sales_office', '영업소'], ['position', '직위'], ['duty', '직책']];
+const MEMBER_FIELDS_ALL = [['real_name', '성명'], ['emp_no', '사번'], ['category', '구분'], ['org_branch', '조직지점'], ['team', '부서'], ['work_branch', '근무지점'], ['sales_office', '영업소'], ['position', '직위'], ['duty', '직책']];
 // LITE에서도 부서명·지점명·직책은 받음 (통합관리자만 보는 정보) — 사번·구분·영업소·직위는 계속 미수집
-const MEMBER_FIELDS_LITE = [['real_name', '성명'], ['emp_no', '사번'], ['org_branch', '부서명'], ['work_branch', '지점명'], ['duty', '직책']];   // 사번: 숫자 8자리 (초기 비밀번호로도 사용)
+const MEMBER_FIELDS_LITE = [['real_name', '성명'], ['emp_no', '사번'], ['org_branch', '사업부'], ['team', '부서'], ['work_branch', '지점'], ['duty', '직책']];   // 사번: 숫자 8자리 (초기 비밀번호로도 사용)
 const MEMBER_FIELDS = MEMBER_LITE ? MEMBER_FIELDS_LITE : MEMBER_FIELDS_ALL;
 
 const NICK_ADJ = ['사랑스러운','유쾌한','든든한','활기찬','밝은','용감한','씩씩한','다정한','상냥한','명랑한','슬기로운','부지런한','느긋한','당당한','반짝이는','포근한','따뜻한','재빠른','신중한','엉뚱한','귀여운','멋진','행복한','즐거운','싱그러운','튼튼한','꼼꼼한','차분한','유능한','열정적인','수줍은','친절한','성실한','현명한','빛나는','상큼한','듬직한','늠름한','다정다감한','호탕한'];
@@ -1945,7 +1969,7 @@ const API = {
     const sup = this.profile?.role === 'super', r = Local.clone(row);
     r.mine = row.user_id === this.uid;
     if (!sup) { r.user_id = null; r.author_dept = null; }
-    else if (row.author_role !== 'admin') { const u = Local.db.users.find(x => x.id === row.user_id); if (u) r.author_dept = [u.org_branch, u.work_branch].filter(Boolean).join(' ') || row.author_dept; }
+    else if (row.author_role !== 'admin') { const u = Local.db.users.find(x => x.id === row.user_id); if (u) r.author_dept = [u.org_branch, u.team, u.work_branch].filter(Boolean).join(' ') || row.author_dept; }
     return r;
   },
 
@@ -2528,7 +2552,7 @@ const API = {
     const c = db.comments.filter(x => x.user_id === uid && x.month_key === mk).pop(); if (c) return c.author_nickname;
     return u.nickname; },
   _supRow(u) { const sup = this.profile && this.profile.role === 'super';
-    return { real_name: sup ? u.real_name : null, emp_no: sup ? u.emp_no : null, dept: sup ? [u.org_branch, u.work_branch].filter(Boolean).join(' ') : null }; },
+    return { real_name: sup ? u.real_name : null, emp_no: sup ? u.emp_no : null, dept: sup ? [u.org_branch, u.team, u.work_branch].filter(Boolean).join(' ') : null }; },
   async adminVoiceStats(mk) {
     if (!LOCAL) return must(await sb.rpc('admin_voice_stats', { mk, org_: this.room }));
     const db = Local.db, w = db.settings.score || { like: 1, comment: 2 }, g = {};
@@ -2746,7 +2770,7 @@ const API = {
   async adminSurveyWho(sid) {   // 응답자: 닉네임(리서치 권한자) · 실명/사번/소속(통합관리자만)
     if (LOCAL) { const sup = this.profile?.role === 'super';
       return (Local.db.surveyResponses || []).filter(r => r.survey_id === sid).map(r => { const u = r.user_id ? Local.db.users.find(x => x.id === r.user_id) || {} : null;
-        return { id: r.id, via: r.via || (r.user_id ? 'member' : 'admin'), nickname: u ? u.nickname || '탈퇴회원' : null, real_name: sup && u ? u.real_name : null, emp_no: sup && u ? u.emp_no : null, dept: sup && u ? [u.org_branch, u.work_branch].filter(Boolean).join(' ') : null }; }); }
+        return { id: r.id, via: r.via || (r.user_id ? 'member' : 'admin'), nickname: u ? u.nickname || '탈퇴회원' : null, real_name: sup && u ? u.real_name : null, emp_no: sup && u ? u.emp_no : null, dept: sup && u ? [u.org_branch, u.team, u.work_branch].filter(Boolean).join(' ') : null }; }); }
     return must(await sb.rpc('admin_survey_who', { sid })) || [];
   },
   async adminResetSurvey(sid) {
@@ -2790,7 +2814,7 @@ const API = {
     const d = (Local.db.surveyDraws || []).find(x => x.survey_id === sid); if (!d) return null;
     const sup = this.profile?.role === 'super';
     return { drawn_at: d.drawn_at, winner_count: d.winner_count, winners: d.winner_ids.map(id => { const u = Local.db.users.find(x => x.id === id) || {};
-      return { nickname: u.nickname, real_name: sup ? u.real_name : null, emp_no: sup ? u.emp_no : null, dept: sup ? [u.org_branch, u.work_branch].filter(Boolean).join(' ') : null }; }) };
+      return { nickname: u.nickname, real_name: sup ? u.real_name : null, emp_no: sup ? u.emp_no : null, dept: sup ? [u.org_branch, u.team, u.work_branch].filter(Boolean).join(' ') : null }; }) };
   },
 
   /* ---------- 팝업 ---------- */
@@ -3826,25 +3850,48 @@ function boxClearAll() {
     } });
 }
 function boxForm(item, pre) {
-  const x = item || { type: pre && pre.url ? boxGuess(pre.url) : pre ? 'memo' : 'yt', title: (pre && pre.title) || '', url: (pre && pre.url) || '', text: (pre && pre.text) || '' };
-  openModal(`<div class="modal-head"><h3>${item ? 'Digital Hub 수정' : pre ? '📥 공유받은 내용 저장' : '📦 Digital Hub에 추가'}</h3><button class="icon-x" data-close>${I('x')}</button></div>
-    <div class="modal-body bx-form"><div class="bx-types">${Object.entries(BOX_T).filter(([k]) => k !== 'pdf').map(([k, v]) => `<button type="button" data-bt="${k}" class="${x.type === k ? 'on' : ''}" title="${v[1]}" aria-label="${v[1]}"><i class="bxi lg">${v[0]}</i></button>`).join('')}</div>
-      <label class="lbl">제목·키워드 <span style="color:#e03131">*</span></label><input id="bxTitle" maxlength="60" autocomplete="off" value="${esc(x.title)}" placeholder="검색할 때 쓸 제목이나 키워드">
-      <div id="bxUrlW"><label class="lbl">주소</label><div class="bx-url"><input id="bxUrl" inputmode="url" autocomplete="off" value="${esc(x.url)}" placeholder="https://"><button type="button" class="btn sm" id="bxPaste">붙여넣기</button></div></div>
+  /* 새로 추가할 때는 쓰던 내용을 잠깐 기억 (창이 닫혀도 다시 열면 이어서) */
+  const DK = 'voy_bx_draft'; let dr = null;
+  if (!item && !pre) { try { dr = JSON.parse(sessionStorage.getItem(DK) || 'null'); } catch (e) {} }
+  const x = item || (dr && (dr.title || dr.url || dr.text) ? { type: dr.type || 'yt', title: dr.title || '', url: dr.url || '', text: dr.text || '' }
+    : { type: pre && pre.url ? boxGuess(pre.url) : pre ? 'memo' : 'yt', title: (pre && pre.title) || '', url: (pre && pre.url) || '', text: (pre && pre.text) || '' });
+  const head = item ? 'Digital Hub 수정' : pre ? '📥 공유받은 내용 저장' : '📦 Digital Hub에 추가';
+  openModal(`<div class="modal-head bx-head"><button type="button" class="btn ghost sm" id="bxCancel">취소</button><h3>${head}</h3><button type="button" class="btn primary sm" id="bxSaveTop">저장</button></div>
+    <div class="modal-body bx-form">${dr && !item && (dr.title || dr.url || dr.text) ? '<p class="bx-restore">✏️ 쓰던 내용을 이어서 불러왔어요</p>' : ''}<div class="bx-types">${Object.entries(BOX_T).filter(([k]) => k !== 'pdf').map(([k, v]) => `<button type="button" data-bt="${k}" class="${x.type === k ? 'on' : ''}" title="${v[1]}" aria-label="${v[1]}"><i class="bxi lg">${v[0]}</i><small>${v[1]}</small></button>`).join('')}</div>
+      <div id="bxUrlW"><label class="lbl">주소 <span style="color:#e03131">*</span></label><div class="bx-url"><input id="bxUrl" type="url" inputmode="url" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(x.url)}" placeholder="https:// 주소를 붙여넣으세요"><button type="button" class="btn sm" id="bxPaste">붙여넣기</button></div></div>
+      <label class="lbl">제목·키워드 <span style="color:#e03131">*</span> <small class="muted" id="bxAuto"></small></label><input id="bxTitle" maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(x.title)}" placeholder="검색할 때 쓸 제목이나 키워드">
       <div id="bxTextW"><label class="lbl">내용</label><textarea id="bxText" rows="5" maxlength="3000" placeholder="메모 내용">${esc(x.text)}</textarea>
         <label class="lbl">사진 <small class="muted">(최대 6장 · 이 기기에만 저장)</small></label><div class="bx-up" id="bxUp"></div><input type="file" id="bxFile" accept="image/*" multiple hidden></div>
-      <div class="bx-save"><button class="btn ghost" data-close>취소</button><button class="btn primary" id="bxSave">저장</button></div></div>`, {
+      <div class="bx-save"><button type="button" class="btn ghost" id="bxCancel2">취소</button><button class="btn primary" id="bxSave">저장</button></div></div>`, {
+    sticky: true,   // 바깥을 눌러도 닫히지 않음 (쓰던 내용 보호)
     onMount: (m, close) => {
-      /* 자판이 올라와도 [저장]이 보이도록 창 높이를 보이는 화면에 맞춤 */
-      const back = m.closest('.modal-back') || m.parentElement, vv = window.visualViewport;
+      const back = m.closest('.modal-back') || m.parentElement, vv = window.visualViewport; back.classList.add('bx-sheet');
+      /* 자판이 올라와도 위쪽 [저장]이 늘 보이도록 창을 보이는 화면 위쪽에 맞춤 */
       const fit = () => { if (!vv || !back) return; back.style.height = vv.height + 'px'; back.style.top = vv.offsetTop + 'px'; back.style.bottom = 'auto'; };
       if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
         new MutationObserver((_, o) => { if (!document.body.contains(m)) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); o.disconnect(); } }).observe(document.body, { childList: true }); }
-      let type = x.type; const sync = () => { m.querySelectorAll('[data-bt]').forEach(b => b.classList.toggle('on', b.dataset.bt === type)); m.querySelector('#bxUrlW').hidden = type === 'memo'; m.querySelector('#bxTextW').hidden = type !== 'memo'; };
-      m.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { type = b.dataset.bt; sync(); }); sync();
-      const u = m.querySelector('#bxUrl'); u.oninput = () => { const v = u.value.trim(); if (v && type !== 'memo') { type = boxGuess(v); sync(); } };
-      m.querySelector('#bxPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); const url = boxUrlIn(t) || t.trim(); u.value = url; u.oninput(); if (!m.querySelector('#bxTitle').value && url !== t.trim()) m.querySelector('#bxTitle').value = t.replace(url, '').trim().slice(0, 60); } catch (e) { toast('길게 눌러 직접 붙여넣어 주세요', 'err'); u.focus(); } };
-      if (!x.title) setTimeout(() => m.querySelector('#bxTitle').focus(), 50);
+      const tI = m.querySelector('#bxTitle'), u = m.querySelector('#bxUrl'), tx = m.querySelector('#bxText'), auto = m.querySelector('#bxAuto');
+      let type = x.type;
+      const keep = () => { if (item || pre) return; try { sessionStorage.setItem(DK, JSON.stringify({ type, title: tI.value, url: u.value, text: tx.value })); } catch (e) {} };
+      const drop = () => { try { sessionStorage.removeItem(DK); } catch (e) {} };
+      const quit = () => { drop(); close(); };
+      m.querySelector('#bxCancel').onclick = quit; m.querySelector('#bxCancel2').onclick = quit;
+      const sync = () => { m.querySelectorAll('[data-bt]').forEach(b => b.classList.toggle('on', b.dataset.bt === type)); m.querySelector('#bxUrlW').hidden = type === 'memo'; m.querySelector('#bxTextW').hidden = type !== 'memo'; tI.enterKeyHint = type === 'memo' ? 'next' : 'done'; };
+      m.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => { type = b.dataset.bt; sync(); keep(); }); sync();
+      /* 유튜브 주소면 제목 자동으로 채우기 (비어 있을 때만) */
+      let ytT = 0;
+      const autoTitle = () => { const v = boxUrlIn(u.value) || u.value.trim(); if (!/^https?:/i.test(v) || tI.value.trim()) return;
+        if (boxGuess(v) === 'yt') { const my = ++ytT; auto.textContent = '· 유튜브 제목 가져오는 중…';
+          ytTitle(v).then(tt => { if (my !== ytT) return; auto.textContent = ''; if (tt && !tI.value.trim()) { tI.value = tt.slice(0, 60); keep(); auto.textContent = '· 유튜브 제목으로 채웠어요'; } }); }
+        else if (boxGuess(v) === 'ig' && !tI.value.trim()) { tI.placeholder = '예: 인스타 ○○ 게시물'; } };
+      u.oninput = () => { const v = u.value.trim(); if (v && type !== 'memo') { type = boxGuess(v); sync(); } keep(); };
+      u.onchange = autoTitle;
+      tI.oninput = keep; tx.oninput = keep;
+      u.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); autoTitle(); tI.focus(); } };
+      tI.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (type === 'memo') tx.focus(); else { tI.blur(); save(); } } };
+      [u, tI, tx].forEach(el => el.addEventListener('focus', () => setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 280)));
+      m.querySelector('#bxPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); const url = boxUrlIn(t) || t.trim(); u.value = url; u.oninput(); if (!tI.value && url !== t.trim()) tI.value = t.replace(url, '').trim().slice(0, 60); keep(); autoTitle(); if (!tI.value) tI.focus(); } catch (e) { toast('길게 눌러 직접 붙여넣어 주세요', 'err'); u.focus(); } };
+      if (!x.url && type !== 'memo' && !item) setTimeout(() => u.focus(), 60); else if (!x.title) setTimeout(() => tI.focus(), 60);
       /* 메모 사진: 기존 사진(id) + 새로 고른 사진(dataURL) */
       const imgs = (x.imgs || []).map(id => ({ id })), up = m.querySelector('#bxUp'), fi = m.querySelector('#bxFile');
       const paint = async () => { const have = await MYIMG.many(imgs.filter(i => i.id && !i.src).map(i => i.id)); imgs.forEach(i => { if (!i.src && i.id) i.src = have[i.id]; });
@@ -3854,20 +3901,23 @@ function boxForm(item, pre) {
       fi.onchange = async () => { const fs = [...fi.files].slice(0, 6 - imgs.length); fi.value = '';
         for (const f of fs) { try { const c = await compressImage(f, 1280, .8); imgs.push({ src: await fileToDataURL(c), fresh: true }); } catch (e) { toast(friendly(e), 'err'); } } paint(); };
       paint();
-      m.querySelector('#bxSave').onclick = async () => {
-        const title = m.querySelector('#bxTitle').value.trim(), url = boxUrlIn(u.value) || u.value.trim(), text = m.querySelector('#bxText').value.trim();
-        if (!title) { toast('제목·키워드를 입력해 주세요', 'err'); return m.querySelector('#bxTitle').focus(); }
+      let saving = false;
+      const save = async () => {
+        if (saving) return;
+        const title = tI.value.trim(), url = boxUrlIn(u.value) || u.value.trim(), text = tx.value.trim();
         if (type !== 'memo' && !/^https?:\/\//i.test(url)) { toast('http로 시작하는 주소를 넣어 주세요', 'err'); return u.focus(); }
+        if (!title) { toast('제목·키워드를 입력해 주세요', 'err'); return tI.focus(); }
         if (type === 'memo' && !text && !imgs.length) { toast('메모 내용이나 사진을 넣어 주세요', 'err'); return; }
+        saving = true; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         const ids = [];
         if (type === 'memo') { for (const i of imgs) { if (i.fresh) { const id = myId(); try { await MYIMG.put(id, i.src); ids.push(id); } catch (e) { toast('사진 저장 공간이 부족해요', 'err'); } } else if (i.id) ids.push(i.id); } }
         (x.imgs || []).filter(id => !ids.includes(id)).forEach(id => MYIMG.del(id));   // 뺀 사진은 기기에서도 지움
         const d = MY.load(), o = { type, title, url: type === 'memo' ? '' : url, text: type === 'memo' ? text : '', imgs: ids };
         if (item) Object.assign(d.box.find(y => y.id === item.id), o, { up: Date.now() }); else d.box.push({ id: myId(), at: Date.now(), ...o });
-        const fr = m.querySelector('#bxSave').getBoundingClientRect();
-        MY.save(); close(); toast(item ? '수정했어요' : '📦 Digital Hub에 저장했어요'); if (document.getElementById('myBox')) boxRender(); else go('#/me');
-        if (!item) setTimeout(() => FX.boxIn('#myBox .my-h h4', type === 'memo' ? (ids.length ? '🖼️' : '📝') : type === 'file' ? '📄' : '🔗'), 60);
+        MY.save(); drop(); close(); toast(item ? '수정했어요' : '📦 Digital Hub에 저장했어요'); if (document.getElementById('myBox')) boxRender(); else go('#/me');
+        if (!item) setTimeout(() => FX.boxIn('#myBox .my-h h4', type === 'memo' && ids.length ? '🖼️' : BOX_T[type] ? type : '🔗'), 380);   // 자판이 내려간 뒤에
       };
+      m.querySelector('#bxSave').onclick = save; m.querySelector('#bxSaveTop').onclick = save;
     } });
 }
 /* 다른 앱에서 공유하기 → VOY™ (안드로이드) */
@@ -3893,7 +3943,7 @@ function shareTake() {   // 공유받은 내용 → 저장 창 없이 Digital Hu
   }
   d.box.push(x); MY.save();
   if (location.hash !== '#/me') go('#/me');
-  setTimeout(() => { if (document.getElementById('myBox')) boxRender(); boxFlash(x.id); shareSaved(x); FX.boxIn('#myBox .my-h h4', x.type === 'memo' ? '📝' : '🔗'); }, 350);
+  setTimeout(() => { if (document.getElementById('myBox')) boxRender(); boxFlash(x.id); shareSaved(x); FX.boxIn('#myBox .my-h h4', BOX_T[x.type] ? x.type : '🔗'); }, 350);
   return true;
 }
 async function ytTitle(url) {   // 유튜브 제목 가져오기 (실패하면 그냥 '유튜브 영상'으로 둠)
@@ -4194,14 +4244,23 @@ async function viewPost(id) {
   </div>`;
   S._enter = false;
   let cimgs = [];
-  const drawPrev = () => { document.getElementById('cprev').innerHTML = cimgs.map((im, i) => `<div class="thumb sm"><img src="${esc(im.url)}" alt=""><button type="button" data-ci="${i}" aria-label="삭제">${I('x', 12)}</button></div>`).join(''); };
+  const drawPrev = () => { document.getElementById('cprev').innerHTML = cimgs.map((im, i) => `<div class="thumb sm ed" data-ce="${i}" title="눌러서 형광펜·펜으로 꾸미기"><img src="${esc(im.url)}" alt=""><button type="button" data-ci="${i}" aria-label="삭제">${I('x', 12)}</button><button type="button" class="c-ed" data-ce="${i}" aria-label="형광펜·펜으로 꾸미기" title="형광펜·펜으로 꾸미기">${I('pen', 11)}</button></div>`).join('')
+    + (cimgs.length ? `<span class="c-edtip">🖍 사진을 누르면 형광펜·펜으로 꾸밀 수 있어요</span>` : ''); };
   document.getElementById('cimgbtn').onclick = () => { if (cimgs.length >= 2) return toast('댓글 사진은 최대 2장까지 첨부할 수 있어요'); document.getElementById('cfile').click(); };
   document.getElementById('cfile').onchange = e => {
     const files = [...e.target.files].filter(f => /^image\//.test(f.type)); e.target.value = '';
     if (files.length > 2 - cimgs.length) toast('댓글 사진은 최대 2장까지 첨부할 수 있어요');
     files.slice(0, 2 - cimgs.length).forEach(f => cimgs.push({ file: f, url: URL.createObjectURL(f), name: f.name })); drawPrev();
   };
-  document.getElementById('cprev').onclick = e => { const b = e.target.closest('[data-ci]'); if (!b) return; cimgs.splice(+b.dataset.ci, 1); drawPrev(); };
+  document.getElementById('cprev').onclick = async e => {
+    const b = e.target.closest('[data-ci]');
+    if (b) { const im = cimgs[+b.dataset.ci]; if (im && /^blob:/.test(im.url)) URL.revokeObjectURL(im.url); cimgs.splice(+b.dataset.ci, 1); drawPrev(); return; }
+    const d = e.target.closest('[data-ce]'); if (!d) return;
+    const i = +d.dataset.ce, im = cimgs[i]; if (!im) return;
+    const f = await openImageEditor(im.file); if (!f || cimgs[i] !== im) return;
+    if (/^blob:/.test(im.url)) URL.revokeObjectURL(im.url);
+    cimgs[i] = { file: f, url: URL.createObjectURL(f), name: 'photo.jpg' }; drawPrev(); toast('꾸민 사진으로 바꿨어요');
+  };
   window.__addCommentImage = f => {   // 사진 위에 형광펜으로 표시한 그림 → 댓글 사진으로
     if (cimgs.length >= 2) cimgs.shift();
     cimgs.push({ file: f, url: URL.createObjectURL(f), name: f.name }); drawPrev();
@@ -4848,7 +4907,7 @@ async function viewRank() {
       <div class="v-rule"><div class="v-rule-h">💬 <b>리액션 Voice</b></div>
         <div class="v-rule-f">다른 사람 글에 단 <b>댓글 × 1점</b> + 누른 <b>좋아요 × 0.5점</b></div>
         <small>5자 이상 댓글 · 한 글당 3개까지 · 좋아요는 월 10점까지</small></div>
-      <div class="v-rule"><div class="v-rule-h">📣 <b>Big Voice</b></div>
+      <div class="v-rule"><div class="v-rule-h">📣 <b>Active Voice</b></div>
         <div class="v-rule-f">한 달 동안 내가 쓴 <b>글 1개 = 1점</b></div>
         <small>하루 최대 3개까지 인정</small></div>
       <p>· 점수는 매달 자동으로 집계되고, 운영진이 확인해 수상자를 선정합니다.<br>· 관리자 공지글과 운영진의 좋아요·댓글은 집계에서 제외됩니다.</p></div>`,
@@ -4956,7 +5015,8 @@ async function viewMe(fresh) {
     ${me.status === 'blocked' ? `<div class="blocked">관리자에 의해 글쓰기·댓글이 제한된 계정입니다.</div>` : ''}
     <div class="nick-card me-card"><small>${monthLabel(curMonth())} 이달의 닉네임 <span class="nc-rule">(매월 1회 변경 가능)</span></small>
       <div class="nrow"><b>${esc(me.nickname)}</b><button class="nbtn" data-act="nick" ${changed && !isAdminRole(me.role) ? 'disabled' : ''}>${I('pen', 13)} ${changed && !isAdminRole(me.role) ? '이번 달 변경 완료' : '닉네임 변경'}</button></div>
-      <div class="nc-line"><span class="nc-role">${meRoleLabel(me)}</span>${[me.org_branch || me.dept, me.work_branch].filter(Boolean).length ? `<span class="nc-dept">${esc([...new Set([me.org_branch || me.dept, me.work_branch].filter(Boolean))].join(' · '))}</span>` : ''}</div></div>
+      <div class="nc-line"><span class="nc-role">${meRoleLabel(me)}</span>${(() => { const a = [...new Set([me.team || me.org_branch || me.dept, me.work_branch].map(v => String(v || '').trim()).filter(Boolean))];   // 내 정보: 부서 · 지점 (부서가 비어 있으면 사업부)
+        return a.length ? `<span class="nc-dept">${esc(a.join(' · '))}</span>` : ''; })()}</div></div>
     <div class="box statgrid" id="mystats"><div><b>-</b><small>이달 작성</small></div><div><b>-</b><small>이달 점수</small></div><div><b>-</b><small>누적 작성</small></div></div>
     <div class="box" id="meReview" hidden></div>
     <div class="box my-sec" id="myTodo"></div>
