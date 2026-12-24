@@ -56,6 +56,8 @@ h1{font-size:20px;margin:0 0 4px}
 .nseg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer}
 .nseg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px #0002}
 .dload{display:flex;align-items:center;gap:7px}.spin{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--pri);border-radius:50%;animation:spn .8s linear infinite;flex:none}@keyframes spn{to{transform:rotate(360deg)}}
+.tlgo{border:1.5px solid #e8701a!important;color:#e8701a!important;background:#fff7ef!important;font-weight:800;white-space:nowrap}
+.needpick{animation:needp .9s ease 2;box-shadow:0 0 0 3px #e8701a66!important;border-color:#e8701a!important}@keyframes needp{50%{box-shadow:0 0 0 6px #e8701a33}}
 .nstep{display:flex;align-items:center;gap:6px;font-size:13px;margin:10px 0 5px;color:var(--ink)}.nstep .sub{font-size:12px}
 .nsn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--pri);color:#fff;font-size:12px;font-weight:800;flex:none}
 .ntip{font-size:12.5px;line-height:1.5;padding:7px 11px;border-radius:9px;margin:6px 0 2px}.ntip.go{background:#fff4e6;color:#9a4a00;border:1px solid #f6c48a}.ntip.mid{background:#fff9ec;color:#8a5a00;border:1px solid #f3dba6}.ntip.ok{background:#e9f6ee;color:#1e5a3d;border:1px solid #b9dfc8}
@@ -553,7 +555,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><input type="text" id="nEmd" placeholder="읍면동 (선택)"><select id="nHk" aria-label="병의원 종류"></select></div>
         <div class="ntip" id="nTip"></div>
         <div class="nstep"><span class="nsn">2</span><b>상호명</b> <span class="sub">(비우면 고른 지역 전체)</span></div>
-        <div class="ntools nqrow"><input type="text" id="nQ" placeholder="병의원·약국 이름 (예: 내과, 유한)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button></div>
+        <div class="ntools nqrow"><input type="text" id="nQ" placeholder="병의원·약국 이름 (예: 내과, 유한)" autocomplete="off"><button type="button" class="btn pri" id="nGo">검색</button><button type="button" class="btn tlgo" id="nTeleGo" style="display:none" title="팀 비대면 명단에서 고른 지역의 비대면 유력 병의원을 바로 보기">★ 비대면</button></div>
         <div class="neval" id="nEval"><b>평가로 거르기</b>
           <label><input type="checkbox" value="24"><span class="em hd"></span>고혈압·당뇨병</label>
           <label><input type="checkbox" value="17"><span class="em copd"></span>COPD</label>
@@ -1623,6 +1625,7 @@ function tlChanged(){
   TLX = null; TL_VER++;
   const n = tlList().length; const b = $("nTeleN"); if(b) b.textContent = n ? n.toLocaleString() : "";
   const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
+  const tg = $("nTeleGo"); if(tg) tg.style.display = n ? "" : "none";   // 명단이 있으면 '★ 비대면' 검색 버튼
   const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
   if(!tlIsSuper() && $("tlModal").classList.contains("on")) tlClose();
   if(typeof NLIST !== "undefined" && NLIST && NLIST.length && $("nRes").innerHTML.trim()) renderNList(NLIST, NTOTAL, NTITLE);
@@ -2305,6 +2308,62 @@ function regionList(svc, sd, sg){   // 시군구 전체(최대 6,000곳) — 같
     if(r.items.length >= r.total || r.items.length >= 6000) rgPut(k, v); return v; })();
   RG_RUN.set(k, p); p.finally(() => RG_RUN.delete(k)); return p;
 }
+/* ── ★ 비대면 검색: 팀 명단(약 2.9만 곳)에서 고른 지역의 비대면 유력 병의원을 바로 보여 줌 ──
+   1) 명단에서 바로 목록 표시(심평원 호출 없음) → 2) 시군구를 골랐으면 시군구 목록(저장본)과 맞춰 주소·좌표·상세를 채움 */
+const SIDO_SHORT = s => { s = String(s || "").replace(/\s/g, ""); const f = SIDO_N.find(x => x[0] === s); return f ? f[1] : s.slice(0, 2); };
+const nsp = s => String(s || "").replace(/\s/g, "");
+const kindGuess = n => /치과의원$/.test(n) ? "치과의원" : /치과병원$/.test(n) ? "치과병원" : /한의원$/.test(n) ? "한의원" : /요양병원$/.test(n) ? "요양병원" : /병원$/.test(n) ? "병원" : "의원";
+function needSido(){
+  $("nRes").innerHTML = '<div class="pempty">📍 <b>시도를 먼저 고르세요.</b> 시도는 꼭 골라야 검색할 수 있고, 시군구까지 고르면 훨씬 빠릅니다.</div>';
+  const s = $("nSido"); s.classList.remove("needpick"); void s.offsetWidth; s.classList.add("needpick"); s.focus();
+}
+async function teleSearch(){
+  const sd = $("nSido").value; if(!sd){ needSido(); return; }
+  const L0 = tlList();
+  if(!L0.length){ $("nRes").innerHTML = '<div class="pempty">비대면 명단을 불러오지 못했습니다. VOY 앱의 바로가기로 열어 주세요.</div>'; return; }
+  const q = $("nQ").value.trim(), emd = $("nEmd").value.trim(), sgN = [...NSG].map(sgName), sdN = sidoName(sd);
+  const P = L0.filter(p => {
+    const ss = SIDO_SHORT(p.sido); if(!ss || !(sdN.includes(ss) || ss.includes(sdN))) return false;
+    if(sgN.length){ const g = nsp(p.sggu); if(!g || !sgN.some(n => { const m = nsp(n); return m === g || m.includes(g) || g.includes(m); })) return false; }
+    if(emd && !nsp(p.emd).includes(nsp(emd))) return false;
+    if(q && !nmHas(p.name, q)) return false;
+    return true;
+  });
+  const seq = ++N_SEQ; NFAVONLY = false; NTELEONLY = false; $("nOut").innerHTML = "";
+  const where = sdN + (sgN.length ? " " + sgWhere() : "") + (emd ? " " + emd : "");
+  const title = `<span style="color:#e8701a">★ 비대면 유력</span> · ${esc(where)}${q ? ` '${esc(q)}'` : ""}`;
+  if(!P.length){ $("nRes").innerHTML = `<div class="pempty">${esc(where)}에는 비대면 명단에 있는 병의원이 없습니다${q ? ` ('${esc(q)}')` : ""}.</div>`; return; }
+  const stub = p => ({yadmNm: p.name, clCdNm: kindGuess(p.name), addr: [p.sido, p.sggu, p.emd].filter(Boolean).join(" "), _stub: true, _tl: p, _tlv: TL_VER});
+  const byName = (a, b) => (a.yadmNm || "").localeCompare(b.yadmNm || "", "ko");
+  let L = P.map(stub).sort(byName);
+  renderNList(L, L.length, title + (NSG.size && NSG.size <= 5 ? ` <span class="sub" id="nTlFill">· 주소·지도 채우는 중…</span>` : ""));
+  drawList(L);
+  // 시군구를 골랐으면 시군구 목록(하루 저장본)과 맞춰서 심평원 정보로 바꿔 넣음
+  if(NSG.size && NSG.size <= 5){
+    try{
+      const rs = await Promise.all([...NSG].map(c => regionList("basis", sd, c).catch(() => ({items: []}))));
+      if(seq !== N_SEQ) return;
+      const want = new Set(P), got = new Map();
+      rs.forEach(r => r.items.forEach(it => { const p = teleOf(it); if(p && want.has(p) && !got.has(p)) got.set(p, it); }));
+      L = P.map(p => got.get(p) || stub(p)).sort(byName);
+      renderNList(L, L.length, title + (got.size < P.length ? ` <span class="sub">· 심평원 자료와 맞춘 곳 ${got.size.toLocaleString()} / ${P.length.toLocaleString()}</span>` : ""));
+      drawList(L);
+    }catch(e){ const f = $("nTlFill"); if(f) f.textContent = ""; }
+  }
+}
+async function stubOpen(it){   // 명단에만 있는 행을 누르면 심평원에서 찾아 상세 보기
+  const sd = $("nSido").value;
+  $("nOut").innerHTML = `<div class="pempty">${esc(it.yadmNm)} — 심평원 자료에서 찾는 중…</div>`; $("nOut").scrollIntoView({behavior: "smooth", block: "nearest"});
+  try{
+    const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, numOfRows: 50, pageNo: 1});
+    const cand = (j.items || []).filter(x => teleOf(x) === it._tl);
+    const real = cand[0] || (j.items || []).find(x => nsp(x.yadmNm) === nsp(it.yadmNm) && (!it._tl.sggu || nsp(x.addr).includes(nsp(it._tl.sggu))));
+    if(!real){ $("nOut").innerHTML = `<div class="pempty">심평원 자료에서 '${esc(it.yadmNm)}'을(를) 찾지 못했습니다. 폐업했거나 이름이 바뀌었을 수 있어요.</div>`; return; }
+    const i = NLIST.indexOf(it); if(i >= 0) NLIST[i] = real;
+    showDetail(real);
+  }catch(e){ $("nOut").innerHTML = `<div class="pempty">찾지 못했습니다: ${esc(e.message)} <button type="button" class="q2" id="stubRetry">다시 시도</button></div>`; $("stubRetry").onclick = () => stubOpen(it); }
+}
+
 function rgPrefetch(){   // 시군구를 고르면 검색 누르기 전에 미리 받기
   clearTimeout(RG_T); RG_T = setTimeout(() => { const sd = $("nSido").value; if(!sd || !NSG.size || NSG.size > 3) return;
     [...NSG].forEach(sg => { if(NKIND !== "ph") regionList("basis", sd, sg).catch(() => {}); if(NKIND !== "hos") regionList("pharm", sd, sg).catch(() => {}); }); }, 700);
@@ -2364,9 +2423,9 @@ function nSync(){
   if(tip){ tip.className = "ntip " + (sg ? "ok" : sd ? "mid" : "go");
     tip.innerHTML = sg ? `✓ <b>${esc(where)}</b>에서만 찾아서 빠르게 검색합니다`
       : sd ? `💡 <b>시군구</b>까지 고르면 더 빨리 찾아요${hos ? " · 평가로 거르기도 시군구를 골라야 쓸 수 있어요" : ""}`
-      : `💡 <b>지역(시도·시군구)을 먼저 고르면</b> 그 지역만 찾아서 훨씬 빠릅니다. 전국 검색은 오래 걸릴 수 있어요.`; }
-  $("nHint").innerHTML = q ? `<b>${esc(where)}</b>에서 이름에 <b>'${esc(q)}'</b>가 들어간 ${what}을 찾습니다`
-    : sd ? `<b>${esc(where)}</b>의 ${what}을 모두 불러옵니다${sg ? "" : " · 시군구까지 고르면 빠릅니다"}` : `이름을 넣거나 지역을 고르세요`;
+      : `📍 <b>시도를 먼저 고르세요 (필수)</b> · 시군구까지 고르면 그 지역만 찾아서 훨씬 빠릅니다.`; }
+  $("nHint").innerHTML = !sd ? `시도를 고르면 검색할 수 있어요 · <b style="color:#e8701a">★ 비대면</b>은 고른 지역의 비대면 유력 병의원을 바로 보여 줍니다` : q ? `<b>${esc(where)}</b>에서 이름에 <b>'${esc(q)}'</b>가 들어간 ${what}을 찾습니다`
+    : sd ? `<b>${esc(where)}</b>의 ${what}을 모두 불러옵니다${sg ? "" : " · 시군구까지 고르면 빠릅니다"}` : `시도를 고르면 검색할 수 있어요 · <b style="color:#e8701a">★ 비대면</b>은 고른 지역의 비대면 유력 병의원을 바로 보여 줍니다`;
 }
 const NTITLE_ME = t => String(t).startsWith("📍");
 function renderNList(L, total, title){
@@ -2403,7 +2462,7 @@ let RAWY = {};
 async function nearSearch(){
   const q = $("nQ").value.trim(), sd = $("nSido").value, sgs = sd ? [...NSG] : [], sg = sgs.length ? "1" : "", emd = sd ? $("nEmd").value.trim() : "", hk = $("nHk").value;
   const ev = NKIND !== "ph" && sg ? evPicks() : [], lv = +$("nEvLv").value;
-  if(!q && !sd){ $("nRes").innerHTML = '<div class="pempty">이름을 넣거나 지역(시도)을 고르세요.</div>'; return; }
+  if(!sd){ needSido(); return; }
   if(emd && !/[동읍면리가로]$|\d가$/.test(emd)){ $("nRes").innerHTML = `<div class="pempty">'${esc(emd)}'는 읍면동 칸에 들어가 있어요. 과목·이름(예: 내과)은 맨 위 <b>이름</b> 칸에 넣고, 읍면동 칸은 비우거나 '○○동'처럼 넣어 주세요.</div>`; $("nQ").focus(); return; }
   if(q && q.length < 2 && !sg){ $("nRes").innerHTML = '<div class="pempty">이름은 2글자 이상 넣거나, 시군구까지 고른 뒤 검색하세요.</div>'; return; }
   const loc = {}; if(q) loc.yadmNm = q; if(sd) loc.sidoCd = sd; if(emd) loc.emdongNm = emd;
@@ -2546,6 +2605,7 @@ function t5Merge(ds){
   return out;
 }
 async function showDetail(it){
+  if(it && it._stub) return stubOpen(it);
   const ph = !!it._ph, r0 = RAWY[it.ykiho] || RAW.find(r => r.ykiho === it.ykiho);
   const seq = ++D_SEQ, st = {asm: null, top5: null, dtl: null}, prevBD = BD && BD.it === it ? BD : null; BD = null;
   if(!ph){
@@ -2663,7 +2723,7 @@ function drawNear(c, r, H, P){
   L.marker(ctr, {icon:L.divIcon({className:"", html:`<div style="font-size:26px;line-height:26px">${c._ph ? "💊" : "📍"}</div>`, iconSize:[26,26], iconAnchor:[13,24]})}).bindTooltip(c.yadmNm, {permanent:true, direction:"top", offset:[0,-22]}).addTo(NEAR_LAYER);
   map.invalidateSize(); map.fitBounds(L.latLng(ctr).toBounds(r * 2.3));
 }
-$("nSido").innerHTML = `<option value="">전국</option>` + SIDO.map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
+$("nSido").innerHTML = `<option value="">시도 선택 (필수)</option>` + SIDO.map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
 $("nHk").innerHTML = `<option value="">병의원 종류 전체</option>` + KINDS.filter(k => k[0] !== "PH" && k[0] !== "93").map(([c,n]) => `<option value="${c}">${n}</option>`).join("");
 document.querySelectorAll("#nEval .em").forEach(e => e.innerHTML = MEDAL);
 nFillSggu(); favCount();
@@ -2693,7 +2753,7 @@ $("bdPcLink").onclick = e => { e.preventDefault(); document.querySelector(".bdpc
 $("bdOutShare").onclick = bdShareOut; $("bdOutX").onclick = bdOutClose; $("bdOut").onclick = e => { if(e.target.id === "bdOut") bdOutClose(); };
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ if($("bdOut").classList.contains("on")) bdOutClose(); else if($("bdModal").classList.contains("on")) bdClose(); if($("tlModal").classList.contains("on")) tlClose(); } });
 tlChanged();
-$("nGo").onclick = nearSearch; $("nFav").onclick = showFav; $("nMe").onclick = meSearch;
+$("nGo").onclick = nearSearch; $("nTeleGo").onclick = teleSearch; $("nFav").onclick = showFav; $("nMe").onclick = meSearch;
 [$("nQ"), $("nEmd")].forEach(el => el.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing) nearSearch(); }));
 $("nClear").onclick = () => { if(NEAR_LAYER) NEAR_LAYER.remove(); if(AREA_LAYER) AREA_LAYER.remove(); NEAR_LAYER = AREA_LAYER = null; $("nOut").innerHTML = ""; $("nRes").innerHTML = ""; $("nClear").style.display = "none"; };
 
