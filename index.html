@@ -2888,6 +2888,7 @@ const QL_DEFAULTS = [
     kids: [   // 하위 메뉴: 저장소 top/ 폴더 안에 폴더를 만들고 여기에 한 줄씩 추가
       { id: 'flu',     name: '독감&|실손24',   url: 'top/flu/',     icon: 'flu',     auto: true },
       { id: 'telemed', name: '비대면|진료정책', url: 'top/telemed/', icon: 'telemed', auto: true },
+      { id: 'telemr', name: '비대면|체크리스트', url: 'top/telemr/', icon: 'telemr', auto: true },
       { id: 'health',  name: '건강의 벗|USE',  url: 'yhfriend/',    icon: 'health',  auto: true },   // 예전엔 바로가기 줄에 따로 있었음 → 처음 열 때 폴더 안으로 자동 이동
     ] },
   { id: 'research', name: 'VOY Research',          url: '#/research', icon: 'research', auto: false, on: true, updated_at: null }   // 커뮤니티 안 설문 (닉네임 입력 없음)
@@ -2928,6 +2929,10 @@ const QL_ICONS = {
     '<circle cx="23" cy="24" r="10" fill="#fff"/><circle cx="19.5" cy="21.5" r="2.2" fill="#0B7A93"/><circle cx="26" cy="27" r="1.8" fill="#0B7A93"/><circle cx="25.5" cy="20" r="1.4" fill="#0B7A93"/>' +
     '<path d="M35 30h18a2 2 0 0 1 2 2v22l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2V32a2 2 0 0 1 2-2Z" fill="#fff" stroke="#0B7A93" stroke-width="1.6"/>' +
     '<text x="44" y="46" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#0B7A93">24</text>' },
+  telemr: { name: '비대면 체크리스트 (클립보드·체크)', c: ['#4FD1C5', '#0E7C74'], g:
+    '<rect x="15" y="12" width="34" height="42" rx="5" fill="#fff"/><rect x="24" y="8" width="16" height="9" rx="3" fill="#0E7C74" stroke="#fff" stroke-width="2"/>' +
+    '<path d="M21 26l3 3 5-5.5M21 37l3 3 5-5.5" fill="none" stroke="#12B886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M33 27h10M33 38h10" stroke="#9AA9B8" stroke-width="2.8" stroke-linecap="round"/><circle cx="25" cy="48" r="2" fill="#F5B83D"/><path d="M33 48h7" stroke="#9AA9B8" stroke-width="2.8" stroke-linecap="round"/>' },
   telemed: { name: '비대면진료정책 (스마트폰·청진기)', c: ['#A98BFF', '#5B33D6'], g:
     '<rect x="13" y="9" width="26" height="46" rx="6" fill="#fff"/><rect x="16.5" y="15" width="19" height="31" rx="2" fill="#6C47E6"/>' +
     '<path d="M26 21v14M19 28h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="22" y="49.5" width="8" height="2.4" rx="1.2" fill="#C9BBFF"/>' +

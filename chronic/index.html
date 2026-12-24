@@ -2351,17 +2351,54 @@ async function teleSearch(){
     }catch(e){ const f = $("nTlFill"); if(f) f.textContent = ""; }
   }
 }
+/* 명단에만 있는 행(stub) → 심평원 기관 찾기
+   느렸던 이유: ① 시도 전체에서 이름으로 검색(심평원 이름 검색은 범위가 넓을수록 느림) ② 누를 때마다 처음부터 다시 검색
+   ③ 찾은 뒤에야 평가 등급·질병·진료시간을 따로 부름 → 3단계를 줄줄이 기다림
+   고친 점: 기기 기억(7일) → 받아 둔 시군구 목록에서 바로 찾기 → 시군구로 좁혀 검색 → (없으면) 시도 전체, 행 위에 올리거나 누르는 순간 미리 시작 */
+const SR_KEY = "chronic_stubres", SR_FRESH = 7 * 864e5, SR_RUN = new Map();
+let SRC = store.get(SR_KEY, {});
+const srKey = (it, sd) => [sd, nsp(it._tl && it._tl.sggu), nsp(it.yadmNm)].join("|");
+const sgCodeOf = (sd, name) => { const n = nsp(name); if(!n) return ""; const L = SGGU[sd] || []; const f = L.find(([, nm]) => nsp(nm) === n) || L.find(([, nm]) => nsp(nm).endsWith(n) || n.endsWith(nsp(nm))); return f ? f[0] : ""; };
+function srPick(items, it){
+  const L = items || [], cand = L.filter(x => teleOf(x) === it._tl);
+  return cand[0] || L.find(x => nsp(x.yadmNm) === nsp(it.yadmNm) && (!it._tl.sggu || nsp(x.addr).includes(nsp(it._tl.sggu)))) || null;
+}
+function srSave(k, v){
+  SRC[k] = {at: Date.now(), v};
+  const ks = Object.keys(SRC); if(ks.length > 800) ks.sort((a, b) => SRC[a].at - SRC[b].at).slice(0, ks.length - 800).forEach(x => delete SRC[x]);
+  try{ store.set(SR_KEY, SRC); }catch(e){}
+}
+function resolveStub(it, step){
+  const sd = $("nSido").value, k = srKey(it, sd);
+  const c = SRC[k]; if(c && Date.now() - c.at < SR_FRESH && c.v && c.v.ykiho) return Promise.resolve(c.v);
+  if(SR_RUN.has(k)) return SR_RUN.get(k);
+  const p = (async () => {
+    const sg = sgCodeOf(sd, it._tl && it._tl.sggu);
+    // ① 이미 받아 둔 시군구 목록(하루 저장본)이 있으면 API 없이 바로
+    if(sg){ const rg = await rgGet(rgKey("basis", sd, sg)); const hit = rg && srPick(rg.items, it); if(hit) return hit; }
+    // ② 시군구로 좁혀서 이름 검색 (빠름)
+    if(sg){ step && step(1); const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, sgguCd: sg, numOfRows: 20, pageNo: 1}); const hit = srPick(j.items, it); if(hit) return hit; }
+    // ③ 그래도 없으면 시도 전체 (주소의 시군구가 바뀐 경우 등)
+    step && step(2); const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, numOfRows: 50, pageNo: 1});
+    return srPick(j.items, it);
+  })().then(v => { if(v && v.ykiho){ srSave(k, v); prefetchDet(v); } SR_RUN.delete(k); return v; }, e => { SR_RUN.delete(k); throw e; });
+  SR_RUN.set(k, p); return p;
+}
 async function stubOpen(it){   // 명단에만 있는 행을 누르면 심평원에서 찾아 상세 보기
-  const sd = $("nSido").value;
-  $("nOut").innerHTML = `<div class="pempty">${esc(it.yadmNm)} — 심평원 자료에서 찾는 중…</div>`; $("nOut").scrollIntoView({behavior: "smooth", block: "nearest"});
+  const seq = ++D_SEQ, t0 = Date.now();
+  $("nOut").innerHTML = `<div class="nhead">🏥 <b style="font-size:16px">${esc(it.yadmNm)}</b> <span class="tlb">★ 비대면 진료 유력</span></div>
+    <div class="dinfo"><div><b>주소</b>${esc(it.addr || "")}</div></div>
+    <div class="dsec"><h4>심평원 기관 정보</h4><div class="sub dload"><span class="spin"></span> <span id="stubMsg">심평원 자료에서 찾는 중…</span></div></div>`;
+  $("nClear").style.display = ""; $("nOut").scrollIntoView({behavior: "smooth", block: "nearest"});
+  const msg = t => { const m = $("stubMsg"); if(m && seq === D_SEQ) m.textContent = t; };
+  const tick = setInterval(() => { const sec = Math.round((Date.now() - t0) / 1000); if(sec >= 2) msg(`심평원 자료에서 찾는 중… ${sec}초`); }, 1000);
   try{
-    const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, numOfRows: 50, pageNo: 1});
-    const cand = (j.items || []).filter(x => teleOf(x) === it._tl);
-    const real = cand[0] || (j.items || []).find(x => nsp(x.yadmNm) === nsp(it.yadmNm) && (!it._tl.sggu || nsp(x.addr).includes(nsp(it._tl.sggu))));
+    const real = await resolveStub(it, n => msg(n === 1 ? "같은 시군구에서 찾는 중…" : "시도 전체에서 다시 찾는 중…"));
+    clearInterval(tick); if(seq !== D_SEQ) return;
     if(!real){ $("nOut").innerHTML = `<div class="pempty">심평원 자료에서 '${esc(it.yadmNm)}'을(를) 찾지 못했습니다. 폐업했거나 이름이 바뀌었을 수 있어요.</div>`; return; }
     const i = NLIST.indexOf(it); if(i >= 0) NLIST[i] = real;
     showDetail(real);
-  }catch(e){ $("nOut").innerHTML = `<div class="pempty">찾지 못했습니다: ${esc(e.message)} <button type="button" class="q2" id="stubRetry">다시 시도</button></div>`; $("stubRetry").onclick = () => stubOpen(it); }
+  }catch(e){ clearInterval(tick); if(seq !== D_SEQ) return; $("nOut").innerHTML = `<div class="pempty">찾지 못했습니다: ${esc(e.message)} <button type="button" class="q2" id="stubRetry">다시 시도</button></div>`; $("stubRetry").onclick = () => stubOpen(it); }
 }
 
 /* ── 읍면동 목록: 시군구를 고르면 그 시군구 병의원(또는 약국) 목록에서 읍면동을 뽑아 바로 고르게 함 ── */
@@ -2400,6 +2437,7 @@ function rgPrefetch(){   // 시군구를 고르면 검색 누르기 전에 미�
 const nmHas = (name, q) => { const a = String(name || "").replace(/\s/g, ""), b = String(q || "").replace(/\s/g, ""); return !b || a.includes(b); };
 const PEND = "__pending__";
 function prefetchDet(it){   // 목록에서 행 위에 잠깐 머물면 평가 등급을 미리 받아 둠 (누르면 바로 보이게)
+  if(it && it._stub){ resolveStub(it).catch(() => {}); return; }   // 명단 행은 심평원 기관 찾기부터 미리
   if(!it || it._ph || !it.ykiho || detGet(it.ykiho, "asm") !== undefined) return;
   api({svc:"asm", ykiho: it.ykiho}).then(j => detSet(it.ykiho, "asm", j.items[0] || null), () => {});
 }
@@ -2475,7 +2513,8 @@ function renderNList(L, total, title){
        V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="즐겨찾기 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td class="tlc">${teleCell(it)}</td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
      }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${tlList().length ? " · <b style=\"color:#e8701a\">★유력</b> = 비대면 진료 유력 병원" : ""}${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => { tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); };
-    tr.onmouseenter = () => { clearTimeout(PF_T); PF_T = setTimeout(() => prefetchDet(NLIST[+tr.dataset.i]), 350); }; tr.onmouseleave = () => clearTimeout(PF_T); });
+    tr.onmouseenter = () => { clearTimeout(PF_T); PF_T = setTimeout(() => prefetchDet(NLIST[+tr.dataset.i]), 250); }; tr.onmouseleave = () => clearTimeout(PF_T);
+    tr.addEventListener("pointerdown", () => { const x = NLIST[+tr.dataset.i]; if(x && x._stub) resolveStub(x).catch(() => {}); }, {passive: true}); });   // 누르는 순간 먼저 출발
   { const ins = NLIST.filter(x => !x._ph).slice(0, 3); if(NLIST.length <= 5) ins.forEach(prefetchDet); }
   $("nRes").querySelectorAll(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const on = favToggle(NLIST[+b.dataset.s]); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
     if(on){ b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); try{ if(!matchMedia("(prefers-reduced-motion: reduce)").matches && navigator.vibrate) navigator.vibrate(12); }catch(e){} }
