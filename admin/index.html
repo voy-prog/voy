@@ -253,6 +253,11 @@ td.txt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:now
 .lastm{min-width:120px;line-height:1.3}.lastm small{display:block;color:var(--muted);font-size:11.5px}.lastm .linkish{all:unset;cursor:pointer;color:var(--brand);text-decoration:underline;text-underline-offset:2px}.cnt-btn{all:unset;cursor:pointer;min-width:26px;padding:3px 8px;border-radius:8px;font-weight:700;color:var(--brand);text-decoration:underline;text-underline-offset:2px}.cnt-btn:hover{background:var(--surface2)}.mp-list{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}.mp-row{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:10px}.mp-row:hover{background:var(--surface2)}.mp-no{flex:none;font-family:var(--mono,monospace);font-size:12px;font-weight:700;color:var(--muted);padding-top:2px}.mp-main{min-width:0;display:flex;flex-direction:column;gap:3px}.mp-main b{font-size:14px;word-break:break-all}.mp-main small{font-size:12px;color:var(--muted)}.lastr{min-width:150px;max-width:220px}.lastr .linkish{all:unset;cursor:pointer;color:var(--brand);text-decoration:underline;text-underline-offset:2px}.lastr .lr-b{font-size:11.5px;color:var(--muted)}.lastr .lr-t{display:block;color:var(--text)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lastm b{display:block;font-size:12.5px;white-space:nowrap}.lastm small{color:var(--muted);font-size:11px;white-space:nowrap}
 .ar-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1100px){.ar-grid{grid-template-columns:1fr}}
 .ar-form{display:flex;gap:12px;flex-wrap:wrap}.ar-form>div{flex:1;min-width:160px}
+.ar-drop{border:1.5px dashed transparent;border-radius:12px;padding:2px;transition:border-color .15s,background .15s}
+.ar-dhint{font-size:12px;color:var(--muted);margin:6px 2px 0}.ar-dhint b{color:var(--text)}
+.ar-grid>.panel{position:relative}.ar-grid>.panel.ar-over{outline:3px dashed var(--accent,#1f6f43);outline-offset:-6px;background:color-mix(in srgb,var(--accent,#1f6f43) 6%,var(--surface))}
+.ar-grid>.panel.ar-over::after{content:'📥 여기에 놓으면 사진·PDF가 붙어요';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:14px;background:var(--accent,#1f6f43);color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);pointer-events:none;z-index:5}
+.ar-grid>.panel.ar-over .ar-drop{border-color:var(--accent,#1f6f43);background:color-mix(in srgb,var(--accent,#1f6f43) 8%,transparent)}
 .ar-imgs{display:flex;gap:8px;flex-wrap:wrap}.ar-th{position:relative;width:76px;height:76px}.ar-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--border)}
 .ar-th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#222;color:#fff;font-size:11px;cursor:pointer}
 .ar-pdf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ar-pf{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);font-size:13px;font-weight:600}.ar-pf a{color:inherit}.ar-pf button{border:0;background:#222;color:#fff;width:20px;height:20px;border-radius:50%;font-size:10px;cursor:pointer}
@@ -797,7 +802,7 @@ function validLoginId(id) { return /^[a-z0-9._-]{3,20}$/.test(id); }
 function isAdminRole(r) { return r === 'admin' || r === 'super'; }
 /* ===== ETC · OTC 두 커뮤니티 =====
    admin(통합관리자, role 'super') : ETC+OTC 모두 · 운영·실명 확인은 오직 admin만
-   총괄자(cross=true)          : ETC+OTC 방을 오가며 보기·참여 (닉네임 본인 것)
+   E+O(cross=true)          : ETC+OTC 방을 오가며 보기·참여 (닉네임 본인 것)
    e_admin / o_admin              : ETC만 / OTC만 · 부서 대표 닉네임으로 참여 (운영 권한 없음)
    일반 회원(org='etc'|'otc')     : 자기 조직 방만
    시상·점수 집계 대상은 일반 회원뿐 */
@@ -811,7 +816,7 @@ function roomsOf(p) {
 }
 function awardEligible(u) { return !!u && u.role === 'user' && !u.cross_org; }
 function memberKind(u) { return !u ? '' : u.role === 'super' ? 'admin' : u.role === 'e_admin' ? 'e_admin' : u.role === 'o_admin' ? 'o_admin' : u.cross_org ? 'cross' : 'member'; }
-const KIND_LABEL = { admin: '통합관리자', e_admin: 'e_admin (ETC)', o_admin: 'o_admin (OTC)', cross: '총괄자', member: '회원' };
+const KIND_LABEL = { admin: '통합관리자', e_admin: 'e_admin (ETC)', o_admin: 'o_admin (OTC)', cross: 'E+O', member: '회원' };
 const orgOf = x => (x && x.org === 'otc') ? 'otc' : 'etc';
 const orgsOf = x => (x && Array.isArray(x.orgs) && x.orgs.length) ? x.orgs : ['etc', 'otc'];
 const PERMS = [['posts', '게시글'], ['comments', '댓글'], ['rank', '순위·점수'], ['events', '이벤트'], ['popups', '팝업'], ['research', '리서치'], ['settings', '설정']];
@@ -1160,7 +1165,7 @@ const Local = (() => {
       [mk, admin, 'o_notice', '[OTC] 11월 약국 프로모션 안내', 'OTC 커뮤니티 공지 예시입니다. ETC 회원에게는 보이지 않습니다.', 2, 0],
       [mk, o1, 'o_field', '약국장님이 먼저 찾는 진열 위치 팁', '계산대 옆 눈높이 진열로 바꾸고 나서 회전율이 확실히 올라갔습니다.', 3, 2],
       [mk, o2, 'o_new', '겨울 시즌 감기약 프로모션 반응 공유', '부산권은 종합감기약보다 목감기 쪽 문의가 훨씬 많았습니다.', 2, 1],
-      [mk, cx, 'o_now', '총괄자가 OTC 방에 쓴 글 (예시)', '총괄자는 ETC·OTC 방을 오가며 글을 쓸 수 있고, 시상에서는 제외됩니다.', 1, 1],
+      [mk, cx, 'o_now', 'E+O가 OTC 방에 쓴 글 (예시)', 'E+O는 ETC·OTC 방을 오가며 글을 쓸 수 있고, 시상에서는 제외됩니다.', 1, 1],
       [mk, oa, 'o_now', 'OTC 현장 의견을 모읍니다', 'o_admin(부서 대표 닉네임) 작성 예시입니다.', 1, 0]
     ];
     let day = 34;
@@ -1238,7 +1243,7 @@ const BOARD_RENAME = { 'MR Tool 추천': 'My MR Tool', '건의, 제안합니다'
 function boardFix(list) { (list || []).forEach(b => { const n = String(b.name || '').trim(); if (BOARD_RENAME[n]) b.name = BOARD_RENAME[n]; }); return list; }
 const API = {
   uid: null, profile: null, isLocal: LOCAL,
-  /* 지금 보고 있는 방(ETC/OTC) — 들어갈 수 있는 방이 둘인 사람(admin·총괄자)만 바꿀 수 있음 */
+  /* 지금 보고 있는 방(ETC/OTC) — 들어갈 수 있는 방이 둘인 사람(admin·E+O)만 바꿀 수 있음 */
   get room() { const rs = roomsOf(this.profile); let r = null; try { r = localStorage.getItem('voy_room'); } catch (e) {} return rs.includes(r) ? r : rs[0]; },
   setRoom(r) { if (!roomsOf(this.profile).includes(r)) return; try { localStorage.setItem('voy_room', r); } catch (e) {} },
   canSee(row) { return roomsOf(this.profile).includes(orgOf(row)); },
@@ -1677,7 +1682,8 @@ const API = {
       if (!sup) { delete patch.role; delete patch.perms; delete patch.cross_org; delete patch.org; }
       if (u.role === 'super') { delete patch.role; delete patch.cross_org; }
       if (patch.role && !['user', 'e_admin', 'o_admin'].includes(patch.role)) delete patch.role;
-      if (u.role === 'user' && patch.org_branch && patch.org === undefined && patch.org_branch !== u.org_branch) patch.org = /otc/i.test(patch.org_branch) ? 'otc' : 'etc';   // 사업부에 OTC → OTC (DB 트리거와 같은 규칙)
+      if (u.role === 'user' && patch.org_branch && patch.org === undefined && patch.org_branch !== u.org_branch) { const m = db.settings.org_map || {}, nk = s => String(s || '').replace(/\s/g, '').toLowerCase(), kk = Object.keys(m).find(x => nk(x) === nk(patch.org_branch)), rl = kk && m[kk];
+        patch.org = rl ? (rl === 'otc' ? 'otc' : 'etc') : /otc/i.test(patch.org_branch) ? 'otc' : 'etc'; if (rl) patch.cross_org = rl === 'eo'; }   // 사업부에 OTC → OTC (DB 트리거와 같은 규칙)
       if (patch.role === 'e_admin') { patch.org = 'etc'; patch.cross_org = false; } if (patch.role === 'o_admin') { patch.org = 'otc'; patch.cross_org = false; }
       if (patch.nickname && patch.nickname !== u.nickname) { await this.changeNickname(patch.nickname, id); delete patch.nickname; }
       Object.assign(u, patch); if (patch.org_branch !== undefined) u.dept = patch.org_branch; Local.save(); return;
@@ -1723,6 +1729,14 @@ const API = {
   async adminMonthCounter(mk) {
     if (LOCAL) return Local.db.counters['p' + this.room + mk] || 0;
     const r = await sb.rpc('admin_month_counter', { mk, org_: this.room }); return r.data || 0;
+  },
+  /* 사업부 → 조직 규칙을 기존 회원에게 한 번에 적용 (통합관리자만) */
+  async adminApplyOrgMap() {
+    if (LOCAL) { const m = Local.db.settings.org_map || {}, nk = s => String(s || '').replace(/\s/g, '').toLowerCase(); let n = 0;
+      Local.db.users.forEach(u => { if (u.role !== 'user') return; const k = Object.keys(m).find(x => nk(x) === nk(u.org_branch)), rl = k && m[k]; if (!rl) return;
+        const org = rl === 'otc' ? 'otc' : 'etc', cx = rl === 'eo'; if (u.org !== org || !!u.cross_org !== cx) { u.org = org; u.cross_org = cx; n++; } });
+      Local.save(); return n; }
+    const r = await sb.rpc('admin_apply_org_map'); if (r.error) throw r.error; return r.data || 0;
   },
   async adminSaveSetting(key, value) {
     if (LOCAL) { Local.db.settings[key] = value; Local.save(); return; }
@@ -1825,7 +1839,7 @@ const API = {
     const db = Local.db, w = db.settings.score || { like: 1, comment: 2 }, g = {};
     const users = {}; db.users.forEach(u => users[u.id] = u);
     const row = uid => g[uid] = g[uid] || { uid, posts: 0, comments_written: 0, likes: 0, comments_received: 0 };
-    const adm = new Set(db.users.filter(u => !awardEligible(u)).map(u => u.id)), room = this.room;   // 운영진·총괄자의 댓글은 점수에서 제외
+    const adm = new Set(db.users.filter(u => !awardEligible(u)).map(u => u.id)), room = this.room;   // 운영진·E+O의 댓글은 점수에서 제외
     const kday = t => new Date(new Date(t).getTime() + 9 * 3600e3).toISOString().slice(0, 10), pday = {};
     db.posts.filter(p => orgOf(p) === room && p.month_key === mk && p.user_id && p.author_role !== 'admin').forEach(p => { const o = row(p.user_id); o.posts_raw = (o.posts_raw || 0) + 1;
       const dk = p.user_id + kday(p.created_at); pday[dk] = (pday[dk] || 0) + 1; if (pday[dk] <= 3) o.posts++;   // 📣 하루 최대 3개 인정
@@ -2740,7 +2754,7 @@ function postCols() {
   const P = pmap(), w = W();
   return [
     { k: 'id', l: '누적', v: p => p.id, cls: 'num dim' },
-    { k: 'no', l: '글번호', v: p => postNo(p), r: p => postNo(p) ? `<span class="no-chip">${postNo(p)}</span>` : `<span class="dim" title="admin·운영진·총괄자 글·이전 VOY 글은 글번호·시상에서 제외">${p.author_role === 'archive' ? '📦 이전 VOY' : p.author_role === 'admin' ? '관리자' : (k => k ? KIND_LABEL[k].replace(/ \(.*\)/, '') : '제외')(memberKind((A.profiles || []).find(u => u.id === p.user_id)))}</span>` },
+    { k: 'no', l: '글번호', v: p => postNo(p), r: p => postNo(p) ? `<span class="no-chip">${postNo(p)}</span>` : `<span class="dim" title="admin·운영진·E+O 글·이전 VOY 글은 글번호·시상에서 제외">${p.author_role === 'archive' ? '📦 이전 VOY' : p.author_role === 'admin' ? '관리자' : (k => k ? KIND_LABEL[k].replace(/ \(.*\)/, '') : '제외')(memberKind((A.profiles || []).find(u => u.id === p.user_id)))}</span>` },
     { k: 'board', l: '게시판', v: p => boardOf(p.board_id).name, cls: 'nowrap' },
     { k: 'nick', l: '닉네임', v: p => p.author_nickname, cls: 'b nowrap' },
     { k: 'name', l: '성명 🔒', sup: true, v: p => (P[p.user_id] || {}).real_name || (p.user_id ? '' : '탈퇴'), cls: 'nowrap' },
@@ -2850,8 +2864,8 @@ function pageMembers(c) {
   const rows = users.filter(p => !f.role || (f.role === 'blocked' ? p.status === 'blocked' : f.role === 'pw' ? p.must_change_pw : f.role === 'never' ? !p.last_seen || p.must_change_pw : p.status === 'active'));
   const t = dtHTML('members', rows, supOnly([
     { k: 'nickname', l: '닉네임', v: p => p.nickname, cls: 'b nowrap' },
-    { k: 'org', l: '조직명', v: p => p.role === 'user' && p.cross_org ? '총괄자' : roomsOf(p).map(o => ORG_NAME[o]).join('+'), r: p => p.role === 'user'   // ETC·OTC·총괄자 하나로 (사업부에 OTC → 자동 OTC)
-        ? `<select class="mem-sel unit-${p.cross_org ? 'cross' : orgOf(p)}" data-mem-unit="${p.id}" title="사업부에 'OTC'가 있으면 자동으로 OTC, 그 외는 ETC">${[['etc', 'ETC'], ['otc', 'OTC'], ['cross', '총괄자']].map(([v, l]) => `<option value="${v}" ${(p.cross_org ? 'cross' : orgOf(p)) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+    { k: 'org', l: '조직명', v: p => p.role === 'user' && p.cross_org ? 'E+O' : roomsOf(p).map(o => ORG_NAME[o]).join('+'), r: p => p.role === 'user'   // ETC·OTC·E+O 하나로 (사업부에 OTC → 자동 OTC)
+        ? `<select class="mem-sel unit-${p.cross_org ? 'cross' : orgOf(p)}" data-mem-unit="${p.id}" title="[사업부 조직 설정]에 정한 대로 자동 (설정 없으면 사업부에 OTC가 있으면 OTC, 그 외 ETC) · E+O = ETC·OTC 두 방 모두">${[['etc', 'ETC'], ['otc', 'OTC'], ['cross', 'E+O']].map(([v, l]) => `<option value="${v}" ${(p.cross_org ? 'cross' : orgOf(p)) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`
         : `<span class="kind-b ${memberKind(p)}">${KIND_LABEL[memberKind(p)]}</span>` },
     ...detailCols().slice(0, 1),
     { k: 'email', l: `이메일<br><small class="th-sub">(@${COMPANY_DOMAIN})</small>`, v: p => p.email, cls: 'mono dim', r: p => esc(String(p.email || '').endsWith('@' + COMPANY_DOMAIN) ? p.email.slice(0, -(COMPANY_DOMAIN.length + 1)) : p.email || '') },
@@ -2867,9 +2881,9 @@ function pageMembers(c) {
   ]), { empty: '회원이 없습니다. [엑셀 일괄 등록]으로 회원 명단을 올려주세요.' });
   const nPw = users.filter(p => p.must_change_pw).length, nNew = users.filter(p => monthKeyOf(p.created_at) === mk).length;
   c.innerHTML = `<div class="mem-stats"><div class="ms">${I('users', 17)}<span>전체 회원</span><b>${users.length}</b><small>명</small></div><div class="ms ${nPw ? 'warn' : ''}">${I('lock', 17)}<span>비밀번호 미변경</span><b>${nPw}</b><small>명</small></div><div class="ms">${I('userplus', 17)}<span>이번 달 신규</span><b>${nNew}</b><small>명</small></div></div>
-  <div class="panel mem-compact"><div class="mem-head"><h2>회원 목록</h2><small>로그인 ID = 회사 이메일 · 초기 비밀번호 = 사번 8자리 (첫 로그인 때 새 비밀번호 설정) · 조직명은 사업부에 'OTC'가 있으면 OTC, 그 외 ETC로 자동 (목록에서 바로 변경 가능) · e_admin·o_admin 계정은 [권한·운영진]</small></div>
+  <div class="panel mem-compact"><div class="mem-head"><h2>회원 목록</h2><small>로그인 ID = 회사 이메일 · 초기 비밀번호 = 사번 8자리 (첫 로그인 때 새 비밀번호 설정) · 조직명은 [사업부 조직 설정]대로 자동 (설정 없는 사업부는 이름에 OTC가 있으면 OTC, 그 외 ETC · 목록에서 바로 변경 가능) · E+O = ETC·OTC 두 방 보기·글쓰기 · e_admin·o_admin 계정은 [권한·운영진]</small></div>
     <div class="mem-bar">
-      <div class="mem-btns"><button class="btn sm" data-act="xls-template">${I('download', 15)} 엑셀 양식</button><button class="btn sm primary" data-act="xls-upload">${I('plus', 15)} 엑셀 일괄 등록</button><button class="btn sm" data-act="mem-new">${I('userplus', 15)} 회원 추가</button><button class="btn sm" data-act="csv" data-t="members">${I('download', 15)} CSV</button></div>
+      <div class="mem-btns"><button class="btn sm" data-act="xls-template">${I('download', 15)} 엑셀 양식</button><button class="btn sm primary" data-act="xls-upload">${I('plus', 15)} 엑셀 일괄 등록</button><button class="btn sm" data-act="mem-new">${I('userplus', 15)} 회원 추가</button><button class="btn sm" data-act="orgmap" title="사업부마다 ETC · OTC · E+O 정하기">🏢 사업부 조직 설정</button><button class="btn sm" data-act="csv" data-t="members">${I('download', 15)} CSV</button></div>
       <span class="mb-sep"></span>
       <div class="pills sm">${[['', 'ETC+OTC'], ['etc', 'ETC'], ['otc', 'OTC']].map(([k, t]) => `<button class="${(f.org || '') === k ? 'on' : ''}" data-act="morg" data-v="${k}">${t}</button>`).join('')}</div>
       <span class="mb-sep"></span>
@@ -2944,6 +2958,48 @@ function memberModal(p) {
     }
   });
 }
+/* 🏢 사업부 조직 설정 — 사업부마다 ETC · OTC · E+O 를 정해 두면 새 회원·사업부 변경 때 자동, [저장하고 적용]으로 기존 회원도 맞춤 */
+const OM_OPTS = [['', '자동 (이름에 OTC → OTC)'], ['etc', 'ETC'], ['otc', 'OTC'], ['eo', 'E+O (두 방 모두)']];
+function orgMapModal() {
+  const nk = v => String(v || '').replace(/\s/g, '').toLowerCase();
+  const map0 = { ...(A.settings.org_map || {}) }, users = A.profiles.filter(p => p.role === 'user' && p.status !== 'deleted');
+  const names = new Map();   // 정규화 이름 → 화면 이름
+  const add = v => { v = String(v || '').trim(); if (v && !names.has(nk(v))) names.set(nk(v), v); };
+  Object.keys(map0).forEach(add); (A.settings.depts || []).forEach(add); users.forEach(u => add(u.org_branch));
+  const ruleOf = n => { const k = Object.keys(map0).find(x => nk(x) === nk(n)); return k ? map0[k] : ''; };
+  const rows = [...names.values()].sort((a, b) => a.localeCompare(b, 'ko')).map(n => ({ n, v: ruleOf(n) }));
+  const cnt = n => { const us = users.filter(u => nk(u.org_branch) === nk(n)); return { all: us.length, e: us.filter(u => !u.cross_org && orgOf(u) === 'etc').length, o: us.filter(u => !u.cross_org && orgOf(u) === 'otc').length, x: us.filter(u => u.cross_org).length }; };
+  const rowHTML = (r, i) => { const c = cnt(r.n);
+    return `<tr><td><b>${esc(r.n)}</b></td><td class="dim">${c.all ? `${c.all}명 <small>(ETC ${c.e} · OTC ${c.o} · E+O ${c.x})</small>` : '회원 없음'}</td>
+      <td><select data-om="${i}" class="mem-sel" style="min-width:210px">${OM_OPTS.map(([v, l]) => `<option value="${v}" ${r.v === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`; };
+  openModal(`<div class="modal-head"><h3>🏢 사업부 조직 설정</h3><button class="icon-x" data-close>${I('x')}</button></div>
+    <div class="modal-body"><p class="hint" style="margin:0 0 10px">사업부마다 회원이 들어갈 방을 정합니다. <b>E+O</b>는 ETC·OTC 두 방을 모두 보고 글을 쓸 수 있어요 (시상 제외).<br>
+      저장하면 새로 등록하거나 사업부가 바뀌는 회원에게 자동 적용되고, <b>[저장하고 적용]</b>은 지금 회원들의 조직명까지 한 번에 맞춥니다. '자동'은 예전 방식(이름에 OTC가 있으면 OTC, 그 외 ETC)이에요.</p>
+      <div class="tbl-wrap" style="margin:0;max-height:52vh;overflow:auto"><table><thead><tr><th>사업부</th><th>지금 회원</th><th>조직</th></tr></thead><tbody id="omBody">${rows.map(rowHTML).join('')}</tbody></table></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input id="omNew" placeholder="사업부 이름 추가 (예: Hospital6부)" style="flex:1"><button class="btn sm" id="omAdd">${I('plus', 14)} 추가</button></div></div>
+    <div class="modal-foot"><button class="btn ghost" data-close>취소</button><button class="btn" id="omSave">저장만</button><button class="btn primary" id="omApply">저장하고 적용</button></div>`, {
+    wide: true, onMount(m, close) {
+      const body = m.querySelector('#omBody');
+      const bind = () => body.querySelectorAll('[data-om]').forEach(el => el.onchange = () => { rows[+el.dataset.om].v = el.value; });
+      bind();
+      m.querySelector('#omAdd').onclick = () => { const v = m.querySelector('#omNew').value.trim(); if (!v) return;
+        if (rows.some(r => nk(r.n) === nk(v))) return toast('이미 있는 사업부예요', 'err');
+        rows.push({ n: v, v: '' }); body.insertAdjacentHTML('beforeend', rowHTML(rows[rows.length - 1], rows.length - 1)); bind(); m.querySelector('#omNew').value = ''; };
+      const save = async (apply, btn) => {
+        const map = {}; rows.forEach(r => { if (r.v) map[r.n] = r.v; });
+        busy(btn, true, apply ? '적용 중…' : '저장 중…');
+        try {
+          await API.adminSaveSetting('org_map', map); A.settings.org_map = map;
+          let n = 0; if (apply) n = await API.adminApplyOrgMap();
+          close(); if (apply) { await loadAll(); } renderPage();
+          toast(apply ? `저장했어요 · 조직명이 바뀐 회원 ${n}명` : '저장했어요 · 새 회원·사업부 변경부터 적용돼요');
+        } catch (er) { busy(btn, false); toast(friendly(er), 'err'); }
+      };
+      m.querySelector('#omSave').onclick = e => save(false, e.currentTarget);
+      m.querySelector('#omApply').onclick = async e => { const b = e.currentTarget;
+        if (!(await confirmBox('지금 회원들의 조직명을 이 설정대로 바꿀까요?\n\'자동\'으로 둔 사업부의 회원은 그대로 둡니다.', '적용'))) return; save(true, b); };
+    } });
+}
 function memberNewModal() {
   openModal(`<div class="modal-head"><h3>회원 추가</h3><button class="icon-x" data-close>${I('x')}</button></div>
     <div class="modal-body"><div class="form-grid">
@@ -2970,7 +3026,7 @@ function memberNewModal() {
 }
 
 /* ---------------- 엑셀 일괄 등록 ---------------- */
-const XLS_HEAD = MEMBER_LITE ? ['이메일', '성명', '사번', '사업부', '부서', '지점', '직책', '닉네임', '조직명(ETC/OTC/총괄자)'] : ['이메일', '성명', '사번', '닉네임', '조직(ETC/OTC)', '구분', '조직지점', '근무지점', '영업소', '직위', '직책', '초기비밀번호'];
+const XLS_HEAD = MEMBER_LITE ? ['이메일', '성명', '사번', '사업부', '부서', '지점', '직책', '닉네임', '조직명(ETC/OTC/E+O)'] : ['이메일', '성명', '사번', '닉네임', '조직(ETC/OTC)', '구분', '조직지점', '근무지점', '영업소', '직위', '직책', '초기비밀번호'];
 function loadXLSX() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
@@ -2991,8 +3047,8 @@ async function xlsTemplate() {
     const X = await loadXLSX(), wb = X.utils.book_new();
     const ws = X.utils.aoa_to_sheet([XLS_HEAD]); ws['!cols'] = XLS_HEAD.map((h, i) => ({ wch: i === 0 ? 28 : 13 }));
     X.utils.book_append_sheet(wb, ws, '회원명단');
-    const g = MEMBER_LITE ? X.utils.aoa_to_sheet([['작성 방법'], ['1. [회원명단] 시트 2행부터 한 줄에 한 명씩 입력합니다.'], ['2. 이메일(@yuhan.co.kr)·성명·사번(숫자 8자리)은 필수입니다. 로그인 ID = 회사 이메일, 초기 비밀번호 = 사번. 첫 로그인 때 바로 본인 비밀번호로 바꿉니다.'], ['3. 닉네임(선택): 2~8자, 다른 회원과 겹치면 자동 생성됩니다. 비우면 자동 생성.'], ['4. 조직명(선택): ETC / OTC / 총괄자. 비우면 사업부로 자동 구분 (사업부에 OTC가 있으면 OTC, 그 외 ETC).'], ['5. 사업부·부서·지점·직책(선택): 통합관리자만 볼 수 있어요.'], ['6. 이미 등록된 이메일은 성명·사업부·부서·지점·직책·닉네임·조직이 수정됩니다. (빈 칸은 기존 값 유지)'], [], ['예시'], XLS_HEAD, ['hong.gildong@yuhan.co.kr', '홍길동', '20261234', 'Clinic사업부', '영업1부', '강남지점', '팀장', '든든한수달27', '']])
-      : X.utils.aoa_to_sheet([['작성 방법'], ['1. [회원명단] 시트 2행부터 한 줄에 한 명씩 입력합니다.'], ['2. 이메일(@yuhan.co.kr)과 성명은 필수, 사번은 초기 비밀번호로 쓰이므로 꼭 입력하세요.'], ['3. 초기비밀번호를 비워두면 사번이 초기 비밀번호가 됩니다. (첫 로그인 시 본인이 변경)'], ['3-1. 닉네임(선택): 다른 곳에서 쓰던 닉네임을 넣으면 그대로 이어서 씁니다. 2~8자, 다른 회원과 겹치면 자동 생성됩니다. 비우면 자동 생성.'], ['3-2. 조직: ETC 또는 OTC (비우면 ETC). 그 회원은 자기 조직 커뮤니티만 볼 수 있어요. 총괄자·e_admin·o_admin은 관리자 콘솔에서 지정합니다.'], ['4. 이미 등록된 이메일은 세부정보만 수정됩니다. (조직 칸을 채우면 조직도 바뀝니다)'], ['5. 구분·조직지점·근무지점·영업소·직위·직책은 설문 대상 지정과 운영 통계에 쓰이며, 게시판에서는 통합관리자(admin)에게만 보입니다.'], [], ['예시'], XLS_HEAD, ['hong.gildong@yuhan.co.kr', '홍길동', '20150101', '든든한수달27', 'ETC', '영업', 'Clinic3부', '강남지점', '서초영업소', '과장', '팀원', '']]);
+    const g = MEMBER_LITE ? X.utils.aoa_to_sheet([['작성 방법'], ['1. [회원명단] 시트 2행부터 한 줄에 한 명씩 입력합니다.'], ['2. 이메일(@yuhan.co.kr)·성명·사번(숫자 8자리)은 필수입니다. 로그인 ID = 회사 이메일, 초기 비밀번호 = 사번. 첫 로그인 때 바로 본인 비밀번호로 바꿉니다.'], ['3. 닉네임(선택): 2~8자, 다른 회원과 겹치면 자동 생성됩니다. 비우면 자동 생성.'], ['4. 조직명(선택): ETC / OTC / E+O. 비우면 사업부로 자동 구분 (사업부에 OTC가 있으면 OTC, 그 외 ETC).'], ['5. 사업부·부서·지점·직책(선택): 통합관리자만 볼 수 있어요.'], ['6. 이미 등록된 이메일은 성명·사업부·부서·지점·직책·닉네임·조직이 수정됩니다. (빈 칸은 기존 값 유지)'], [], ['예시'], XLS_HEAD, ['hong.gildong@yuhan.co.kr', '홍길동', '20261234', 'Clinic사업부', '영업1부', '강남지점', '팀장', '든든한수달27', '']])
+      : X.utils.aoa_to_sheet([['작성 방법'], ['1. [회원명단] 시트 2행부터 한 줄에 한 명씩 입력합니다.'], ['2. 이메일(@yuhan.co.kr)과 성명은 필수, 사번은 초기 비밀번호로 쓰이므로 꼭 입력하세요.'], ['3. 초기비밀번호를 비워두면 사번이 초기 비밀번호가 됩니다. (첫 로그인 시 본인이 변경)'], ['3-1. 닉네임(선택): 다른 곳에서 쓰던 닉네임을 넣으면 그대로 이어서 씁니다. 2~8자, 다른 회원과 겹치면 자동 생성됩니다. 비우면 자동 생성.'], ['3-2. 조직: ETC 또는 OTC (비우면 ETC). 그 회원은 자기 조직 커뮤니티만 볼 수 있어요. E+O·e_admin·o_admin은 관리자 콘솔에서 지정합니다.'], ['4. 이미 등록된 이메일은 세부정보만 수정됩니다. (조직 칸을 채우면 조직도 바뀝니다)'], ['5. 구분·조직지점·근무지점·영업소·직위·직책은 설문 대상 지정과 운영 통계에 쓰이며, 게시판에서는 통합관리자(admin)에게만 보입니다.'], [], ['예시'], XLS_HEAD, ['hong.gildong@yuhan.co.kr', '홍길동', '20150101', '든든한수달27', 'ETC', '영업', 'Clinic3부', '강남지점', '서초영업소', '과장', '팀원', '']]);
     g['!cols'] = [{ wch: 28 }, ...XLS_HEAD.slice(1).map(() => ({ wch: 13 }))];
     X.utils.book_append_sheet(wb, g, '작성방법');
     X.writeFile(wb, 'VOY_회원명단_양식.xlsx');
@@ -3008,7 +3064,7 @@ async function xlsImport(file) {
     if (hi < 0) throw new Error("'이메일' 머리글을 찾지 못했습니다. 엑셀 양식을 사용해주세요.");
     const keys = aoa[hi].map(headKey);
     rows = aoa.slice(hi + 1).map(r => { const o = {}; keys.forEach((k, i) => { if (k) o[k] = String(r[i] ?? '').trim(); }); return o; })
-      .filter(o => o.email || o.real_name).map(o => { o.email = (o.email || '').toLowerCase(); if (o.email && !o.email.includes('@')) o.email += '@' + COMPANY_DOMAIN; if (o.emp_no) o.emp_no = o.emp_no.replace(/\.0$/, ''); return o; });
+      .filter(o => o.email || o.real_name).map(o => { o.email = (o.email || '').toLowerCase(); if (o.email && !o.email.includes('@')) o.email += '@' + COMPANY_DOMAIN; if (o.emp_no) o.emp_no = o.emp_no.replace(/\.0$/, ''); if (/^(e\s*\+\s*o|eo|총괄자?|cross)$/i.test(o.org || '')) o.org = '총괄자'; return o; });
   } catch (e) { return toast(friendly(e), 'err'); }
   if (!rows.length) return toast('등록할 행이 없습니다', 'err');
   const existing = new Set(A.profiles.map(p => p.email)), seen = new Set(), nickOwner = {}, seenNick = {};
@@ -3083,13 +3139,13 @@ function pageAdmins(c) {
   c.innerHTML = `<div class="panel"><div class="panel-head"><div><h2>${I('shield', 19)} 권한 구조</h2><p><b>운영(설정·회원·시상·공지·팝업)과 실명 확인은 통합관리자 한 사람만</b> 할 수 있습니다. 나머지 권한은 보기·참여 범위만 정합니다.</p></div></div>
     <div class="rule-grid">
       <div><span class="kind-b admin">👑 통합관리자</span><b>ETC + OTC · 운영 전체</b><small>관리자 콘솔 · 실명 확인 · 공지/팝업 동시 게시 · 시상 선정</small></div>
-      <div><span class="kind-b cross">총괄자</span><b>ETC + OTC · 보기·참여</b><small>새 계정이 아니라 <u>기존 회원에게 권한을 더하는 것</u> · [회원 관리] 목록의 '권한' 칸에서 지정·해제 · 헤더에서 방을 바꿔가며 글·댓글 · 본인 닉네임 그대로 · 시상 제외</small></div>
+      <div><span class="kind-b cross">E+O</span><b>ETC + OTC · 보기·참여</b><small>새 계정이 아니라 <u>기존 회원에게 권한을 더하는 것</u> · [회원 관리] 목록의 '권한' 칸에서 지정·해제 · 헤더에서 방을 바꿔가며 글·댓글 · 본인 닉네임 그대로 · 시상 제외</small></div>
       <div><span class="kind-b e_admin">e_admin</span><b>ETC만 · 보기·참여</b><small>부서 대표 닉네임 계정 · 처음 닉네임 = 아이디(한 달 1회 변경) · 시상 제외</small></div>
       <div><span class="kind-b o_admin">o_admin</span><b>OTC만 · 보기·참여</b><small>부서 대표 닉네임 계정 · 처음 닉네임 = 아이디(한 달 1회 변경) · 시상 제외</small></div>
       <div><span class="kind-b">회원</span><b>자기 조직(ETC 또는 OTC)만</b><small>사업부에 OTC가 있으면 OTC, 그 외 ETC로 자동 · 이달의 Voice 등 시상 대상</small></div>
     </div></div>
-  <div class="cards3">${stat('총괄자', n('cross'), '명', 'users')}${stat('e_admin (ETC)', n('e_admin'), '개', 'shield')}${stat('o_admin (OTC)', n('o_admin'), '개', 'shield')}</div>
-  <div class="panel"><div class="panel-head"><div><h2>운영진·총괄자 목록</h2><p>총괄자는 [회원 관리] 목록의 '권한' 칸에서 지정합니다. e_admin·o_admin은 여기서 계정을 만듭니다.</p></div>
+  <div class="cards3">${stat('E+O', n('cross'), '명', 'users')}${stat('e_admin (ETC)', n('e_admin'), '개', 'shield')}${stat('o_admin (OTC)', n('o_admin'), '개', 'shield')}</div>
+  <div class="panel"><div class="panel-head"><div><h2>운영진·E+O 목록</h2><p>E+O는 [회원 관리] 목록의 '권한' 칸에서 지정합니다. e_admin·o_admin은 여기서 계정을 만듭니다.</p></div>
     <div style="display:flex;gap:8px"><button class="btn sm" data-act="csv" data-t="admins">${I('download', 15)} 엑셀(CSV)</button><button class="btn primary" data-act="staff-new">${I('plus', 16)} e_admin · o_admin 계정 만들기</button></div></div>${t.html}</div>`;
 }
 /* 아이디 제안: 처음은 e_admin / o_admin, 이미 있으면 그때만 e_admin2… (번호 계정은 꼭 필요할 때만) */
@@ -3424,7 +3480,7 @@ function pageArchive(c) {
     <label class="lbl">제목</label><input id="arTitle" maxlength="120" autocomplete="off" value="${esc(E ? E.title : '')}" placeholder="이전 VOY 글 제목 붙여넣기">
     <label class="lbl">본문</label><textarea id="arBody" rows="12" placeholder="이전 VOY 글 본문 붙여넣기">${esc(E ? (E.body || '') : '')}</textarea>
     <label class="lbl">사진 · PDF <small class="dim" style="font-weight:600">(선택 · 사진 최대 ${AR_MAX_IMG}장 · PDF 1개 최대 ${pdfLimitMB()}MB)</small></label>
-    <div class="ar-imgs" id="arImgs"></div><div class="ar-note" id="arNote"></div>
+    <div class="ar-drop" id="arDrop"><div class="ar-imgs" id="arImgs"></div><div class="ar-dhint">🖱️ 윈도우 폴더에서 사진·PDF를 <b>끌어다 놓거나</b>, 사진을 복사해 <b>Ctrl+V</b> 해도 붙어요</div></div><div class="ar-note" id="arNote"></div>
     <input type="file" id="arFile" accept="image/*" multiple hidden><input type="file" id="arPdfFile" accept="application/pdf,.pdf" hidden>
     <label class="lbl">링크 (선택)</label><input id="arLink" inputmode="url" autocomplete="off" placeholder="https://" value="${esc(E ? (E.link_url || '') : '')}">
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">${E ? `<button class="btn primary" data-act="ar-update" data-id="${E.id}">${I('edit', 16)} 고친 내용 저장</button>`
@@ -3449,11 +3505,36 @@ function pageArchive(c) {
     const rm = document.getElementById('arPdfRm'); if (rm) rm.onclick = () => { V.pdf = E && E.pdf ? 'del' : null; paint(); };
     const ud = document.getElementById('arUndo'); if (ud) ud.onclick = ev => { ev.preventDefault(); V.imgs = arKeepImgs(E); V.pdf = null; paint(); };
   };
-  fi.onchange = () => { [...fi.files].filter(f => /^image\//.test(f.type)).slice(0, AR_MAX_IMG - V.imgs.length).forEach(f => V.imgs.push({ file: f, prev: URL.createObjectURL(f) })); fi.value = ''; paint(); };
+  /* 사진·PDF 넣기 — 파일 고르기 · 끌어다 놓기 · 붙여넣기 모두 여기로 */
+  const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|bmp|heic)$/i.test(f.name || ''), isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+  const addFiles = (files, from) => {
+    const L = [...(files || [])]; if (!L.length) return;
+    const im = L.filter(isImg), pd = L.filter(isPdf), other = L.length - im.length - pd.length, room = AR_MAX_IMG - V.imgs.length;
+    im.slice(0, Math.max(0, room)).forEach(f => V.imgs.push({ file: f, prev: URL.createObjectURL(f) }));
+    const msgs = [];
+    if (im.length > room) msgs.push(room > 0 ? `사진은 ${AR_MAX_IMG}장까지라 앞 ${room}장만 넣었어요` : `사진은 ${AR_MAX_IMG}장까지예요 (먼저 한 장을 빼 주세요)`);
+    if (pd.length) { const f = pd[0]; if (f.size > pdfLimitMB() * 1048576) msgs.push(pdfTooBig()); else { V.pdf = f; if (pd.length > 1) msgs.push('PDF는 1개만 붙어요 (첫 번째 파일)'); } }
+    if (other) msgs.push('사진·PDF가 아닌 파일은 뺐어요');
+    paint();
+    const added = Math.min(im.length, Math.max(0, room)) + (pd.length && V.pdf === pd[0] ? 1 : 0);
+    if (msgs.length) toast(msgs.join(' · '), 'err'); else if (added && from) toast(`${from} ${added}개를 붙였어요`);
+  };
+  fi.onchange = () => { addFiles(fi.files); fi.value = ''; };
   pf.onchange = () => { const f = pf.files[0]; pf.value = ''; if (!f) return;
-    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return toast('PDF 파일만 올릴 수 있어요', 'err');
-    if (f.size > pdfLimitMB() * 1048576) return toast(pdfTooBig(), 'err');
-    V.pdf = f; paint(); };
+    if (!isPdf(f)) return toast('PDF 파일만 올릴 수 있어요', 'err');
+    addFiles([f]); };
+  /* 윈도우 탐색기에서 끌어다 놓기: 왼쪽 입력 칸 전체가 받는 곳 (놓는 곳을 정확히 맞추지 않아도 됨) */
+  const zone = c.querySelector('.ar-grid > .panel'), hasFiles = e => [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files');
+  let dc = 0;
+  zone.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dc++; zone.classList.add('ar-over'); });
+  zone.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  zone.addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dc <= 0) { dc = 0; zone.classList.remove('ar-over'); } });
+  zone.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dc = 0; zone.classList.remove('ar-over'); addFiles(e.dataTransfer.files, '끌어온 파일'); });
+  /* 사진 붙여넣기(Ctrl+V): 본문에 글자와 함께 붙여도 사진만 따로 받음 */
+  zone.addEventListener('paste', e => { const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => isImg(f) || isPdf(f)); if (!fs.length) return;
+    const txt = e.clipboardData.getData('text/plain'); if (!txt) e.preventDefault(); addFiles(fs, '붙여넣은 사진'); });
+  if (!window._arDropGuard) { window._arDropGuard = 1;   // 칸 밖에 잘못 놓아도 브라우저가 파일을 열어 버리지 않게
+    ['dragover', 'drop'].forEach(t => window.addEventListener(t, e => { if (A.page === 'archive' && [...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files') && !e.defaultPrevented) e.preventDefault(); })); }
   paint();
   const b = document.getElementById('arBoard'); if (b && !E) b.onchange = () => { V.board = b.value; };
   document.getElementById('arDate').onchange = e => { if (!E) V.date = e.target.value; };
@@ -4184,8 +4265,9 @@ document.addEventListener('click', async e => {
     case 'staff-new': staffModal(); break;
     case 'staff-pw': { const u = A.profiles.find(x => x.id === t.dataset.id); const v = prompt(`${u.login_id} 새 비밀번호 (8자 이상)`); if (!v) break; if (v.length < 8) { toast('8자 이상 입력하세요', 'err'); break; } try { await API.adminResetPassword(u.id, v); toast('비밀번호를 바꿨습니다'); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'staff-del': { const u = A.profiles.find(x => x.id === t.dataset.id); if (!(await confirmBox(`${u.login_id} 계정을 삭제할까요?\n쓴 글은 남고 작성자 연결만 끊어집니다.`, '삭제', true))) break; try { await API.adminDeleteUser(u.id); toast('삭제했습니다'); await loadAll(); renderPage(); } catch (er) { toast(friendly(er), 'err'); } break; }
-    case 'cross-off': { const u = A.profiles.find(x => x.id === t.dataset.id); if (!(await confirmBox(`'${u.nickname}'의 총괄자 권한을 해제할까요?\n${ORG_NAME[orgOf(u)]} 방만 보게 됩니다.`, '해제'))) break; try { await API.adminUpdateProfile(u.id, { cross_org: false }); toast('해제했습니다'); await loadAll(); renderPage(); } catch (er) { toast(friendly(er), 'err'); } break; }
+    case 'cross-off': { const u = A.profiles.find(x => x.id === t.dataset.id); if (!(await confirmBox(`'${u.nickname}'의 E+O 권한을 해제할까요?\n${ORG_NAME[orgOf(u)]} 방만 보게 됩니다.`, '해제'))) break; try { await API.adminUpdateProfile(u.id, { cross_org: false }); toast('해제했습니다'); await loadAll(); renderPage(); } catch (er) { toast(friendly(er), 'err'); } break; }
     case 'mem-new': memberNewModal(); break;
+    case 'orgmap': orgMapModal(); break;
     case 'xls-upload': document.getElementById('xlsFile').click(); break;
     case 'xls-template': xlsTemplate(); break;
     case 'adm-new': adminModal(null); break;
@@ -4321,13 +4403,13 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   if (e.target.matches('[data-mem-unit]')) { const el = e.target, id = el.dataset.memUnit, u = A.profiles.find(x => x.id === id), v = el.value;
     const patch = v === 'cross' ? { cross_org: true } : { org: v, cross_org: false };
-    const msg = v === 'cross' ? `'${u.nickname}'을(를) 총괄자로 지정할까요?\nETC·OTC 두 방을 모두 보고 글을 쓸 수 있게 되고, 시상에서는 제외됩니다.`
-      : u.cross_org ? `'${u.nickname}'의 총괄자 권한을 해제하고 ${ORG_NAME[v]} 회원으로 바꿀까요?` : `'${u.nickname}'의 조직을 ${ORG_NAME[v]}(으)로 바꿀까요?`;
+    const msg = v === 'cross' ? `'${u.nickname}'을(를) E+O로 지정할까요?\nETC·OTC 두 방을 모두 보고 글을 쓸 수 있게 되고, 시상에서는 제외됩니다.`
+      : u.cross_org ? `'${u.nickname}'의 E+O 권한을 해제하고 ${ORG_NAME[v]} 회원으로 바꿀까요?` : `'${u.nickname}'의 조직을 ${ORG_NAME[v]}(으)로 바꿀까요?`;
     if (!(await confirmBox(msg, '변경'))) { renderPage(); return; }
     try { await API.adminUpdateProfile(id, patch); Object.assign(u, patch); toast('변경했습니다'); renderPage(); } catch (er) { toast(friendly(er), 'err'); renderPage(); } return; }
   if (e.target.matches('[data-mem-org],[data-mem-kind]')) { const el = e.target, id = el.dataset.memOrg || el.dataset.memKind, u = A.profiles.find(x => x.id === id);
     const patch = el.dataset.memOrg ? { org: el.value } : { cross_org: el.value === 'cross' };
-    const msg = el.dataset.memOrg ? `'${u.nickname}'의 조직을 ${ORG_NAME[el.value]}(으)로 바꿀까요?` : el.value === 'cross' ? `'${u.nickname}'을(를) 총괄자로 지정할까요?\nETC·OTC 두 방을 모두 보고 글을 쓸 수 있게 되고, 시상에서는 제외됩니다.` : `'${u.nickname}'의 총괄자 권한을 해제할까요?`;
+    const msg = el.dataset.memOrg ? `'${u.nickname}'의 조직을 ${ORG_NAME[el.value]}(으)로 바꿀까요?` : el.value === 'cross' ? `'${u.nickname}'을(를) E+O로 지정할까요?\nETC·OTC 두 방을 모두 보고 글을 쓸 수 있게 되고, 시상에서는 제외됩니다.` : `'${u.nickname}'의 E+O 권한을 해제할까요?`;
     if (!(await confirmBox(msg, '변경'))) { renderPage(); return; }
     try { await API.adminUpdateProfile(id, patch); Object.assign(u, patch); toast('변경했습니다'); renderPage(); } catch (er) { toast(friendly(er), 'err'); renderPage(); } return; }
   if (e.target.matches('[data-award],[data-awp]')) { const el = e.target, d = el.dataset, on = el.checked, cat = d.award || d.awp; el.disabled = true;
