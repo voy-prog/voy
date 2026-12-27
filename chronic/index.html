@@ -1370,7 +1370,7 @@ function matchPartners(){
     if(!r){
       const c = byN[nName(p.name)] || byL[nNameLoose(p.name)] || [];
       const pa = nAddr(p.addr), sg = p.sggu.replace(/\s/g,"");
-      const fits = x => (sg && (x.sggu||"").replace(/\s/g,"") === sg) || (pa && (prefixLen(pa, nAddr(x.addr)) >= 6 || (x.sggu && pa.includes(x.sggu.replace(/\s/g,"")))));
+      const fits = x => (sg && (x.sggu||"").replace(/\s/g,"") === sg) || (sg && pa && sgSame(x.sggu, sg) && prefixLen(pa, nAddr(x.addr)) >= 4) || (pa && (prefixLen(pa, nAddr(x.addr)) >= 6 || (x.sggu && pa.includes(x.sggu.replace(/\s/g,"")))));
       const ok = c.filter(fits);
       r = ok.length === 1 ? ok[0] : (!sg && !pa && c.length === 1 ? c[0] : null);
     }
@@ -1382,7 +1382,7 @@ function partnerInArea(p){
   if(FOCUS) return (p.sggu + p.addr).replace(/\s/g,"").includes(FOCUS.replace(/\s/g,""));
   if(!RAW.length) return false;
   const txt = (p.sido + p.sggu + p.addr).replace(/\s/g,"");
-  if(SEL.size) return [...SEL].some(s => txt.includes(s.replace(/\s/g,"")));
+  if(SEL.size) return [...SEL].some(s => txt.includes(s.replace(/\s/g,"")) || sgSame(s, p.sggu));
   if($("aSido").value === "ALL") return true;
   const sd = (SIDO.find(([c]) => c === $("aSido").value) || [])[1];
   const keys = sd === "전남광주" ? ["광주","전남","전라남"] : sd ? [sd] : [];
@@ -2312,6 +2312,16 @@ function regionList(svc, sd, sg){   // 시군구 전체(최대 6,000곳) — 같
    1) 명단에서 바로 목록 표시(심평원 호출 없음) → 2) 시군구를 골랐으면 시군구 목록(저장본)과 맞춰 주소·좌표·상세를 채움 */
 const SIDO_SHORT = s => { s = String(s || "").replace(/\s/g, ""); const f = SIDO_N.find(x => x[0] === s); return f ? f[1] : s.slice(0, 2); };
 const nsp = s => String(s || "").replace(/\s/g, "");
+/* 시군구 이름 맞추기 — 심평원은 '부천소사구·부천오정구·부천원미구'처럼 구 단위, 비대면 명단은 '부천시'처럼 시 단위인 경우가 있어
+   '부천시' ⇄ '부천○○구', '부천시 소사구' ⇄ '부천소사구', '소사구' ⇄ '부천소사구' 를 모두 같은 곳으로 봄 */
+function sgSame(a, b){
+  const ns = x => String(x || "").replace(/\s/g, ""), m = ns(a), g = ns(b); if(!m || !g) return false;
+  if(m === g || m.includes(g) || g.includes(m)) return true;
+  const strip = x => x.replace(/^(.{2,}?)시(.+구)$/, "$1$2");          // 부천시소사구 → 부천소사구
+  if(strip(m) === strip(g)) return true;
+  const under = (city, gu) => { const r = city.replace(/(시|군)$/, ""); return r.length >= 2 && r !== city && /구$/.test(gu) && gu.length > r.length && gu.startsWith(r); };
+  return under(g, m) || under(m, g);                                   // 부천시 ⊃ 부천소사구
+}
 const kindGuess = n => /치과의원$/.test(n) ? "치과의원" : /치과병원$/.test(n) ? "치과병원" : /한의원$/.test(n) ? "한의원" : /요양병원$/.test(n) ? "요양병원" : /병원$/.test(n) ? "병원" : "의원";
 function needSido(){
   $("nRes").innerHTML = '<div class="pempty">📍 <b>시도를 먼저 고르세요.</b> 시도는 꼭 골라야 검색할 수 있고, 시군구까지 고르면 훨씬 빠릅니다.</div>';
@@ -2324,7 +2334,7 @@ async function teleSearch(){
   const q = $("nQ").value.trim(), emd = $("nEmd").value.trim(), sgN = [...NSG].map(sgName), sdN = sidoName(sd);
   const P = L0.filter(p => {
     const ss = SIDO_SHORT(p.sido); if(!ss || !(sdN.includes(ss) || ss.includes(sdN))) return false;
-    if(sgN.length){ const g = nsp(p.sggu); if(!g || !sgN.some(n => { const m = nsp(n); return m === g || m.includes(g) || g.includes(m); })) return false; }
+    if(sgN.length){ if(!nsp(p.sggu) || !sgN.some(n => sgSame(n, p.sggu))) return false; }
     if(emd && !nsp(p.emd).includes(nsp(emd))) return false;
     if(q && !nmHas(p.name, q)) return false;
     return true;
@@ -2345,8 +2355,10 @@ async function teleSearch(){
       if(seq !== N_SEQ) return;
       const want = new Set(P), got = new Map();
       rs.forEach(r => r.items.forEach(it => { const p = teleOf(it); if(p && want.has(p) && !got.has(p)) got.set(p, it); }));
-      L = P.map(p => got.get(p) || stub(p)).sort(byName);
-      renderNList(L, L.length, title + (got.size < P.length ? ` <span class="sub">· 심평원 자료와 맞춘 곳 ${got.size.toLocaleString()} / ${P.length.toLocaleString()}</span>` : ""));
+      // 명단이 '부천시'처럼 시 단위면 어느 구인지 몰라 일단 보여 줬다가, 고른 구의 심평원 목록에 없으면 다른 구로 보고 뺌
+      const allOk = rs.every(r => r.items && r.items.length), cityOnly = p => !sgN.some(n => { const m = nsp(n), g = nsp(p.sggu).replace(/^(.{2,}?)시(.+구)$/, "$1$2"); return m === g || m.includes(g) || g.includes(m); });
+      L = P.filter(p => got.has(p) || !(allOk && cityOnly(p))).map(p => got.get(p) || stub(p)).sort(byName);
+      renderNList(L, L.length, title + (got.size < L.length ? ` <span class="sub">· 심평원 자료와 맞춘 곳 ${got.size.toLocaleString()} / ${L.length.toLocaleString()}</span>` : ""));
       drawList(L);
     }catch(e){ const f = $("nTlFill"); if(f) f.textContent = ""; }
   }
@@ -2358,7 +2370,10 @@ async function teleSearch(){
 const SR_KEY = "chronic_stubres", SR_FRESH = 7 * 864e5, SR_RUN = new Map();
 let SRC = store.get(SR_KEY, {});
 const srKey = (it, sd) => [sd, nsp(it._tl && it._tl.sggu), nsp(it.yadmNm)].join("|");
-const sgCodeOf = (sd, name) => { const n = nsp(name); if(!n) return ""; const L = SGGU[sd] || []; const f = L.find(([, nm]) => nsp(nm) === n) || L.find(([, nm]) => nsp(nm).endsWith(n) || n.endsWith(nsp(nm))); return f ? f[0] : ""; };
+const sgCodesOf = (sd, name) => { const n = nsp(name); if(!n) return []; const L = SGGU[sd] || [];
+  const ex = L.filter(([, nm]) => nsp(nm) === n); if(ex.length) return ex.map(x => x[0]);
+  return L.filter(([, nm]) => sgSame(nm, name)).map(x => x[0]).slice(0, 6); };   // '부천시' → 부천 3개 구 모두
+const sgCodeOf = (sd, name) => sgCodesOf(sd, name)[0] || "";
 function srPick(items, it){
   const L = items || [], cand = L.filter(x => teleOf(x) === it._tl);
   return cand[0] || L.find(x => nsp(x.yadmNm) === nsp(it.yadmNm) && (!it._tl.sggu || nsp(x.addr).includes(nsp(it._tl.sggu)))) || null;
@@ -2373,11 +2388,13 @@ function resolveStub(it, step){
   const c = SRC[k]; if(c && Date.now() - c.at < SR_FRESH && c.v && c.v.ykiho) return Promise.resolve(c.v);
   if(SR_RUN.has(k)) return SR_RUN.get(k);
   const p = (async () => {
-    const sg = sgCodeOf(sd, it._tl && it._tl.sggu);
+    const sgs = sgCodesOf(sd, it._tl && it._tl.sggu);   // 시 단위 명단(예: 부천시)이면 그 시의 구 전부
     // ① 이미 받아 둔 시군구 목록(하루 저장본)이 있으면 API 없이 바로
-    if(sg){ const rg = await rgGet(rgKey("basis", sd, sg)); const hit = rg && srPick(rg.items, it); if(hit) return hit; }
-    // ② 시군구로 좁혀서 이름 검색 (빠름)
-    if(sg){ step && step(1); const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, sgguCd: sg, numOfRows: 20, pageNo: 1}); const hit = srPick(j.items, it); if(hit) return hit; }
+    for(const sg of sgs){ const rg = await rgGet(rgKey("basis", sd, sg)); const hit = rg && srPick(rg.items, it); if(hit) return hit; }
+    // ② 시군구로 좁혀서 이름 검색 (빠름) — 구가 여러 개면 동시에
+    if(sgs.length){ step && step(1);
+      const js = await Promise.all(sgs.map(sg => api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, sgguCd: sg, numOfRows: 20, pageNo: 1}).catch(() => ({items: []}))));
+      for(const j of js){ const hit = srPick(j.items, it); if(hit) return hit; } }
     // ③ 그래도 없으면 시도 전체 (주소의 시군구가 바뀐 경우 등)
     step && step(2); const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, numOfRows: 50, pageNo: 1});
     return srPick(j.items, it);
