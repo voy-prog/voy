@@ -536,8 +536,9 @@
 }
 /*DBT-DETAIL-START (역사 항목 세부설명: EVENTS에 "detail" 키가 있을 때만 사용)*/
 .datebar .onthisday.has-detail{ grid-template-columns:1fr; row-gap:14px; }
+.datebar .onthisday .eline.has-detail .edesc{ font-weight:700; }
 .datebar .onthisday .eline.has-detail{ flex-wrap:wrap; white-space:normal; overflow:visible; text-overflow:clip; }
-.datebar .onthisday .edetail{ flex:0 0 auto; width:calc(100% - 46px); margin:4px 0 0 30px; font-size:15px; line-height:1.55; color:#6B6858; word-break:keep-all; }
+.datebar .onthisday .edetail{ font-weight:400; flex:0 0 auto; width:calc(100% - 46px); margin:4px 0 0 30px; font-size:15px; line-height:1.55; color:#6B6858; word-break:keep-all; }
 @media (max-width:680px){ .datebar .onthisday .edetail{ width:calc(100% - 30px); margin:2px 0 0 25px; font-size:12px; line-height:1.45; } }
 .fx-ready .datebar .onthisday .eline:not(.fx-yr-in) .edetail{ opacity:0; }
 .fx-ready .datebar .onthisday .eline .edetail{ transition:opacity .6s ease .2s; }
@@ -559,7 +560,7 @@
       <div class="date-main">2026.12.28 (Mon)</div>
     </div>
     <div class="onthisday-heading">그날, 오늘: 역사속의 오늘</div>
-    <div class="onthisday"><div class="eline"><span class="ebadge ebadge-w">W</span><span class="eyear">1846년</span><span class="edesc">아이오와 29번째 주</span></div><div class="eline"><span class="ebadge ebadge-w">W</span><span class="eyear">1895년</span><span class="edesc">뤼미에르 첫 영화상영</span></div></div>
+    <div class="onthisday has-detail"><div class="eline has-detail"><span class="ebadge ebadge-w">W</span><span class="eyear">1846년</span><span class="edesc">아이오와 29번째 주</span><span class="edetail">제임스 포크 대통령이 법안에 서명해 아이오와가 연방의 29번째 주가 됐습니다.</span></div><div class="eline has-detail"><span class="ebadge ebadge-w">W</span><span class="eyear">1895년</span><span class="edesc">뤼미에르 첫 영화상영</span><span class="edetail">파리 그랑 카페에서 관객에게 처음 입장료를 받고 짧은 영상들을 상영했습니다.</span></div></div>
   </div>
 
   <div class="cards-grid">
@@ -1200,6 +1201,7 @@
 <script>
 document.getElementById('pdfDownloadBtn').addEventListener('click', function(){ window.open('YH_DailyBreakTalk261228.pdf','_blank'); });
 </script>
+
 
 
 
