@@ -1519,7 +1519,7 @@ function validLoginId(id) { return /^[a-z0-9._-]{3,20}$/.test(id); }
 function isAdminRole(r) { return r === 'admin' || r === 'super'; }
 /* ===== ETC · OTC 두 커뮤니티 =====
    admin(통합관리자, role 'super') : ETC+OTC 모두 · 운영·실명 확인은 오직 admin만
-   총괄자(cross=true)          : ETC+OTC 방을 오가며 보기·참여 (닉네임 본인 것)
+   E+O(cross=true)          : ETC+OTC 방을 오가며 보기·참여 (닉네임 본인 것)
    e_admin / o_admin              : ETC만 / OTC만 · 부서 대표 닉네임으로 참여 (운영 권한 없음)
    일반 회원(org='etc'|'otc')     : 자기 조직 방만
    시상·점수 집계 대상은 일반 회원뿐 */
@@ -1533,7 +1533,7 @@ function roomsOf(p) {
 }
 function awardEligible(u) { return !!u && u.role === 'user' && !u.cross_org; }
 function memberKind(u) { return !u ? '' : u.role === 'super' ? 'admin' : u.role === 'e_admin' ? 'e_admin' : u.role === 'o_admin' ? 'o_admin' : u.cross_org ? 'cross' : 'member'; }
-const KIND_LABEL = { admin: '통합관리자', e_admin: 'e_admin (ETC)', o_admin: 'o_admin (OTC)', cross: '총괄자', member: '회원' };
+const KIND_LABEL = { admin: '통합관리자', e_admin: 'e_admin (ETC)', o_admin: 'o_admin (OTC)', cross: 'E+O', member: '회원' };
 const orgOf = x => (x && x.org === 'otc') ? 'otc' : 'etc';
 const orgsOf = x => (x && Array.isArray(x.orgs) && x.orgs.length) ? x.orgs : ['etc', 'otc'];
 const PERMS = [['posts', '게시글'], ['comments', '댓글'], ['rank', '순위·점수'], ['events', '이벤트'], ['popups', '팝업'], ['research', '리서치'], ['settings', '설정']];
@@ -1882,7 +1882,7 @@ const Local = (() => {
       [mk, admin, 'o_notice', '[OTC] 11월 약국 프로모션 안내', 'OTC 커뮤니티 공지 예시입니다. ETC 회원에게는 보이지 않습니다.', 2, 0],
       [mk, o1, 'o_field', '약국장님이 먼저 찾는 진열 위치 팁', '계산대 옆 눈높이 진열로 바꾸고 나서 회전율이 확실히 올라갔습니다.', 3, 2],
       [mk, o2, 'o_new', '겨울 시즌 감기약 프로모션 반응 공유', '부산권은 종합감기약보다 목감기 쪽 문의가 훨씬 많았습니다.', 2, 1],
-      [mk, cx, 'o_now', '총괄자가 OTC 방에 쓴 글 (예시)', '총괄자는 ETC·OTC 방을 오가며 글을 쓸 수 있고, 시상에서는 제외됩니다.', 1, 1],
+      [mk, cx, 'o_now', 'E+O가 OTC 방에 쓴 글 (예시)', 'E+O는 ETC·OTC 방을 오가며 글을 쓸 수 있고, 시상에서는 제외됩니다.', 1, 1],
       [mk, oa, 'o_now', 'OTC 현장 의견을 모읍니다', 'o_admin(부서 대표 닉네임) 작성 예시입니다.', 1, 0]
     ];
     let day = 34;
@@ -1960,7 +1960,7 @@ const BOARD_RENAME = { 'MR Tool 추천': 'My MR Tool', '건의, 제안합니다'
 function boardFix(list) { (list || []).forEach(b => { const n = String(b.name || '').trim(); if (BOARD_RENAME[n]) b.name = BOARD_RENAME[n]; }); return list; }
 const API = {
   uid: null, profile: null, isLocal: LOCAL,
-  /* 지금 보고 있는 방(ETC/OTC) — 들어갈 수 있는 방이 둘인 사람(admin·총괄자)만 바꿀 수 있음 */
+  /* 지금 보고 있는 방(ETC/OTC) — 들어갈 수 있는 방이 둘인 사람(admin·E+O)만 바꿀 수 있음 */
   get room() { const rs = roomsOf(this.profile); let r = null; try { r = localStorage.getItem('voy_room'); } catch (e) {} return rs.includes(r) ? r : rs[0]; },
   setRoom(r) { if (!roomsOf(this.profile).includes(r)) return; try { localStorage.setItem('voy_room', r); } catch (e) {} },
   canSee(row) { return roomsOf(this.profile).includes(orgOf(row)); },
@@ -2005,7 +2005,7 @@ const API = {
     } else {
       let d = null, err = null;
       for (const email of cands) { const r = await sb.auth.signInWithPassword({ email, password: pw }); if (!r.error) { d = r.data; break; } err = r.error; }
-      if (!d) throw new Error(/Invalid login/i.test(err?.message || '') ? '이메일(아이디) 또는 비밀번호가 올바르지 않습니다. 첫 로그인이라면 사번 8자리를 입력하세요.' : friendly(err));
+      if (!d) throw new Error(/Invalid login/i.test(err?.message || '') ? '이메일(아이디) 또는 비밀번호가 올바르지 않습니다.' : friendly(err));
       this.uid = d.user.id;
     }
     this.profile = await this.me();
@@ -2558,7 +2558,7 @@ const API = {
     const db = Local.db, w = db.settings.score || { like: 1, comment: 2 }, g = {};
     const users = {}; db.users.forEach(u => users[u.id] = u);
     const row = uid => g[uid] = g[uid] || { uid, posts: 0, comments_written: 0, likes: 0, comments_received: 0 };
-    const adm = new Set(db.users.filter(u => !awardEligible(u)).map(u => u.id)), room = this.room;   // 운영진·총괄자의 댓글은 점수에서 제외
+    const adm = new Set(db.users.filter(u => !awardEligible(u)).map(u => u.id)), room = this.room;   // 운영진·E+O의 댓글은 점수에서 제외
     const kday = t => new Date(new Date(t).getTime() + 9 * 3600e3).toISOString().slice(0, 10), pday = {};
     db.posts.filter(p => orgOf(p) === room && p.month_key === mk && p.user_id && p.author_role !== 'admin').forEach(p => { const o = row(p.user_id); o.posts_raw = (o.posts_raw || 0) + 1;
       const dk = p.user_id + kday(p.created_at); pday[dk] = (pday[dk] || 0) + 1; if (pday[dk] <= 3) o.posts++;   // 📣 하루 최대 3개 인정
@@ -3545,7 +3545,7 @@ function route() {
 }
 const go = h => { if (location.hash === h) route(); else location.hash = h; };
 
-/* ETC ⇄ OTC 방 전환 — 두 방에 들어갈 수 있는 사람(admin·총괄자)에게만 보임 */
+/* ETC ⇄ OTC 방 전환 — 두 방에 들어갈 수 있는 사람(admin·E+O)에게만 보임 */
 function roomSwitchHTML() {
   const rs = roomsOf(S.me); if (rs.length < 2) return '';
   const cur = API.room;
@@ -5009,7 +5009,7 @@ async function viewSurvey(id) {
 /* ---------------- my VOY ---------------- */
 function meRoleLabel(me) {
   const k = memberKind(me);
-  return k === 'admin' ? 'ETC·OTC 통합관리자' : k === 'cross' ? 'ETC·OTC 총괄자' : k === 'e_admin' ? 'ETC 서브관리자' : k === 'o_admin' ? 'OTC 서브관리자'
+  return k === 'admin' ? 'ETC·OTC 통합관리자' : k === 'cross' ? 'E+O (ETC·OTC)' : k === 'e_admin' ? 'ETC 서브관리자' : k === 'o_admin' ? 'OTC 서브관리자'
     : me.role === 'admin' ? `${ORG_NAME[orgOf(me)]} 관리자` : `${ORG_NAME[orgOf(me)]} 회원`;
 }
 async function viewMe(fresh) {
@@ -5651,7 +5651,7 @@ async function renderAuth() {
       <p class="ver-tag" title="v261207.1109" style="margin-top:10px">ⓒ 2026 YUHAN Sales Strategic Planning Team.<br>All rights reserved.</p>
     </form>
     ${isStandalone() ? `<div id="instSlot" style="margin:12px 0 0">${installCardHTML()}</div>` : ''}
-    ${LOCAL ? `<p class="demo-flag" style="margin-top:14px">데모 모드 · Supabase 연결 전 미리보기입니다.<br>admin <b>admin / admin1234</b> · ETC 회원 <b>demo</b> · OTC 회원 <b>otc1</b> · 총괄자 <b>cross</b> · <b>e_admin</b> · <b>o_admin</b> (비밀번호 모두 demo1234)</p>` : ''}
+    ${LOCAL ? `<p class="demo-flag" style="margin-top:14px">데모 모드 · Supabase 연결 전 미리보기입니다.<br>admin <b>admin / admin1234</b> · ETC 회원 <b>demo</b> · OTC 회원 <b>otc1</b> · E+O <b>cross</b> · <b>e_admin</b> · <b>o_admin</b> (비밀번호 모두 demo1234)</p>` : ''}
   </div></div>`;
   Inst.auto();
   const aid = document.getElementById('aid'), suf = document.getElementById('aidSuf');

@@ -1288,7 +1288,7 @@ const API = {
     } else {
       let d = null, err = null;
       for (const email of cands) { const r = await sb.auth.signInWithPassword({ email, password: pw }); if (!r.error) { d = r.data; break; } err = r.error; }
-      if (!d) throw new Error(/Invalid login/i.test(err?.message || '') ? '이메일(아이디) 또는 비밀번호가 올바르지 않습니다. 첫 로그인이라면 사번 8자리를 입력하세요.' : friendly(err));
+      if (!d) throw new Error(/Invalid login/i.test(err?.message || '') ? '이메일(아이디) 또는 비밀번호가 올바르지 않습니다.' : friendly(err));
       this.uid = d.user.id;
     }
     this.profile = await this.me();
