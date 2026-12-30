@@ -1735,7 +1735,7 @@ const TK_UP = {private: "🟠 비대면 사설", hira: "🔵 비대면진료 전
 function addrParts(addr){   // "경기도 수원시 팔달구 인계로 1, 2층 (인계동)" → 시도·시군구·동
   const t = String(addr || "").trim().split(/\s+/), sido = t[0] || "";
   let sggu = t[1] || ""; if(t[2] && /구$/.test(t[2]) && /시$/.test(sggu)) sggu += " " + t[2];
-  const m = String(addr || "").match(/\(([^,)]+)/); return {sido, sggu, emd: m ? m[1].trim() : ""};
+  const m = String(addr || "").match(/\(([^()]+)\)\s*$/) || String(addr || "").match(/\(([^,)]+)/); return {sido, sggu, emd: m ? m[1].split(",")[0].trim() : ""};   // 맨 끝 괄호(동)를 우선
 }
 async function teamUpload(file, kind = "private"){
   if(!file) return;
@@ -2423,6 +2423,8 @@ function regionList(svc, sd, sg){   // 시군구 전체(최대 6,000곳) — 같
 /* ── ★ 비대면 검색: 팀 명단 3종(🔴 휴일·야간 · 🔵 비대면진료 등록 · 🟠 사설)에서 고른 지역 병의원을 바로 보여 줌 ── */
 const SIDO_SHORT = s => { s = String(s || "").replace(/\s/g, ""); const f = SIDO_N.find(x => x[0] === s); return f ? f[1] : s.slice(0, 2); };
 const nsp = s => String(s || "").replace(/\s/g, "");
+// "창원시 진해구"(명단) ↔ "창원진해구"(심평원), "수원시 팔달구" ↔ "수원팔달구" 처럼 구가 있는 시의 이름 맞추기
+const sgNorm = s => nsp(s).replace(/^(.+?)시(.+구)$/, "$1$2");
 const kindGuess = n => /치과의원$/.test(n) ? "치과의원" : /치과병원$/.test(n) ? "치과병원" : /한의원$/.test(n) ? "한의원" : /요양병원$/.test(n) ? "요양병원" : /병원$/.test(n) ? "병원" : "의원";
 function needSido(){
   $("nRes").innerHTML = '<div class="pempty">📍 <b>시도를 먼저 고르세요.</b> 시도는 꼭 골라야 검색할 수 있고, 시군구까지 고르면 훨씬 빠릅니다.</div>';
@@ -2435,7 +2437,7 @@ async function teleSearch(){
   const inArea = p => {
     if(/한의원|약국/.test(p.typ || "")) return false;
     const ss = SIDO_SHORT(p.sido); if(!ss || !(sdN.includes(ss) || ss.includes(sdN))) return false;
-    if(sgN.length){ const g = nsp(p.sggu); if(!g || !sgN.some(n => { const m = nsp(n); return m === g || m.includes(g) || g.includes(m); })) return false; }
+    if(sgN.length){ const gs = [nsp(p.sggu), sgNorm(p.sggu)]; if(!gs[0] || !sgN.some(n => [nsp(n), sgNorm(n)].some(m => gs.some(g => m === g || m.includes(g) || g.includes(m))))) return false; }
     if(emd && !nsp(p.emd).includes(nsp(emd)) && !nsp(p.addr).includes(nsp(emd))) return false;
     if(q && !nmHas(p.name, q)) return false;
     return true;
