@@ -421,18 +421,32 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tksum .tkr .tl.on.sm{margin:0 6px 0 0!important;align-self:center}
 .tksum .tkn{align-self:center;padding-right:10px}.tksum .tkr b{text-align:right;align-self:center;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.tksum{max-width:none;font-size:13.5px!important}.tksum .tkr .tl.on.sm{width:22px;height:22px;font-size:8.5px}}
-/* 위 오른쪽: 전국 명단 개수 / 아래: 고른 지역 개수 */
+/* 위 오른쪽: 전국 명단 개수 (PC 가로 한 줄 / 휴대폰 세로) · 아래: 고른 지역 개수 */
 .nhbtn{flex-wrap:wrap;justify-content:flex-end;align-items:center}.sec-title.phd{align-items:flex-start}
-.tktot{order:9;flex:0 0 100%;display:flex;justify-content:flex-end}
-.tktot{display:grid!important;grid-template-columns:auto auto auto;justify-content:end;gap:2px 0;font-size:12px;color:var(--sub);line-height:1.45;margin-top:4px}
+.tktot{order:9;flex:0 0 100%;display:flex!important;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;font-size:12.5px;color:var(--sub);margin-top:6px}
 .tktot[style*="none"]{display:none!important}
-.tktot .tkh{grid-column:1/-1;font-weight:700;color:var(--ink);text-align:left}.tktot .tkh .sub{font-weight:400;margin-left:4px}
-.tktot .tkr{display:contents}.tktot .tkr.sub{display:block;grid-column:1/-1}
-.tktot .tl.on.sm,.tksum .tl.on.sm{margin:0 6px 0 0!important;align-self:center}
-.tktot .tkn{align-self:center;padding-right:10px}.tktot b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;align-self:center}
+.tktot .tkh{font-weight:700;color:var(--ink)}.tktot .tkh .sub{font-weight:400;margin-left:3px}
+.tktot .tkr{display:inline-flex;align-items:center;white-space:nowrap}.tktot .tkr b{margin-left:5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tktot .tkr+.tkr{padding-left:14px;border-left:1px solid var(--line2)}
+.tktot .tl.on.sm,.tksum .tl.on.sm{margin:0 5px 0 0!important;align-self:center}
 .tl.on.k-all{background:#2e7d55}.tl.on.k-any{background:#fff;color:#e8701a;box-shadow:0 0 0 1.5px #e8701a;font-size:11px}
 .tksum .tkall .tkn{color:var(--ink);font-weight:600}
-@media (max-width:760px){.nhbtn{justify-content:flex-start}.tktot{justify-content:start;font-size:13px}.tktot .tl.on.sm{width:22px;height:22px;font-size:8.5px}}
+/* 비대면 찾는 순서 안내 */
+.nsegrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}.nsegrow .nseg{margin-bottom:0}
+.tkguide{flex:1 1 420px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--sub);background:#fff7ef;border:1px dashed #f3c08f;border-radius:10px;padding:8px 12px}
+.tkguide .tg{font-weight:700;color:#c2560c;margin-right:4px}
+.tkguide .st{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.tkguide .st i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e8701a;color:#fff;font-size:11px;font-weight:800}
+.tkguide .ar{color:#e8a06a}.tkguide .mo{display:none}
+.tkguide .tg.mo{display:none}.tkguide .bt{color:#e8701a;font-weight:700;border:1px solid #e8701a;border-radius:6px;padding:0 5px;background:#fff}
+@media (max-width:760px){
+  .nhbtn{justify-content:flex-start}
+  .tktot{display:grid!important;grid-template-columns:auto auto auto;justify-content:start;gap:2px 0;font-size:13px;line-height:1.45}
+  .tktot .tkh{grid-column:1/-1}.tktot .tkr{display:contents}.tktot .tkr+.tkr{border:0;padding:0}.tktot .tkr.sub{display:block;grid-column:1/-1}
+  .tktot .tkn{align-self:center;padding-right:10px}.tktot .tkr b{margin:0;text-align:right;align-self:center}
+  .tktot .tl.on.sm{width:22px;height:22px;font-size:8.5px}
+  .nsegrow{flex-direction:column;align-items:stretch;gap:8px}
+  .tkguide{flex:none;font-size:13px;padding:8px 10px}.tkguide .pc{display:none!important}.tkguide .mo,.tkguide .tg.mo{display:inline-flex}.tkguide{flex-wrap:nowrap;gap:5px}
+}
 @media (max-width:360px){.narea select,.narea .mselb{font-size:12px!important;padding-left:6px!important;padding-right:18px!important}}
 </style>
 </head>
@@ -596,7 +610,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 <div class="wrap">
       <div class="card" id="secNear">
         <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><div class="tktot" id="tkTot" style="display:none"></div><button type="button" class="q2 ntelb" id="nTele" style="display:none" title="비대면 진료 유력 병원 명단 관리 (통합관리자)">📋 명단 관리<b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
-        <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
+        <div class="nsegrow"><div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div><div class="tkguide" id="tkGuide" style="display:none"><span class="tg pc">★ 비대면 병원 지역별로 찾기</span><span class="tg mo">비대면 찾기</span><span class="st pc"><i>1</i>시도 고르기</span><span class="ar pc">→</span><span class="st pc"><i>2</i>시군구 고르기 <span class="sub">(더 빠름)</span></span><span class="ar pc">→</span><span class="st pc"><i>3</i><span class="bt">★ 비대면</span> 누르기</span><span class="ar pc">→</span><span class="st pc"><i>4</i>목록 위 '비대면' 칸에서 야간·심평·사설 골라 보기</span><span class="st mo"><i>1</i>시도</span><span class="ar mo">→</span><span class="st mo"><i>2</i>시군구</span><span class="ar mo">→</span><span class="st mo"><i>3</i><span class="bt">★ 비대면</span></span></div></div>
         <div class="nstep"><span class="nsn">1</span><b>지역</b> 먼저 고르기 <span class="sub">(시도 → 시군구)</span></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><select id="nEmd" aria-label="읍면동" disabled><option value="">읍면동</option></select><select id="nHk" aria-label="병의원 종류"></select></div>
         <div class="ntip" id="nTip"></div>
@@ -1680,6 +1694,7 @@ function tlChanged(){
   const nP = tlList().length, nH = typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0, nN = typeof TEAM !== "undefined" ? (TEAM.night || []).length : 0, n = nP + nH;
   const b = $("nTeleN"); if(b) b.innerHTML = "";
   const row = (k, lb, v) => `<span class="tkr"><span class="tl on sm k-${k}">${TK[k].label}</span><span class="tkn">${lb}</span><b>${v.toLocaleString()}</b></span>`;
+  const tgd = $("tkGuide"); if(tgd) tgd.style.display = n ? "" : "none";
   const tt = $("tkTot"); if(tt){ tt.style.display = n ? "" : "none";
     tt.innerHTML = n ? `<span class="tkh">비대면 명단 <span class="sub">전국</span></span>${row("priv", "비대면진료 (사설)", nP)}${row("hira", "비대면진료 전체 (심평원)", nH)}${row("night", "휴일·야간 (심평원)", nN)}${nH ? "" : '<span class="tkr sub">심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
   if(typeof tkRegionSum === "function") tkRegionSum();
