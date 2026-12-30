@@ -401,6 +401,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
   color:#fff;font-weight:800;font-size:9.5px;letter-spacing:-.6px;line-height:1;text-shadow:none;box-shadow:0 0 0 1.5px #fff,0 1px 3px #0004;vertical-align:middle;background:#e8701a}
 .tl.on.k-priv{background:#e8701a}.tl.on.k-hira{background:#1d4ed8;font-size:9.5px}.tl.on.k-night{background:#d61f1f}
 .tl.on.sm{width:19px;height:19px;font-size:7.5px;margin:0 3px 0 8px;vertical-align:-1px}.tl.on.sm.k-hira{font-size:7.5px}
+.tktot{color:#1e5a3d;font-weight:600;margin-right:6px}.tktot b{color:#0f3d26}
+.tksel optgroup{font-style:normal;color:#666}.tksel option{color:#222}
 .tkw{display:inline-flex;gap:3px;align-items:center;justify-content:center;flex-wrap:nowrap}
 .ntbl td.tlc,.ntbl th.tlc{width:92px!important;white-space:nowrap}
 @media (max-width:760px){.ntbl td.tlc,.ntbl th.tlc{width:72px!important;padding-left:2px;padding-right:2px}.tl.on{width:20px;height:20px;font-size:8px}.tkw{gap:2px}}
@@ -1794,7 +1796,44 @@ function tkOf(it){
 }
 const tkTop = it => { const r = tkOf(it); return !r ? "" : r.night ? "night" : r.hira ? "hira" : r.priv ? "priv" : ""; };
 const tkRank = it => { const t = tkTop(it); return t ? TK[t].rank : 0; };
-const tkHas = (it, m) => { const r = tkOf(it); if(!r) return false; return m === "any" ? !!(r.night || r.hira || r.priv) : !!r[m]; };
+/* 비대면 거르기: 조합별 보기 (🔴 야간은 항상 🔵 심평원 등록에 포함) */
+const TKF = [
+  ["any",      "★ 비대면 모두",                    r => !!(r.night || r.hira || r.priv)],
+  ["all3",     "🔴🔵🟠 세 가지 모두 (야간+심평+사설)", r => !!(r.night && r.priv)],
+  ["night",    "🔴 휴일·야간 전체",                 r => !!r.night],
+  ["nightOnly","🔴 휴일·야간만 (사설 없음)",         r => !!(r.night && !r.priv)],
+  ["hira",     "🔵 심평원 등록 전체",               r => !!r.hira],
+  ["hiraPriv", "🔵🟠 심평원 + 사설",                r => !!(r.hira && r.priv)],
+  ["hiraOnly", "🔵 심평원만 (야간·사설 없음)",       r => !!(r.hira && !r.night && !r.priv)],
+  ["priv",     "🟠 사설 전체",                      r => !!r.priv],
+  ["privOnly", "🟠 사설만 (심평원 없음)",            r => !!(r.priv && !r.hira)],
+  ["none",     "○ 비대면 아님",                     r => !(r.night || r.hira || r.priv)]];
+const TKFN = Object.fromEntries(TKF.map(f => [f[0], f[2]]));
+const tkHas = (it, m) => { const r = tkOf(it) || {}; const f = TKFN[m]; return f ? f(r) : false; };
+function tkSelect(L, tn){
+  const c = {}; TKF.forEach(([k]) => c[k] = 0);
+  L.forEach(it => { if(it._ph) return; const r = tkOf(it) || {}; TKF.forEach(([k, , f]) => { if(f(r)) c[k]++; }); });
+  const opt = ([k, lb]) => (c[k] || NTELEONLY === k) ? `<option value="${k}" ${NTELEONLY === k ? "selected" : ""}>${lb} (${c[k].toLocaleString()})</option>` : "";
+  return `<label class="nfilt" style="color:#e8701a">비대면 <select id="nTeleOnly" class="tksel"><option value="">전체 보기</option>`
+    + `<optgroup label="한눈에">${TKF.slice(0, 2).map(opt).join("")}</optgroup>`
+    + `<optgroup label="🔴 휴일·야간 (심평원)">${TKF.slice(2, 4).map(opt).join("")}</optgroup>`
+    + `<optgroup label="🔵 비대면진료 등록 (심평원)">${TKF.slice(4, 7).map(opt).join("")}</optgroup>`
+    + `<optgroup label="🟠 비대면 사설">${TKF.slice(7, 9).map(opt).join("")}</optgroup>`
+    + (c.none ? `<optgroup label="그 밖">${opt(TKF[9])}</optgroup>` : "") + `</select></label>`;
+}
+/* 고른 지역의 전체 병의원 수 (한의원 제외, 비대면 여부와 무관) */
+const TOT_C = new Map();
+async function regionTotal(sd, sgs, emd){
+  const key = [sd, sgs.join(","), emd].join("|"); if(TOT_C.has(key)) return TOT_C.get(key);
+  const cnt = async q => +((await api({svc: "basis", ...q, numOfRows: 1, pageNo: 1})).totalCount || 0);
+  const one = async sg => {
+    if(sg){ try{ const r = await regionList("basis", sd, sg); if(r.items.length >= r.total) return r.items.filter(it => noHan(it) && (!emd || nsp(it.emdongNm || it.addr).includes(nsp(emd)))).length; }catch(e){} }
+    const q = {sidoCd: sd, ...(sg ? {sgguCd: sg} : {}), ...(emd ? {emdongNm: emd} : {})};
+    const [a, h] = await Promise.all([cnt(q), cnt({...q, clCd: "93"}).catch(() => 0)]); return Math.max(0, a - h);
+  };
+  const p = Promise.all((sgs.length ? sgs : [""]).map(one)).then(v => v.reduce((s, x) => s + x, 0));
+  TOT_C.set(key, p); p.catch(() => TOT_C.delete(key)); return p;
+}
 const tkCounts = L => { const c = {night: 0, hira: 0, priv: 0}; L.forEach(it => { const r = tkOf(it); if(!r) return; if(r.night) c.night++; if(r.hira) c.hira++; if(r.priv) c.priv++; }); return c; };
 const tkAny = () => !!(tlList().length || (TEAM.hira || []).length || (TEAM.night || []).length);
 function tkBadges(it){
@@ -2409,7 +2448,15 @@ async function teleSearch(){
   const P = [...E.values()]; P.forEach(e => { if(e.night && !e.hira) e.hira = e.night; });
   const seq = ++N_SEQ; NFAVONLY = false; NTELEONLY = false; $("nOut").innerHTML = "";
   const where = sdN + (sgN.length ? " " + sgWhere() : "") + (emd ? " " + emd : "");
-  const title = `<span style="color:#e8701a">★ 비대면</span> · ${esc(where)}${q ? ` '${esc(q)}'` : ""}`;
+  let TOT = null;   // 지역 전체 병의원 수 (비대면 아닌 곳 포함)
+  const totTxt = () => TOT == null ? `<span class="tktot" id="nTotAll">${esc(where)} 전체 병의원 세는 중…</span>` : TOT === -1 ? "" :
+    `<span class="tktot" id="nTotAll">${esc(where)} 전체 병의원 <b>${TOT.toLocaleString()}</b>곳 중</span>`;
+  const T0 = `<span style="color:#e8701a">★ 비대면</span> · ${esc(where)}${q ? ` '${esc(q)}'` : ""}`;
+  const title0 = () => (q || TOT === -1) ? T0 : totTxt() + `<span style="color:#e8701a">★ 비대면</span>`;
+  let title = title0();
+  if(!q) regionTotal(sd, [...NSG], emd).then(n => { if(seq !== N_SEQ) return; TOT = n; const s = $("nTotAll"), t1 = title0();
+      if(typeof NTITLE === "string" && NTITLE.startsWith(title)) NTITLE = t1 + NTITLE.slice(title.length); title = t1;
+      if(s) s.outerHTML = totTxt(); }).catch(() => { TOT = -1; const s = $("nTotAll"); if(s) s.remove(); if(typeof NTITLE === "string" && NTITLE.startsWith(title)){ NTITLE = NTITLE.slice(title.length); NTITLE = title0() + NTITLE; } title = title0(); });
   if(!P.length){ $("nRes").innerHTML = `<div class="pempty">${esc(where)}에는 비대면 명단에 있는 병의원이 없습니다${q ? ` ('${esc(q)}')` : ""}.</div>`; return; }
   const stub = e => { const p = e.hira || e.night || e.priv;
     return {yadmNm: p.name, clCdNm: p.typ && !/종합|상급/.test(p.typ) ? p.typ : kindGuess(p.name), addr: p.addr || [p.sido, p.sggu, p.emd].filter(Boolean).join(" "), telno: p.tel || "",
@@ -2425,7 +2472,7 @@ async function teleSearch(){
       const got = new Map();
       rs.forEach(r => r.items.forEach(it => { const t = tkOf(it); if(!t) return; const e = owner.get(t.night) || owner.get(t.hira) || owner.get(t.priv); if(e && !got.has(e)) got.set(e, it); }));
       L = P.map(e => got.get(e) || stub(e)).sort(rankSort);
-      renderNList(L, L.length, title + (got.size < P.length ? ` <span class="sub">· 심평원 자료와 맞춘 곳 ${got.size.toLocaleString()} / ${P.length.toLocaleString()}</span>` : ""));
+      renderNList(L, L.length, title);
       drawList(L);
     }catch(e){ const f = $("nTlFill"); if(f) f.textContent = ""; }
   }
@@ -2549,7 +2596,7 @@ function renderNList(L, total, title){
   const by = {}; L.forEach(it => { const k = it.clCdNm || (it._ph ? "약국" : "기타"); by[k] = (by[k]||0) + 1; });
   const fn = L.filter(isFav).length, tn = L.filter(it => tkRank(it)).length, tc = tkCounts(L);
   $("nRes").innerHTML = !L.length ? `<div class="pempty">${title === "★ 즐겨찾기" ? "아직 저장한 곳이 없습니다. 검색 결과 맨 왼쪽 ☆을 누르면 이 기기에 저장됩니다." : "찾은 기관이 없습니다. 이름 일부만 넣거나 범위를 넓혀 보세요."}</div>` :
-    `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 즐겨찾기" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}${tn ? `<label class="nfilt" style="color:#e8701a">비대면 <select id="nTeleOnly" class="tksel"><option value="">전체 보기</option><option value="any" ${NTELEONLY === "any" ? "selected" : ""}>★ 비대면 모두 (${tn})</option>${tc.night ? `<option value="night" ${NTELEONLY === "night" ? "selected" : ""}>🔴 휴일·야간 (${tc.night})</option>` : ""}${tc.hira ? `<option value="hira" ${NTELEONLY === "hira" ? "selected" : ""}>🔵 비대면진료 등록 (${tc.hira})</option>` : ""}${tc.priv ? `<option value="priv" ${NTELEONLY === "priv" ? "selected" : ""}>🟠 비대면 사설 (${tc.priv})</option>` : ""}</select></label>` : ""}</div>
+    `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 즐겨찾기" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}${tn ? tkSelect(L, tn) : ""}</div>
      <div class="nsub">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)} ${v.toLocaleString()}</span>`).join("")}</div>
      <div class="ntbl"><table><thead><tr><th class="st" title="즐겨찾기 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("tele","비대면").replace('class="srt', 'class="tlc srt')}${th("name","기관명")}${hasD ? th("dist","거리") : ""}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
        V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="즐겨찾기 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td class="tlc">${teleCell(it)}</td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
