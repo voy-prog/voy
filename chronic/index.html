@@ -406,6 +406,22 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tkw{display:inline-flex;gap:3px;align-items:center;justify-content:center;flex-wrap:nowrap}
 .ntbl td.tlc,.ntbl th.tlc{width:92px!important;white-space:nowrap}
 @media (max-width:760px){.ntbl td.tlc,.ntbl th.tlc{width:72px!important;padding-left:2px;padding-right:2px}.tl.on{width:20px;height:20px;font-size:8px}.tkw{gap:2px}}
+@media (max-width:760px){
+  .narea select,.narea .mselb{font-size:13px!important;padding:9px 22px 9px 8px!important;letter-spacing:-.3px;background-position:right 6px center;text-overflow:clip}
+  .narea{gap:6px!important}
+}
+@media (max-width:760px){
+  .nhead label.tkfilt{display:flex!important;align-items:center;gap:6px;width:100%;max-width:100%;box-sizing:border-box;margin:6px 0 0!important;white-space:nowrap;writing-mode:horizontal-tb}
+  #nTeleOnly.tksel{flex:1 1 0;width:0;min-width:0;max-width:100%;box-sizing:border-box;font-size:13.5px!important;padding:7px 26px 7px 8px!important;text-overflow:ellipsis}
+}
+/* 비대면 명단 개수: 한 줄에 하나씩 */
+.tksum{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:3px 0;line-height:1.5!important;margin:8px 0 4px!important;max-width:420px}
+.tksum .tkh{grid-column:1/-1;font-weight:700;color:var(--ink);margin-bottom:2px}
+.tksum .tkr{display:contents}.tksum .tkr.sub{display:block;grid-column:1/-1}
+.tksum .tkr .tl.on.sm{margin:0 6px 0 0!important;align-self:center}
+.tksum .tkn{align-self:center;padding-right:10px}.tksum .tkr b{text-align:right;align-self:center;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.tksum{max-width:none;font-size:13.5px!important}.tksum .tkr .tl.on.sm{width:22px;height:22px;font-size:8.5px}}
+@media (max-width:360px){.narea select,.narea .mselb{font-size:12px!important;padding-left:6px!important;padding-right:18px!important}}
 </style>
 </head>
 <body>
@@ -1652,7 +1668,8 @@ function tlChanged(){
   const nP = tlList().length, nH = typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0, nN = typeof TEAM !== "undefined" ? (TEAM.night || []).length : 0, n = nP + nH;
   const b = $("nTeleN"); if(b) b.innerHTML = n ? `사설 ${nP.toLocaleString()} · 심평원 ${nH.toLocaleString()} · 야간 ${nN.toLocaleString()}` : "";
   const sm = $("tkSum"); if(sm){ sm.style.display = n ? "" : "none";
-    sm.innerHTML = n ? `비대면 명단 <span class="tl on sm k-priv">사설</span>비대면진료(사설) <b>${nP.toLocaleString()}</b> <span class="tl on sm k-hira">심평</span>비대면진료 전체(심평원) <b>${nH.toLocaleString()}</b> <span class="tl on sm k-night">야간</span>휴일·야간(심평원) <b>${nN.toLocaleString()}</b>${nH ? "" : ' <span class="sub">· 심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
+    const row = (k, lb, v) => `<span class="tkr"><span class="tl on sm k-${k}">${TK[k].label}</span><span class="tkn">${lb}</span><b>${v.toLocaleString()}</b></span>`;
+    sm.innerHTML = n ? `<span class="tkh">비대면 명단</span>${row("priv", "비대면진료 (사설)", nP)}${row("hira", "비대면진료 전체 (심평원)", nH)}${row("night", "휴일·야간 (심평원)", nN)}${nH ? "" : '<span class="tkr sub">심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
   const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
   const tg = $("nTeleGo"); if(tg) tg.style.display = n ? "" : "none";   // 명단이 있으면 '★ 비대면' 검색 버튼
   const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
@@ -1814,7 +1831,7 @@ function tkSelect(L, tn){
   const c = {}; TKF.forEach(([k]) => c[k] = 0);
   L.forEach(it => { if(it._ph) return; const r = tkOf(it) || {}; TKF.forEach(([k, , f]) => { if(f(r)) c[k]++; }); });
   const opt = ([k, lb]) => (c[k] || NTELEONLY === k) ? `<option value="${k}" ${NTELEONLY === k ? "selected" : ""}>${lb} (${c[k].toLocaleString()})</option>` : "";
-  return `<label class="nfilt" style="color:#e8701a">비대면 <select id="nTeleOnly" class="tksel"><option value="">전체 보기</option>`
+  return `<label class="nfilt tkfilt" style="color:#e8701a"><span>비대면</span><select id="nTeleOnly" class="tksel"><option value="">전체 보기</option>`
     + `<optgroup label="한눈에">${TKF.slice(0, 2).map(opt).join("")}</optgroup>`
     + `<optgroup label="🔴 휴일·야간 (심평원)">${TKF.slice(2, 4).map(opt).join("")}</optgroup>`
     + `<optgroup label="🔵 비대면진료 등록 (심평원)">${TKF.slice(4, 7).map(opt).join("")}</optgroup>`
