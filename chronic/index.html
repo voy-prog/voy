@@ -421,6 +421,18 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tksum .tkr .tl.on.sm{margin:0 6px 0 0!important;align-self:center}
 .tksum .tkn{align-self:center;padding-right:10px}.tksum .tkr b{text-align:right;align-self:center;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.tksum{max-width:none;font-size:13.5px!important}.tksum .tkr .tl.on.sm{width:22px;height:22px;font-size:8.5px}}
+/* 위 오른쪽: 전국 명단 개수 / 아래: 고른 지역 개수 */
+.nhbtn{flex-wrap:wrap;justify-content:flex-end;align-items:center}.sec-title.phd{align-items:flex-start}
+.tktot{order:9;flex:0 0 100%;display:flex;justify-content:flex-end}
+.tktot{display:grid!important;grid-template-columns:auto auto auto;justify-content:end;gap:2px 0;font-size:12px;color:var(--sub);line-height:1.45;margin-top:4px}
+.tktot[style*="none"]{display:none!important}
+.tktot .tkh{grid-column:1/-1;font-weight:700;color:var(--ink);text-align:left}.tktot .tkh .sub{font-weight:400;margin-left:4px}
+.tktot .tkr{display:contents}.tktot .tkr.sub{display:block;grid-column:1/-1}
+.tktot .tl.on.sm,.tksum .tl.on.sm{margin:0 6px 0 0!important;align-self:center}
+.tktot .tkn{align-self:center;padding-right:10px}.tktot b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;align-self:center}
+.tl.on.k-all{background:#2e7d55}.tl.on.k-any{background:#fff;color:#e8701a;box-shadow:0 0 0 1.5px #e8701a;font-size:11px}
+.tksum .tkall .tkn{color:var(--ink);font-weight:600}
+@media (max-width:760px){.nhbtn{justify-content:flex-start}.tktot{justify-content:start;font-size:13px}.tktot .tl.on.sm{width:22px;height:22px;font-size:8.5px}}
 @media (max-width:360px){.narea select,.narea .mselb{font-size:12px!important;padding-left:6px!important;padding-right:18px!important}}
 </style>
 </head>
@@ -583,7 +595,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 </div>
 <div class="wrap">
       <div class="card" id="secNear">
-        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><button type="button" class="q2 ntelb" id="nTele" style="display:none" title="비대면 진료 유력 병원 명단 관리 (통합관리자)">📋 비대면 명단 <b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
+        <div class="sec-title phd"><span>🔍 병의원·약국 찾기 <button class="q" data-help="near" title="찾기 설명">?</button> <button type="button" class="q2 nmebtn" id="nMe" title="현재 위치(GPS) 주변 검색">📍 지금 내 주변</button></span><span class="nhbtn"><button type="button" class="q2" id="nQf" title="조회 방식 (호출 절약 설정)">⚙ 기본</button><div class="tktot" id="tkTot" style="display:none"></div><button type="button" class="q2 ntelb" id="nTele" style="display:none" title="비대면 진료 유력 병원 명단 관리 (통합관리자)">📋 명단 관리<b id="nTeleN"></b></button><button type="button" class="q2 nfavb" id="nFav" title="이 기기에 저장한 병의원·약국">★ 즐겨찾기 <b id="nFavN"></b></button><button type="button" class="q2" id="nClear" style="display:none">지우기</button></span></div>
         <div class="nseg" id="nSeg" role="tablist"><button type="button" class="on" data-k="hos">병의원</button><button type="button" data-k="ph">약국</button></div>
         <div class="nstep"><span class="nsn">1</span><b>지역</b> 먼저 고르기 <span class="sub">(시도 → 시군구)</span></div>
         <div class="ntools narea"><select id="nSido" aria-label="시도"></select><div class="msel" id="nSgguBox"><button type="button" class="mselb" id="nSggu" aria-haspopup="true">시군구</button><div class="mselp" id="nSgguP" hidden></div></div><select id="nEmd" aria-label="읍면동" disabled><option value="">읍면동</option></select><select id="nHk" aria-label="병의원 종류"></select></div>
@@ -1666,10 +1678,11 @@ const teleCell = it => { const r = tkOf(it); const ks = r ? ["night", "hira", "p
 function tlChanged(){
   TLX = null; TKX = null; TL_VER++;
   const nP = tlList().length, nH = typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0, nN = typeof TEAM !== "undefined" ? (TEAM.night || []).length : 0, n = nP + nH;
-  const b = $("nTeleN"); if(b) b.innerHTML = n ? `사설 ${nP.toLocaleString()} · 심평원 ${nH.toLocaleString()} · 야간 ${nN.toLocaleString()}` : "";
-  const sm = $("tkSum"); if(sm){ sm.style.display = n ? "" : "none";
-    const row = (k, lb, v) => `<span class="tkr"><span class="tl on sm k-${k}">${TK[k].label}</span><span class="tkn">${lb}</span><b>${v.toLocaleString()}</b></span>`;
-    sm.innerHTML = n ? `<span class="tkh">비대면 명단</span>${row("priv", "비대면진료 (사설)", nP)}${row("hira", "비대면진료 전체 (심평원)", nH)}${row("night", "휴일·야간 (심평원)", nN)}${nH ? "" : '<span class="tkr sub">심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
+  const b = $("nTeleN"); if(b) b.innerHTML = "";
+  const row = (k, lb, v) => `<span class="tkr"><span class="tl on sm k-${k}">${TK[k].label}</span><span class="tkn">${lb}</span><b>${v.toLocaleString()}</b></span>`;
+  const tt = $("tkTot"); if(tt){ tt.style.display = n ? "" : "none";
+    tt.innerHTML = n ? `<span class="tkh">비대면 명단 <span class="sub">전국</span></span>${row("priv", "비대면진료 (사설)", nP)}${row("hira", "비대면진료 전체 (심평원)", nH)}${row("night", "휴일·야간 (심평원)", nN)}${nH ? "" : '<span class="tkr sub">심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
+  if(typeof tkRegionSum === "function") tkRegionSum();
   const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
   const tg = $("nTeleGo"); if(tg) tg.style.display = n ? "" : "none";   // 명단이 있으면 '★ 비대면' 검색 버튼
   const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
@@ -2447,11 +2460,9 @@ function needSido(){
   $("nRes").innerHTML = '<div class="pempty">📍 <b>시도를 먼저 고르세요.</b> 시도는 꼭 골라야 검색할 수 있고, 시군구까지 고르면 훨씬 빠릅니다.</div>';
   const s = $("nSido"); s.classList.remove("needpick"); void s.offsetWidth; s.classList.add("needpick"); s.focus();
 }
-async function teleSearch(){
-  const sd = $("nSido").value; if(!sd){ needSido(); return; }
-  if(!tkAny()){ $("nRes").innerHTML = '<div class="pempty">비대면 명단을 불러오지 못했습니다. VOY 앱의 바로가기로 열어 주세요.</div>'; return; }
-  const q = $("nQ").value.trim(), emd = $("nEmd").value.trim(), sgN = [...NSG].map(sgName), sdN = sidoName(sd);
-  const inArea = p => {
+function tkArea(sd, sgN, emd, q){   // 고른 지역(시도·시군구·읍면동)·상호명에 드는 명단 행인지
+  const sdN = sidoName(sd);
+  return p => {
     if(/한의원|약국/.test(p.typ || "")) return false;
     const ss = SIDO_SHORT(p.sido); if(!ss || !(sdN.includes(ss) || ss.includes(sdN))) return false;
     if(sgN.length){ const gs = [nsp(p.sggu), sgNorm(p.sggu)]; if(!gs[0] || !sgN.some(n => [nsp(n), sgNorm(n)].some(m => gs.some(g => m === g || m.includes(g) || g.includes(m))))) return false; }
@@ -2459,10 +2470,39 @@ async function teleSearch(){
     if(q && !nmHas(p.name, q)) return false;
     return true;
   };
+}
+const tkKey = p => nName(p.name) + "|" + nsp(p.sggu).replace(/(시|군|구)$/, "");
+/* 아래쪽 칸: 고른 지역의 비대면 명단 개수 (시도를 고르면 바로) */
+const TOT_V = new Map();
+let TKR_T = 0;
+function tkRegionSum(){
+  const sm = $("tkSum"); if(!sm) return;
+  const sd = $("nSido").value;
+  if(!sd || !tkAny() || NKIND === "ph"){ sm.style.display = "none"; sm.innerHTML = ""; return; }
+  clearTimeout(TKR_T); TKR_T = setTimeout(() => {
+    const emd = $("nEmd").value.trim(), sgs = [...NSG], sgN = sgs.map(sgName), f = tkArea(sd, sgN, emd, "");
+    const where = sidoName(sd) + (sgN.length ? " " + sgWhere() : "") + (emd ? " " + emd : "");
+    const c = {}, U = new Set();
+    [["priv", tlList()], ["hira", TEAM.hira], ["night", TEAM.night]].forEach(([k, L]) => { const S = new Set(); (L || []).forEach(p => { if(f(p)){ const key = tkKey(p); S.add(key); U.add(key); } }); c[k] = S.size; });
+    const tk = [sd, sgs.join(","), emd].join("|"), tot = TOT_V.get(tk);
+    if(tot == null && typeof regionTotal === "function") regionTotal(sd, sgs, emd).then(n => { if(!TOT_V.has(tk)){ TOT_V.set(tk, n); tkRegionSum(); } }).catch(() => {});
+    const row = (k, lb, v) => `<span class="tkr"><span class="tl on sm k-${k}">${TK[k].label}</span><span class="tkn">${lb}</span><b>${v.toLocaleString()}</b></span>`;
+    sm.style.display = "";
+    sm.innerHTML = `<span class="tkh">${esc(where)} 비대면 명단</span>`
+      + `<span class="tkr tkall"><span class="tl on sm k-all">전체</span><span class="tkn">전체 병의원 (한의원 제외)</span><b>${tot != null ? tot.toLocaleString() : '<span class="sub" style="font-weight:400">세는 중…</span>'}</b></span>`
+      + `<span class="tkr tkall"><span class="tl on sm k-any">★</span><span class="tkn">비대면 병의원 (겹친 곳은 한 번)</span><b>${U.size.toLocaleString()}</b></span>`
+      + row("priv", "비대면진료 (사설)", c.priv) + row("hira", "비대면진료 전체 (심평원)", c.hira) + row("night", "휴일·야간 (심평원)", c.night);
+  }, 60);
+}
+async function teleSearch(){
+  const sd = $("nSido").value; if(!sd){ needSido(); return; }
+  if(!tkAny()){ $("nRes").innerHTML = '<div class="pempty">비대면 명단을 불러오지 못했습니다. VOY 앱의 바로가기로 열어 주세요.</div>'; return; }
+  const q = $("nQ").value.trim(), emd = $("nEmd").value.trim(), sgN = [...NSG].map(sgName), sdN = sidoName(sd);
+  const inArea = tkArea(sd, sgN, emd, q);
   // 세 명단을 병원 단위로 묶기 (이름 + 시군구)
   const E = new Map(), owner = new Map();
   [["night", TEAM.night], ["hira", TEAM.hira], ["priv", tlList()]].forEach(([k, L]) => (L || []).forEach(p => { if(!inArea(p)) return;
-    const key = nName(p.name) + "|" + nsp(p.sggu).replace(/(시|군|구)$/, ""); let e = E.get(key); if(!e){ e = {key}; E.set(key, e); }
+    const key = tkKey(p); let e = E.get(key); if(!e){ e = {key}; E.set(key, e); }
     if(!e[k]) e[k] = p; owner.set(p, e); }));
   const P = [...E.values()]; P.forEach(e => { if(e.night && !e.hira) e.hira = e.night; });
   const seq = ++N_SEQ; NFAVONLY = false; NTELEONLY = false; $("nOut").innerHTML = "";
@@ -2473,7 +2513,7 @@ async function teleSearch(){
   const T0 = `<span style="color:#e8701a">★ 비대면</span> · ${esc(where)}${q ? ` '${esc(q)}'` : ""}`;
   const title0 = () => (q || TOT === -1) ? T0 : totTxt() + `<span style="color:#e8701a">★ 비대면</span>`;
   let title = title0();
-  if(!q) regionTotal(sd, [...NSG], emd).then(n => { if(seq !== N_SEQ) return; TOT = n; const s = $("nTotAll"), t1 = title0();
+  if(!q) regionTotal(sd, [...NSG], emd).then(n => { TOT_V.set([sd, [...NSG].join(","), emd].join("|"), n); tkRegionSum(); if(seq !== N_SEQ) return; TOT = n; const s = $("nTotAll"), t1 = title0();
       if(typeof NTITLE === "string" && NTITLE.startsWith(title)) NTITLE = t1 + NTITLE.slice(title.length); title = t1;
       if(s) s.outerHTML = totTxt(); }).catch(() => { TOT = -1; const s = $("nTotAll"); if(s) s.remove(); if(typeof NTITLE === "string" && NTITLE.startsWith(title)){ NTITLE = NTITLE.slice(title.length); NTITLE = title0() + NTITLE; } title = title0(); });
   if(!P.length){ $("nRes").innerHTML = `<div class="pempty">${esc(where)}에는 비대면 명단에 있는 병의원이 없습니다${q ? ` ('${esc(q)}')` : ""}.</div>`; return; }
@@ -2599,6 +2639,7 @@ function nSync(){
     tip.innerHTML = sg ? `✓ <b>${esc(where)}</b>에서만 찾아서 빠르게 검색합니다`
       : sd ? `💡 <b>시군구</b>까지 고르면 더 빨리 찾아요${hos ? " · 평가로 거르기도 시군구를 골라야 쓸 수 있어요" : ""}`
       : `📍 <b>시도를 먼저 고르세요 (필수)</b> · 시군구까지 고르면 그 지역만 찾아서 훨씬 빠릅니다.`; }
+  if(typeof tkRegionSum === "function") tkRegionSum();
   $("nHint").innerHTML = !sd ? `시도를 고르면 검색할 수 있어요 · <b style="color:#e8701a">★ 비대면</b>은 고른 지역의 비대면 유력 병의원을 바로 보여 줍니다` : q ? `<b>${esc(where)}</b>에서 이름에 <b>'${esc(q)}'</b>가 들어간 ${what}을 찾습니다`
     : sd ? `<b>${esc(where)}</b>의 ${what}을 모두 불러옵니다${sg ? "" : " · 시군구까지 고르면 빠릅니다"}` : `시도를 고르면 검색할 수 있어요 · <b style="color:#e8701a">★ 비대면</b>은 고른 지역의 비대면 유력 병의원을 바로 보여 줍니다`;
 }
