@@ -368,6 +368,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tl.on.k-hira{background:linear-gradient(160deg,#6aa8ff,#1d4ed8 70%);text-shadow:0 1px 2px #0b2a6b;font-size:7.5px;letter-spacing:-.8px}.tl.on.k-night{background:linear-gradient(160deg,#ff7a7a,#d61f1f 70%);text-shadow:0 1px 2px #6b0b0b}
 .tlb.k-hira{background:#1d4ed8}.tlb.k-night{background:#d61f1f}.tlb.k-priv{background:#e8701a}
 .tkb{cursor:pointer;margin:0;font-weight:700}.tkb.k-priv{border-color:#e8701a!important;color:#b4500f!important}.tkb.k-hira{border-color:#1d4ed8!important;color:#1d4ed8!important}.tkb.k-night{border-color:#d61f1f!important;color:#d61f1f!important}
+.tkw{display:inline-flex;gap:1px;align-items:center;justify-content:center}.tl.on.duo{width:28px;height:27px;padding-top:4px;font-size:7.5px}.tl.on.duo.k-hira{font-size:6px}
+.ntbl td.tlc,.ntbl th.tlc{width:66px!important}.tksum{font-size:12.5px;color:var(--sub);margin:6px 0 2px;line-height:2}.tksum b{color:var(--ink)}
 .tl.on.sm{width:25px;height:24px;margin:0 2px 0 6px;padding-top:4px;font-size:7px;vertical-align:-6px}.tl.on.sm.k-hira{font-size:5.5px}
 .tksel{width:auto;padding:2px 6px;font-size:12.5px;margin-left:4px}
 .kdot.tk-night,.kdot.tk-hira,.kdot.tk-priv{width:14px!important;height:14px!important;border:2.5px solid #fff!important;box-shadow:0 0 0 1px #0005,0 1px 3px #0006}.kdot.tk-night{background:#d61f1f!important}.kdot.tk-hira{background:#1d4ed8!important}.kdot.tk-priv{background:#e8701a!important}
@@ -568,6 +570,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
           <label><input type="checkbox" value="16"><span class="em ast"></span>천식</label>
           <select id="nEvLv" aria-label="평가 기준"><option value="2">1~2등급·양호</option><option value="1">1등급·양호만</option><option value="9">평가 받은 곳 모두</option></select>
           <span class="sub" id="nEvNote"></span></div>
+        <div class="tksum" id="tkSum" style="display:none"></div>
         <div class="nhint" id="nHint"></div>
         <div class="ntools nrad"><span class="sub">주변 분석 반경</span><select id="nR"><option value="300">300m</option><option value="500" selected>500m</option><option value="1000">1km</option><option value="2000">2km</option></select></div>
         <div id="nRes"></div>
@@ -1631,11 +1634,15 @@ function teleOf(it){
 }
 let TL_VER = 1;
 const teleCell = it => { const t = tkTop(it); if(!t) return it._ph ? "" : `<span class="tl">-</span>`; const r = tkOf(it);
-  const tip = ["night", "hira", "priv"].filter(k => r[k]).map(k => TK[k].name).join(" · ");
-  return `<span class="tl on k-${t}" title="${esc(tip)}">${TK[t].label}</span>`; };
+  // 심평원 쪽(🔴 휴일·야간 또는 🔵 비대면진료 등록) + 🟠 사설을 함께 표시
+  const ks = [r.night ? "night" : r.hira ? "hira" : "", r.priv ? "priv" : ""].filter(Boolean);
+  return `<span class="tkw">${ks.map(k => `<span class="tl on k-${k}${ks.length > 1 ? " duo" : ""}" title="${esc(TK[k].name + " — " + TK[k].desc)}">${TK[k].label}</span>`).join("")}</span>`; };
 function tlChanged(){
   TLX = null; TKX = null; TL_VER++;
-  const n = tlList().length + (typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0); const b = $("nTeleN"); if(b) b.textContent = n ? n.toLocaleString() : "";
+  const nP = tlList().length, nH = typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0, nN = typeof TEAM !== "undefined" ? (TEAM.night || []).length : 0, n = nP + nH;
+  const b = $("nTeleN"); if(b) b.innerHTML = n ? `사설 ${nP.toLocaleString()} · 심평원 ${nH.toLocaleString()} · 야간 ${nN.toLocaleString()}` : "";
+  const sm = $("tkSum"); if(sm){ sm.style.display = n ? "" : "none";
+    sm.innerHTML = n ? `비대면 명단 <span class="tl on sm k-priv">사설</span>비대면진료(사설) <b>${nP.toLocaleString()}</b> <span class="tl on sm k-hira">비대면</span>비대면진료 전체(심평원) <b>${nH.toLocaleString()}</b> <span class="tl on sm k-night">야간</span>휴일·야간(심평원) <b>${nN.toLocaleString()}</b>${nH ? "" : ' <span class="sub">· 심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
   const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
   const tg = $("nTeleGo"); if(tg) tg.style.display = n ? "" : "none";   // 명단이 있으면 '★ 비대면' 검색 버튼
   const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
