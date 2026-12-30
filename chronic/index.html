@@ -396,6 +396,14 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 @media (pointer:coarse),(max-width:760px){.bdmo{display:flex}.bdpcl{display:block}.bdpc{display:none}.bdpc.show{display:flex}}
 .modal.bdout{z-index:2100;align-items:center}.bdout .mbox{max-width:520px}.bdout img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 2px 10px #0003;-webkit-touch-callout:default;user-select:auto}
 @media (max-width:760px){.bdwrap{grid-template-columns:minmax(0,1fr)}.ntbl td.tlc,.ntbl th.tlc{width:40px;padding-left:2px;padding-right:2px}}
+/* 비대면 동그라미 (즐겨찾기 별과 구분) */
+.tl.on,.tl.on.duo,.tl.on.sm{clip-path:none!important;border-radius:50%;width:24px;height:24px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:9.5px;letter-spacing:-.6px;line-height:1;text-shadow:none;box-shadow:0 0 0 1.5px #fff,0 1px 3px #0004;vertical-align:middle;background:#e8701a}
+.tl.on.k-priv{background:#e8701a}.tl.on.k-hira{background:#1d4ed8;font-size:9.5px}.tl.on.k-night{background:#d61f1f}
+.tl.on.sm{width:19px;height:19px;font-size:7.5px;margin:0 3px 0 8px;vertical-align:-1px}.tl.on.sm.k-hira{font-size:7.5px}
+.tkw{display:inline-flex;gap:3px;align-items:center;justify-content:center;flex-wrap:nowrap}
+.ntbl td.tlc,.ntbl th.tlc{width:92px!important;white-space:nowrap}
+@media (max-width:760px){.ntbl td.tlc,.ntbl th.tlc{width:72px!important;padding-left:2px;padding-right:2px}.tl.on{width:20px;height:20px;font-size:8px}.tkw{gap:2px}}
 </style>
 </head>
 <body>
@@ -725,7 +733,7 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 <div class="modal" id="tlModal" role="dialog" aria-modal="true" aria-labelledby="tlTitle">
   <div class="mbox">
     <div class="mhead"><h2 id="tlTitle">📋 비대면 진료 병원 명단</h2><button class="x" id="tlX" aria-label="닫기">×</button></div>
-    <div class="lead">통합관리자가 엑셀(.xlsx/.csv)을 올리면 모든 회원의 검색 결과 <b>비대면</b> 칸에 <span class="tl on">유력</span> 별 표시가 됩니다. 첫 줄에 <b>병원명(기관명)</b> 칸이 꼭 있어야 하고, <b>시도·시군구·동</b>이 있으면 같은 이름의 다른 지역 병원과 헷갈리지 않습니다.</div>
+    <div class="lead">통합관리자가 엑셀(.xlsx/.csv)을 올리면 모든 회원의 검색 결과 <b>비대면</b> 칸에 <span class="tl on k-night">야간</span> <span class="tl on k-hira">심평</span> <span class="tl on k-priv">사설</span> 동그라미가 표시됩니다. 첫 줄에 <b>병원명(기관명)</b> 칸이 꼭 있어야 하고, <b>시도·시군구·동</b>이 있으면 같은 이름의 다른 지역 병원과 헷갈리지 않습니다.</div>
     <div class="tlteam" id="tlTeam"></div>
     <div id="tlTeamUp" style="display:none"><div class="sub" style="margin:8px 0 4px">통합관리자 · 명단별로 따로 올립니다 (VOY 로그인 회원 모두에게 보임 · 담당자 칸은 올라가지 않음)</div>
       <div class="tlbox tkup"><label class="btn tkb k-priv">☁ 🟠 비대면 사설 명단<input type="file" id="tlTeamFile" accept=".xlsx,.xls,.csv" hidden></label>
@@ -1633,16 +1641,16 @@ function teleOf(it){
   it._tl = hit; it._tlv = TL_VER; return hit;
 }
 let TL_VER = 1;
-const teleCell = it => { const t = tkTop(it); if(!t) return it._ph ? "" : `<span class="tl">-</span>`; const r = tkOf(it);
-  // 심평원 쪽(🔴 휴일·야간 또는 🔵 비대면진료 등록) + 🟠 사설을 함께 표시
-  const ks = [r.night ? "night" : r.hira ? "hira" : "", r.priv ? "priv" : ""].filter(Boolean);
-  return `<span class="tkw">${ks.map(k => `<span class="tl on k-${k}${ks.length > 1 ? " duo" : ""}" title="${esc(TK[k].name + " — " + TK[k].desc)}">${TK[k].label}</span>`).join("")}</span>`; };
+const teleCell = it => { const r = tkOf(it); const ks = r ? ["night", "hira", "priv"].filter(k => r[k]) : [];
+  if(!ks.length) return it._ph ? "" : `<span class="tl">-</span>`;
+  // 해당되는 것을 모두 표시: 🔴 휴일·야간(심평원) · 🔵 비대면진료 등록(심평원) · 🟠 비대면 사설
+  return `<span class="tkw">${ks.map(k => `<span class="tl on k-${k}" title="${esc(TK[k].name + " — " + TK[k].desc)}">${TK[k].label}</span>`).join("")}</span>`; };
 function tlChanged(){
   TLX = null; TKX = null; TL_VER++;
   const nP = tlList().length, nH = typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0, nN = typeof TEAM !== "undefined" ? (TEAM.night || []).length : 0, n = nP + nH;
   const b = $("nTeleN"); if(b) b.innerHTML = n ? `사설 ${nP.toLocaleString()} · 심평원 ${nH.toLocaleString()} · 야간 ${nN.toLocaleString()}` : "";
   const sm = $("tkSum"); if(sm){ sm.style.display = n ? "" : "none";
-    sm.innerHTML = n ? `비대면 명단 <span class="tl on sm k-priv">사설</span>비대면진료(사설) <b>${nP.toLocaleString()}</b> <span class="tl on sm k-hira">비대면</span>비대면진료 전체(심평원) <b>${nH.toLocaleString()}</b> <span class="tl on sm k-night">야간</span>휴일·야간(심평원) <b>${nN.toLocaleString()}</b>${nH ? "" : ' <span class="sub">· 심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
+    sm.innerHTML = n ? `비대면 명단 <span class="tl on sm k-priv">사설</span>비대면진료(사설) <b>${nP.toLocaleString()}</b> <span class="tl on sm k-hira">심평</span>비대면진료 전체(심평원) <b>${nH.toLocaleString()}</b> <span class="tl on sm k-night">야간</span>휴일·야간(심평원) <b>${nN.toLocaleString()}</b>${nH ? "" : ' <span class="sub">· 심평원 명단은 아직 올라오지 않았어요</span>'}` : ""; }
   const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
   const tg = $("nTeleGo"); if(tg) tg.style.display = n ? "" : "none";   // 명단이 있으면 '★ 비대면' 검색 버튼
   const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
@@ -1751,7 +1759,7 @@ async function teamUpload(file, kind = "private"){
 function teamStatHTML(){
   const s = TEAM.state;
   if(s === "ok"){ const d = k => TEAM.ats && TEAM.ats[k] ? ` · ${new Date(TEAM.ats[k]).toLocaleDateString("ko-KR")}` : "";
-    return `☁ 팀 공용 명단 <span class="sub">(VOY 로그인 회원만 볼 수 있음)</span><br><span class="tl on sm k-night">야간</span> 휴일·야간 <b>${TEAM.night.length.toLocaleString()}곳</b>${d("night")} &nbsp; <span class="tl on sm k-hira">비대면</span> 비대면진료 등록 <b>${TEAM.hira.length.toLocaleString()}곳</b>${d("hira")} &nbsp; <span class="tl on sm k-priv">사설</span> 비대면 사설 <b>${TEAM.list.length.toLocaleString()}곳</b>${d("private")}`; }
+    return `☁ 팀 공용 명단 <span class="sub">(VOY 로그인 회원만 볼 수 있음)</span><br><span class="tl on sm k-night">야간</span> 휴일·야간 <b>${TEAM.night.length.toLocaleString()}곳</b>${d("night")} &nbsp; <span class="tl on sm k-hira">심평</span> 비대면진료 등록 <b>${TEAM.hira.length.toLocaleString()}곳</b>${d("hira")} &nbsp; <span class="tl on sm k-priv">사설</span> 비대면 사설 <b>${TEAM.list.length.toLocaleString()}곳</b>${d("private")}`; }
   if(s === "loading") return "☁ 팀 공용 명단 불러오는 중…";
   if(s === "nologin") return `☁ 팀 공용 명단: <b>VOY 앱의 바로가기로 열면</b> 볼 수 있어요 (지금은 VOY 로그인 정보가 없음)`;
   if(s === "expired") return `☁ 팀 공용 명단: VOY 로그인이 만료됐어요. <b>VOY 앱을 한 번 열고</b> 다시 들어와 주세요.`;
@@ -1761,9 +1769,9 @@ function teamStatHTML(){
 
 /* ── 비대면 3종 구분: 🔴 휴일·야간 > 🔵 비대면진료(심평원 등록) > 🟠 비대면 사설 ── */
 const TK = { night: {label: "야간", name: "휴일·야간 비대면진료", desc: "심평원 비대면진료 등록 기관 중 휴일·야간에도 비대면진료를 하는 곳", rank: 3},
-             hira:  {label: "비대면", name: "비대면진료 등록", desc: "건강보험심사평가원에 비대면진료 기관으로 등록된 곳", rank: 2},
+             hira:  {label: "심평", name: "비대면진료 등록", desc: "건강보험심사평가원에 비대면진료 기관으로 등록된 곳", rank: 2},
              priv:  {label: "사설", name: "비대면 사설", desc: "비대면 진료 플랫폼(사설) 명단에 있는 곳", rank: 1} };
-const TK_LEGEND = ` · 비대면 <span class="tl on sm k-night">야간</span>휴일·야간 비대면진료 <span class="tl on sm k-hira">비대면</span>심평원 비대면진료 등록 <span class="tl on sm k-priv">사설</span>비대면 사설(플랫폼)`;
+const TK_LEGEND = ` · 비대면 <span class="tl on sm k-night">야간</span>휴일·야간 비대면진료 <span class="tl on sm k-hira">심평</span>심평원 비대면진료 등록 <span class="tl on sm k-priv">사설</span>비대면 사설(플랫폼)`;
 let TKX = null;
 const telKey = s => { const d = String(s || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-8) : ""; };
 const roadKey = s => nAddr(String(s || "").split(",")[0].replace(/\(.*$/, ""));
