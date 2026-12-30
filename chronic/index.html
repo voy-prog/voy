@@ -365,6 +365,12 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
 .tlb{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#fff;background:#e8701a;border-radius:6px;padding:1px 7px;vertical-align:2px}
 .ntelb{color:#e8701a!important;font-weight:700}.ntelb b{color:inherit}
 #nRes.notl .tlc{display:none}
+.tl.on.k-hira{background:linear-gradient(160deg,#6aa8ff,#1d4ed8 70%);text-shadow:0 1px 2px #0b2a6b;font-size:7.5px;letter-spacing:-.8px}.tl.on.k-night{background:linear-gradient(160deg,#ff7a7a,#d61f1f 70%);text-shadow:0 1px 2px #6b0b0b}
+.tlb.k-hira{background:#1d4ed8}.tlb.k-night{background:#d61f1f}.tlb.k-priv{background:#e8701a}
+.tkb{cursor:pointer;margin:0;font-weight:700}.tkb.k-priv{border-color:#e8701a!important;color:#b4500f!important}.tkb.k-hira{border-color:#1d4ed8!important;color:#1d4ed8!important}.tkb.k-night{border-color:#d61f1f!important;color:#d61f1f!important}
+.tl.on.sm{width:25px;height:24px;margin:0 2px 0 6px;padding-top:4px;font-size:7px;vertical-align:-6px}.tl.on.sm.k-hira{font-size:5.5px}
+.tksel{width:auto;padding:2px 6px;font-size:12.5px;margin-left:4px}
+.kdot.tk-night,.kdot.tk-hira,.kdot.tk-priv{width:14px!important;height:14px!important;border:2.5px solid #fff!important;box-shadow:0 0 0 1px #0005,0 1px 3px #0006}.kdot.tk-night{background:#d61f1f!important}.kdot.tk-hira{background:#1d4ed8!important}.kdot.tk-priv{background:#e8701a!important}
 .tlteam{font-size:13px;padding:8px 11px;border-radius:9px;background:var(--soft);margin:8px 0 2px;line-height:1.5}
 .qfpre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.qfp{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border:2px solid var(--line2);border-radius:12px;background:var(--card,#fff);cursor:pointer;font:inherit;color:var(--ink)}
 .qfp b{font-size:14px}.qfp span{font-size:12px;color:var(--sub);line-height:1.45}.qfp.on{border-color:var(--pri);box-shadow:0 0 0 3px #1e5a3d22}.qfp.on b{color:var(--pri)}
@@ -718,7 +724,10 @@ details summary{cursor:pointer;font-weight:700;font-size:13px}
     <div class="mhead"><h2 id="tlTitle">📋 비대면 진료 병원 명단</h2><button class="x" id="tlX" aria-label="닫기">×</button></div>
     <div class="lead">통합관리자가 엑셀(.xlsx/.csv)을 올리면 모든 회원의 검색 결과 <b>비대면</b> 칸에 <span class="tl on">유력</span> 별 표시가 됩니다. 첫 줄에 <b>병원명(기관명)</b> 칸이 꼭 있어야 하고, <b>시도·시군구·동</b>이 있으면 같은 이름의 다른 지역 병원과 헷갈리지 않습니다.</div>
     <div class="tlteam" id="tlTeam"></div>
-    <div class="tlbox" id="tlTeamUp" style="display:none"><label class="btn pri" style="cursor:pointer;margin:0">☁ 팀 공용 명단으로 올리기 (통합관리자)<input type="file" id="tlTeamFile" accept=".xlsx,.xls,.csv" hidden></label><span class="sub">VOY 로그인 회원 모두에게 보입니다 · 담당자 칸은 올라가지 않음</span></div>
+    <div id="tlTeamUp" style="display:none"><div class="sub" style="margin:8px 0 4px">통합관리자 · 명단별로 따로 올립니다 (VOY 로그인 회원 모두에게 보임 · 담당자 칸은 올라가지 않음)</div>
+      <div class="tlbox tkup"><label class="btn tkb k-priv">☁ 🟠 비대면 사설 명단<input type="file" id="tlTeamFile" accept=".xlsx,.xls,.csv" hidden></label>
+      <label class="btn tkb k-hira">☁ 🔵 비대면진료 전체 (심평원)<input type="file" id="tlHiraFile" accept=".xlsx,.xls,.csv" hidden></label>
+      <label class="btn tkb k-night">☁ 🔴 휴일·야간 (심평원)<input type="file" id="tlNightFile" accept=".xlsx,.xls,.csv" hidden></label></div></div>
     <div class="sub" id="tlStat" style="margin-top:6px"></div>
     <div class="tlbox">
       <label class="btn" id="tlLocW" style="cursor:pointer;margin:0">📥 이 기기에만 올리기<input type="file" id="tlFile" accept=".xlsx,.xls,.csv" hidden></label>
@@ -1047,7 +1056,7 @@ async function loadTop5(){
 }
 
 /* ───────── 양호기관 병합 ───────── */
-const SIDO_N = [["서울특별시","서울"],["부산광역시","부산"],["대구광역시","대구"],["인천광역시","인천"],["광주광역시","광주"],["대전광역시","대전"],["울산광역시","울산"],["세종특별자치시","세종"],["경기도","경기"],["강원특별자치도","강원"],["강원도","강원"],["충청북도","충북"],["충청남도","충남"],["전북특별자치도","전북"],["전라북도","전북"],["전라남도","전남"],["경상북도","경북"],["경상남도","경남"],["제주특별자치도","제주"]];
+const SIDO_N = [["전남광주통합특별시","전남광주"],["서울특별시","서울"],["부산광역시","부산"],["대구광역시","대구"],["인천광역시","인천"],["광주광역시","광주"],["대전광역시","대전"],["울산광역시","울산"],["세종특별자치시","세종"],["경기도","경기"],["강원특별자치도","강원"],["강원도","강원"],["충청북도","충북"],["충청남도","충남"],["전북특별자치도","전북"],["전라북도","전북"],["전라남도","전남"],["경상북도","경북"],["경상남도","경남"],["제주특별자치도","제주"]];
 const nName = s => String(s||"").replace(/[\s·.,\-_]/g,"").replace(/\(주\)|㈜/g,"");
 const nNameLoose = s => nName(String(s||"").replace(/\([^)]*\)/g,""));
 const nAddr = s => { let a = String(s||"").replace(/\s/g,""); for(const [l,sh] of SIDO_N) if(a.startsWith(l)){ a = sh + a.slice(l.length); break; } return a; };
@@ -1332,16 +1341,17 @@ function apply(light){
 let PARTNERS = [], P_SRC = "";   // [{name,code,ykiho,sido,sggu,addr,owner,platform,memo,match}]
 const pBadge = r => r.partner ? `<span class="pb" title="비대면 진료 거래처${r.partner.owner?" · 담당 "+esc(r.partner.owner):""}">🤝 거래처</span>` : "";
 function parsePartners(rows){
-  const hi = rows.findIndex((r,i) => i < 30 && r.some(c => /거래처명|기관명|병원명|의원명|요양기관명|^거래처$/.test(String(c).replace(/\s/g,""))));
+  const hi = rows.findIndex((r,i) => i < 30 && r.some(c => /거래처명|기관명|병원명|의원명|요양기관명|^거래처$|병원\/?약국명|약국명/.test(String(c).replace(/\s/g,""))));
   if(hi < 0) return [];
   const H = rows[hi].map(c => String(c).replace(/\s/g,""));
   const col = re => H.findIndex(c => re.test(c));
-  const ci = { name: col(/거래처명|요양기관명|기관명|병원명|의원명|^거래처$/), ykiho: col(/요양기관기호|암호화|ykiho/i), code: col(/거래처코드|^코드$/),
+  const ci = { name: col(/거래처명|요양기관명|기관명|병원명|의원명|^거래처$|병원\/?약국명|약국명/), ykiho: col(/요양기관기호|암호화|ykiho/i), code: col(/거래처코드|^코드$/),
+               tel: col(/전화/), typ: col(/구분|종별/),
                sido: col(/^시도|^시\/?도$|주소\(시,?도\)|^광역/), sggu: col(/시군구|^시\/?군\/?구$/), emd: col(/^(읍면)?동$|읍면동|법정동|행정동/), subj: col(/진료과|과목/),
                addr: H.findIndex(c => /주소|소재지/.test(c) && !/\(시,?도\)|시도/.test(c)), owner: col(/담당|^MR|사원|영업/), platform: col(/플랫폼|앱/), memo: col(/비고|메모|특이/) };
   const g = (r,k) => ci[k] >= 0 ? String(r[ci[k]] ?? "").trim() : "";
   return rows.slice(hi+1).map(r => ({ name: g(r,"name"), ykiho: g(r,"ykiho"), code: g(r,"code"), sido: g(r,"sido"), sggu: g(r,"sggu"),
-    addr: g(r,"addr"), emd: g(r,"emd"), subj: g(r,"subj"), owner: g(r,"owner"), platform: g(r,"platform"), memo: g(r,"memo"), match: null })).filter(p => p.name);
+    addr: g(r,"addr"), emd: g(r,"emd"), subj: g(r,"subj"), tel: g(r,"tel"), typ: g(r,"typ"), owner: g(r,"owner"), platform: g(r,"platform"), memo: g(r,"memo"), match: null })).filter(p => p.name);
 }
 async function loadPartners(){
   if(!window.XLSX) return;
@@ -1370,7 +1380,7 @@ function matchPartners(){
     if(!r){
       const c = byN[nName(p.name)] || byL[nNameLoose(p.name)] || [];
       const pa = nAddr(p.addr), sg = p.sggu.replace(/\s/g,"");
-      const fits = x => (sg && (x.sggu||"").replace(/\s/g,"") === sg) || (sg && pa && sgSame(x.sggu, sg) && prefixLen(pa, nAddr(x.addr)) >= 4) || (pa && (prefixLen(pa, nAddr(x.addr)) >= 6 || (x.sggu && pa.includes(x.sggu.replace(/\s/g,"")))));
+      const fits = x => (sg && (x.sggu||"").replace(/\s/g,"") === sg) || (pa && (prefixLen(pa, nAddr(x.addr)) >= 6 || (x.sggu && pa.includes(x.sggu.replace(/\s/g,"")))));
       const ok = c.filter(fits);
       r = ok.length === 1 ? ok[0] : (!sg && !pa && c.length === 1 ? c[0] : null);
     }
@@ -1382,7 +1392,7 @@ function partnerInArea(p){
   if(FOCUS) return (p.sggu + p.addr).replace(/\s/g,"").includes(FOCUS.replace(/\s/g,""));
   if(!RAW.length) return false;
   const txt = (p.sido + p.sggu + p.addr).replace(/\s/g,"");
-  if(SEL.size) return [...SEL].some(s => txt.includes(s.replace(/\s/g,"")) || sgSame(s, p.sggu));
+  if(SEL.size) return [...SEL].some(s => txt.includes(s.replace(/\s/g,"")));
   if($("aSido").value === "ALL") return true;
   const sd = (SIDO.find(([c]) => c === $("aSido").value) || [])[1];
   const keys = sd === "전남광주" ? ["광주","전남","전라남"] : sd ? [sd] : [];
@@ -1604,7 +1614,7 @@ function teleOf(it){
   else {
     const c = X.byN[nName(it.yadmNm)] || X.byL[nNameLoose(it.yadmNm)] || [];
     const ia = nAddr(it.addr), iaS = String(it.addr || "").replace(/\s/g, ""), iE = String(it.emdongNm || "").replace(/\s/g, "");
-    const sdOk = sd => !sd || nAddr(String(sd).replace(/\s/g, "") + "x").slice(0, 2) === ia.slice(0, 2);
+    const sdOk = sd => { if(!sd) return true; const s2 = nAddr(String(sd).replace(/\s/g, "") + "x").slice(0, 2); return ia.startsWith("전남광주") ? ["전남", "광주"].includes(s2) || s2 === "전남" : s2 === ia.slice(0, 2); };
     const ok = c.filter(p => {
       const pa = nAddr(p.addr), sg = String(p.sggu || "").replace(/\s/g, ""), sd = String(p.sido || "").replace(/\s/g, "");
       if(!pa && !sg && !sd) return true;                       // 위치 정보 없는 명단 → 이름만으로 맞춤
@@ -1620,10 +1630,12 @@ function teleOf(it){
   it._tl = hit; it._tlv = TL_VER; return hit;
 }
 let TL_VER = 1;
-const teleCell = it => { const p = teleOf(it); return p ? `<span class="tl on" title="비대면 진료 유력 (명단에 있음)${p.platform ? " · " + esc(p.platform) : ""}${p.owner ? " · 담당 " + esc(p.owner) : ""}">유력</span>` : it._ph ? "" : `<span class="tl">-</span>`; };
+const teleCell = it => { const t = tkTop(it); if(!t) return it._ph ? "" : `<span class="tl">-</span>`; const r = tkOf(it);
+  const tip = ["night", "hira", "priv"].filter(k => r[k]).map(k => TK[k].name).join(" · ");
+  return `<span class="tl on k-${t}" title="${esc(tip)}">${TK[t].label}</span>`; };
 function tlChanged(){
-  TLX = null; TL_VER++;
-  const n = tlList().length; const b = $("nTeleN"); if(b) b.textContent = n ? n.toLocaleString() : "";
+  TLX = null; TKX = null; TL_VER++;
+  const n = tlList().length + (typeof TEAM !== "undefined" ? (TEAM.hira || []).length : 0); const b = $("nTeleN"); if(b) b.textContent = n ? n.toLocaleString() : "";
   const tb = $("nTele"); if(tb) tb.style.display = tlIsSuper() ? "" : "none";
   const tg = $("nTeleGo"); if(tg) tg.style.display = n ? "" : "none";   // 명단이 있으면 '★ 비대면' 검색 버튼
   const nr = $("nRes"); if(nr) nr.classList.toggle("notl", !n);   // 명단이 없으면 비대면 칸 숨김   // 명단 관리 화면은 통합관리자만
@@ -1669,7 +1681,7 @@ function tlExport(){
 /* ── 팀 공용 비대면 명단 (VOY Supabase · VOY 로그인한 회원만 읽기, 통합관리자만 교체) ──
    VOY 앱과 같은 주소(chronic/)에서 열릴 때 VOY 로그인 정보를 그대로 씀. 로그인 토큰을 새로 고치지 않음(VOY 로그인에 영향 없음). */
 const VOY_SB = { url: "https://jiaccvnamqoshnxbyoud.supabase.co", key: "sb_publishable_etPefDosp2zFZaUoqlFHNQ_n2gQQIyp", tok: "sb-jiaccvnamqoshnxbyoud-auth-token" };
-let TEAM = { list: [], at: null, state: "none", super: false, msg: "" };   // state: none | loading | ok | nologin | expired | error
+let TEAM = { list: [], hira: [], night: [], ats: {}, at: null, state: "none", super: false, msg: "" };   // state: none | loading | ok | nologin | expired | error
 function voyAuth(){
   try{ const s = JSON.parse(localStorage.getItem(VOY_SB.tok) || "null"); if(!s || !s.access_token) return null;
     if(s.expires_at && s.expires_at * 1000 < Date.now() + 30000) return {expired: true};
@@ -1693,40 +1705,86 @@ async function teamLoad(){
       voyRest(`/rest/v1/profiles?select=role&id=eq.${a.uid}`).catch(() => [])
     ]);
     const rows = (res && res.rows) || [];
-    TEAM.list = rows.map(r => ({name: r[0] || "", subj: r[1] || "", sido: r[2] || "", sggu: r[3] || "", emd: r[4] || "", addr: r[5] || "", ykiho: r[6] || "", platform: r[7] || "", memo: ""})).filter(p => p.name);
+    const all = rows.map(r => ({name: r[0] || "", subj: r[1] || "", sido: r[2] || "", sggu: r[3] || "", emd: r[4] || "", addr: r[5] || "", ykiho: r[6] || "", platform: r[7] || "", kind: r[8] || "private", tel: r[9] || "", typ: r[10] || "", memo: ""})).filter(p => p.name);
+    TEAM.list = all.filter(p => p.kind === "private"); TEAM.hira = all.filter(p => p.kind === "hira"); TEAM.night = all.filter(p => p.kind === "night");
+    TEAM.ats = (res && res.ats) || {};
     TEAM.at = (res && res.at) || null;
     TEAM.super = !!(me && me[0] && me[0].role === "super"); TEAM.state = "ok";
     if(TEAM.list.length && TL_LOCAL){ TL_LOCAL = null; try{ localStorage.removeItem("chronic_tele"); }catch(e){} }   // 예전 '이 기기에만' 명단 정리
   }catch(e){ TEAM.state = e.code === "expired" ? "expired" : "error"; TEAM.msg = e.message; }
   tlChanged();
 }
-async function teamUpload(file){
+const TK_UP = {private: "🟠 비대면 사설", hira: "🔵 비대면진료 전체(심평원 등록)", night: "🔴 휴일·야간 비대면진료"};
+function addrParts(addr){   // "경기도 수원시 팔달구 인계로 1, 2층 (인계동)" → 시도·시군구·동
+  const t = String(addr || "").trim().split(/\s+/), sido = t[0] || "";
+  let sggu = t[1] || ""; if(t[2] && /구$/.test(t[2]) && /시$/.test(sggu)) sggu += " " + t[2];
+  const m = String(addr || "").match(/\(([^,)]+)/); return {sido, sggu, emd: m ? m[1].trim() : ""};
+}
+async function teamUpload(file, kind = "private"){
   if(!file) return;
   try{
-    const list = parsePartners(await readSheet(file)).map(p => ({name: p.name, subj: p.subj, sido: p.sido, sggu: p.sggu, emd: p.emd, addr: p.addr, ykiho: p.ykiho, platform: p.platform, memo: p.memo}));
+    const list = parsePartners(await readSheet(file)).map(p => { const ap = (!p.sido && p.addr) ? addrParts(p.addr) : {};
+      return {name: p.name, subj: p.subj, sido: p.sido || ap.sido, sggu: p.sggu || ap.sggu, emd: p.emd || ap.emd, addr: p.addr, ykiho: p.ykiho, platform: p.platform, memo: p.memo, tel: p.tel, typ: p.typ}; })
+      .filter(p => !/약국/.test(p.typ || ""));
     if(!list.length){ alert("명단을 찾지 못했습니다. 첫 줄(제목 행)에 '병원명' 또는 '기관명' 칸이 있어야 합니다."); return; }
-    if(!confirm(`팀 공용 명단을 이 파일(${list.length.toLocaleString()}곳)로 바꿉니다.\nVOY에 로그인한 회원 모두에게 보이게 됩니다.\n(담당자 칸은 올리지 않습니다)\n\n계속할까요?`)) return;
+    if(!confirm(`[${TK_UP[kind]}] 명단을 이 파일(${list.length.toLocaleString()}곳)로 바꿉니다.\n(다른 두 명단은 그대로 둡니다)\nVOY에 로그인한 회원 모두에게 보이게 됩니다.\n(담당자 칸은 올리지 않습니다)\n\n계속할까요?`)) return;
     const CH = 5000, tot = Math.ceil(list.length / CH); let n = 0;
     $("tlTeam").innerHTML = `☁ 팀 공용 명단 올리는 중… 0 / ${list.length.toLocaleString()}곳`;
     for(let i = 0; i < tot; i++){
       const part = list.slice(i * CH, (i + 1) * CH);
       let ok = false, err = null;
-      for(let t = 0; t < 3 && !ok; t++){ try{ n += +(await voyRest("/rest/v1/rpc/tele_replace", {method: "POST", body: JSON.stringify({rows_: part, reset_: i === 0})})) || 0; ok = true; }catch(e){ err = e; if(e.code === "nologin" || e.code === "expired") break; await new Promise(r => setTimeout(r, 800)); } }
+      for(let t = 0; t < 3 && !ok; t++){ try{ n += +(await voyRest("/rest/v1/rpc/tele_replace", {method: "POST", body: JSON.stringify({rows_: part, reset_: i === 0, kind_: kind})})) || 0; ok = true; }catch(e){ err = e; if(e.code === "nologin" || e.code === "expired") break; await new Promise(r => setTimeout(r, 800)); } }
       if(!ok){ err.message = `${(i * CH).toLocaleString()}곳까지 올린 뒤 멈췄습니다 (${err.message}). 같은 파일로 다시 올리면 처음부터 다시 올립니다`; throw err; }
       $("tlTeam").innerHTML = `☁ 팀 공용 명단 올리는 중… ${n.toLocaleString()} / ${list.length.toLocaleString()}곳`;
     }
-    alert(`팀 공용 명단을 ${n.toLocaleString()}곳으로 바꿨습니다.`);
+    alert(`[${TK_UP[kind]}] 명단을 ${n.toLocaleString()}곳으로 바꿨습니다.`);
     await teamLoad(); tlRender();
   }catch(e){ alert(e.code === "nologin" || e.code === "expired" ? "VOY 로그인 정보가 없거나 만료됐습니다. VOY 앱을 한 번 열었다가 다시 시도해 주세요." : "팀 명단을 올리지 못했습니다: " + e.message); }
 }
 function teamStatHTML(){
   const s = TEAM.state;
-  if(s === "ok") return `☁ 팀 공용 명단 <b>${TEAM.list.length.toLocaleString()}곳</b>${TEAM.at ? ` · ${new Date(TEAM.at).toLocaleDateString("ko-KR")} 갱신` : ""} <span class="sub">(VOY 로그인 회원만 볼 수 있음)</span>`;
+  if(s === "ok"){ const d = k => TEAM.ats && TEAM.ats[k] ? ` · ${new Date(TEAM.ats[k]).toLocaleDateString("ko-KR")}` : "";
+    return `☁ 팀 공용 명단 <span class="sub">(VOY 로그인 회원만 볼 수 있음)</span><br><span class="tl on sm k-night">야간</span> 휴일·야간 <b>${TEAM.night.length.toLocaleString()}곳</b>${d("night")} &nbsp; <span class="tl on sm k-hira">비대면</span> 비대면진료 등록 <b>${TEAM.hira.length.toLocaleString()}곳</b>${d("hira")} &nbsp; <span class="tl on sm k-priv">사설</span> 비대면 사설 <b>${TEAM.list.length.toLocaleString()}곳</b>${d("private")}`; }
   if(s === "loading") return "☁ 팀 공용 명단 불러오는 중…";
   if(s === "nologin") return `☁ 팀 공용 명단: <b>VOY 앱의 바로가기로 열면</b> 볼 수 있어요 (지금은 VOY 로그인 정보가 없음)`;
   if(s === "expired") return `☁ 팀 공용 명단: VOY 로그인이 만료됐어요. <b>VOY 앱을 한 번 열고</b> 다시 들어와 주세요.`;
   if(s === "error") return `☁ 팀 공용 명단을 불러오지 못했습니다 <span class="sub">(${esc(TEAM.msg)})</span>`;
   return "";
+}
+
+/* ── 비대면 3종 구분: 🔴 휴일·야간 > 🔵 비대면진료(심평원 등록) > 🟠 비대면 사설 ── */
+const TK = { night: {label: "야간", name: "휴일·야간 비대면진료", desc: "심평원 비대면진료 등록 기관 중 휴일·야간에도 비대면진료를 하는 곳", rank: 3},
+             hira:  {label: "비대면", name: "비대면진료 등록", desc: "건강보험심사평가원에 비대면진료 기관으로 등록된 곳", rank: 2},
+             priv:  {label: "사설", name: "비대면 사설", desc: "비대면 진료 플랫폼(사설) 명단에 있는 곳", rank: 1} };
+const TK_LEGEND = ` · 비대면 <span class="tl on sm k-night">야간</span>휴일·야간 비대면진료 <span class="tl on sm k-hira">비대면</span>심평원 비대면진료 등록 <span class="tl on sm k-priv">사설</span>비대면 사설(플랫폼)`;
+let TKX = null;
+const telKey = s => { const d = String(s || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-8) : ""; };
+const roadKey = s => nAddr(String(s || "").split(",")[0].replace(/\(.*$/, ""));
+function tkIndex(){
+  if(TKX) return TKX;
+  const mk = L => { const byN = {}; (L || []).forEach(p => { if(/한의원/.test(p.typ || "")) return; (byN[nName(p.name)] ||= []).push(p); }); return byN; };
+  return TKX = { hira: mk(TEAM.hira), night: mk(TEAM.night) };
+}
+function tkMatch(it, byN){
+  const c = byN[nName(it.yadmNm)] || byN[nNameLoose(it.yadmNm)]; if(!c) return null;
+  const tk = telKey(it.telno), rk = roadKey(it.addr), ia = nAddr(it.addr);
+  return c.find(p => (tk && telKey(p.tel) === tk) || (rk && roadKey(p.addr) === rk)) || c.find(p => { const pa = nAddr(p.addr); return pa && prefixLen(pa, ia) >= 8; }) || null;
+}
+function tkOf(it){
+  if(!it || it._ph && !it._stub) return null;
+  if(it._tk && it._tkv === TL_VER) return it._tk;
+  const X = tkIndex(), r = it._stub && it._tkStub ? it._tkStub : { priv: teleOf(it), hira: tkMatch(it, X.hira), night: tkMatch(it, X.night) };
+  if(r.night && !r.hira) r.hira = r.night;   // 휴일·야간은 비대면진료 등록 기관의 일부
+  it._tk = r; it._tkv = TL_VER; return r;
+}
+const tkTop = it => { const r = tkOf(it); return !r ? "" : r.night ? "night" : r.hira ? "hira" : r.priv ? "priv" : ""; };
+const tkRank = it => { const t = tkTop(it); return t ? TK[t].rank : 0; };
+const tkHas = (it, m) => { const r = tkOf(it); if(!r) return false; return m === "any" ? !!(r.night || r.hira || r.priv) : !!r[m]; };
+const tkCounts = L => { const c = {night: 0, hira: 0, priv: 0}; L.forEach(it => { const r = tkOf(it); if(!r) return; if(r.night) c.night++; if(r.hira) c.hira++; if(r.priv) c.priv++; }); return c; };
+const tkAny = () => !!(tlList().length || (TEAM.hira || []).length || (TEAM.night || []).length);
+function tkBadges(it){
+  const r = tkOf(it); if(!r) return "";
+  return ["night", "hira", "priv"].filter(k => r[k]).map(k => `<span class="tlb k-${k}" title="${esc(TK[k].desc)}">★ ${TK[k].name}</span>`).join("");
 }
 
 /* ── 🏅 대표 이미지 (심평원 평가 등급 → JPG / GIF) ── */
@@ -2308,20 +2366,9 @@ function regionList(svc, sd, sg){   // 시군구 전체(최대 6,000곳) — 같
     if(r.items.length >= r.total || r.items.length >= 6000) rgPut(k, v); return v; })();
   RG_RUN.set(k, p); p.finally(() => RG_RUN.delete(k)); return p;
 }
-/* ── ★ 비대면 검색: 팀 명단(약 2.9만 곳)에서 고른 지역의 비대면 유력 병의원을 바로 보여 줌 ──
-   1) 명단에서 바로 목록 표시(심평원 호출 없음) → 2) 시군구를 골랐으면 시군구 목록(저장본)과 맞춰 주소·좌표·상세를 채움 */
+/* ── ★ 비대면 검색: 팀 명단 3종(🔴 휴일·야간 · 🔵 비대면진료 등록 · 🟠 사설)에서 고른 지역 병의원을 바로 보여 줌 ── */
 const SIDO_SHORT = s => { s = String(s || "").replace(/\s/g, ""); const f = SIDO_N.find(x => x[0] === s); return f ? f[1] : s.slice(0, 2); };
 const nsp = s => String(s || "").replace(/\s/g, "");
-/* 시군구 이름 맞추기 — 심평원은 '부천소사구·부천오정구·부천원미구'처럼 구 단위, 비대면 명단은 '부천시'처럼 시 단위인 경우가 있어
-   '부천시' ⇄ '부천○○구', '부천시 소사구' ⇄ '부천소사구', '소사구' ⇄ '부천소사구' 를 모두 같은 곳으로 봄 */
-function sgSame(a, b){
-  const ns = x => String(x || "").replace(/\s/g, ""), m = ns(a), g = ns(b); if(!m || !g) return false;
-  if(m === g || m.includes(g) || g.includes(m)) return true;
-  const strip = x => x.replace(/^(.{2,}?)시(.+구)$/, "$1$2");          // 부천시소사구 → 부천소사구
-  if(strip(m) === strip(g)) return true;
-  const under = (city, gu) => { const r = city.replace(/(시|군)$/, ""); return r.length >= 2 && r !== city && /구$/.test(gu) && gu.length > r.length && gu.startsWith(r); };
-  return under(g, m) || under(m, g);                                   // 부천시 ⊃ 부천소사구
-}
 const kindGuess = n => /치과의원$/.test(n) ? "치과의원" : /치과병원$/.test(n) ? "치과병원" : /한의원$/.test(n) ? "한의원" : /요양병원$/.test(n) ? "요양병원" : /병원$/.test(n) ? "병원" : "의원";
 function needSido(){
   $("nRes").innerHTML = '<div class="pempty">📍 <b>시도를 먼저 고르세요.</b> 시도는 꼭 골라야 검색할 수 있고, 시군구까지 고르면 훨씬 빠릅니다.</div>';
@@ -2329,93 +2376,57 @@ function needSido(){
 }
 async function teleSearch(){
   const sd = $("nSido").value; if(!sd){ needSido(); return; }
-  const L0 = tlList();
-  if(!L0.length){ $("nRes").innerHTML = '<div class="pempty">비대면 명단을 불러오지 못했습니다. VOY 앱의 바로가기로 열어 주세요.</div>'; return; }
+  if(!tkAny()){ $("nRes").innerHTML = '<div class="pempty">비대면 명단을 불러오지 못했습니다. VOY 앱의 바로가기로 열어 주세요.</div>'; return; }
   const q = $("nQ").value.trim(), emd = $("nEmd").value.trim(), sgN = [...NSG].map(sgName), sdN = sidoName(sd);
-  const P = L0.filter(p => {
+  const inArea = p => {
+    if(/한의원|약국/.test(p.typ || "")) return false;
     const ss = SIDO_SHORT(p.sido); if(!ss || !(sdN.includes(ss) || ss.includes(sdN))) return false;
-    if(sgN.length){ if(!nsp(p.sggu) || !sgN.some(n => sgSame(n, p.sggu))) return false; }
-    if(emd && !nsp(p.emd).includes(nsp(emd))) return false;
+    if(sgN.length){ const g = nsp(p.sggu); if(!g || !sgN.some(n => { const m = nsp(n); return m === g || m.includes(g) || g.includes(m); })) return false; }
+    if(emd && !nsp(p.emd).includes(nsp(emd)) && !nsp(p.addr).includes(nsp(emd))) return false;
     if(q && !nmHas(p.name, q)) return false;
     return true;
-  });
+  };
+  // 세 명단을 병원 단위로 묶기 (이름 + 시군구)
+  const E = new Map(), owner = new Map();
+  [["night", TEAM.night], ["hira", TEAM.hira], ["priv", tlList()]].forEach(([k, L]) => (L || []).forEach(p => { if(!inArea(p)) return;
+    const key = nName(p.name) + "|" + nsp(p.sggu).replace(/(시|군|구)$/, ""); let e = E.get(key); if(!e){ e = {key}; E.set(key, e); }
+    if(!e[k]) e[k] = p; owner.set(p, e); }));
+  const P = [...E.values()]; P.forEach(e => { if(e.night && !e.hira) e.hira = e.night; });
   const seq = ++N_SEQ; NFAVONLY = false; NTELEONLY = false; $("nOut").innerHTML = "";
   const where = sdN + (sgN.length ? " " + sgWhere() : "") + (emd ? " " + emd : "");
-  const title = `<span style="color:#e8701a">★ 비대면 유력</span> · ${esc(where)}${q ? ` '${esc(q)}'` : ""}`;
+  const title = `<span style="color:#e8701a">★ 비대면</span> · ${esc(where)}${q ? ` '${esc(q)}'` : ""}`;
   if(!P.length){ $("nRes").innerHTML = `<div class="pempty">${esc(where)}에는 비대면 명단에 있는 병의원이 없습니다${q ? ` ('${esc(q)}')` : ""}.</div>`; return; }
-  const stub = p => ({yadmNm: p.name, clCdNm: kindGuess(p.name), addr: [p.sido, p.sggu, p.emd].filter(Boolean).join(" "), _stub: true, _tl: p, _tlv: TL_VER});
-  const byName = (a, b) => (a.yadmNm || "").localeCompare(b.yadmNm || "", "ko");
-  let L = P.map(stub).sort(byName);
+  const stub = e => { const p = e.hira || e.night || e.priv;
+    return {yadmNm: p.name, clCdNm: p.typ && !/종합|상급/.test(p.typ) ? p.typ : kindGuess(p.name), addr: p.addr || [p.sido, p.sggu, p.emd].filter(Boolean).join(" "), telno: p.tel || "",
+            _stub: true, _tl: e.priv || null, _tlv: TL_VER, _tkStub: {priv: e.priv || null, hira: e.hira || null, night: e.night || null}, _tkv: -1, _e: e}; };
+  const rankSort = (a, b) => tkRank(b) - tkRank(a) || (a.yadmNm || "").localeCompare(b.yadmNm || "", "ko");
+  let L = P.map(stub).sort(rankSort);
   renderNList(L, L.length, title + (NSG.size && NSG.size <= 5 ? ` <span class="sub" id="nTlFill">· 주소·지도 채우는 중…</span>` : ""));
   drawList(L);
-  // 시군구를 골랐으면 시군구 목록(하루 저장본)과 맞춰서 심평원 정보로 바꿔 넣음
   if(NSG.size && NSG.size <= 5){
     try{
       const rs = await Promise.all([...NSG].map(c => regionList("basis", sd, c).catch(() => ({items: []}))));
       if(seq !== N_SEQ) return;
-      const want = new Set(P), got = new Map();
-      rs.forEach(r => r.items.forEach(it => { const p = teleOf(it); if(p && want.has(p) && !got.has(p)) got.set(p, it); }));
-      // 명단이 '부천시'처럼 시 단위면 어느 구인지 몰라 일단 보여 줬다가, 고른 구의 심평원 목록에 없으면 다른 구로 보고 뺌
-      const allOk = rs.every(r => r.items && r.items.length), cityOnly = p => !sgN.some(n => { const m = nsp(n), g = nsp(p.sggu).replace(/^(.{2,}?)시(.+구)$/, "$1$2"); return m === g || m.includes(g) || g.includes(m); });
-      L = P.filter(p => got.has(p) || !(allOk && cityOnly(p))).map(p => got.get(p) || stub(p)).sort(byName);
-      renderNList(L, L.length, title + (got.size < L.length ? ` <span class="sub">· 심평원 자료와 맞춘 곳 ${got.size.toLocaleString()} / ${L.length.toLocaleString()}</span>` : ""));
+      const got = new Map();
+      rs.forEach(r => r.items.forEach(it => { const t = tkOf(it); if(!t) return; const e = owner.get(t.night) || owner.get(t.hira) || owner.get(t.priv); if(e && !got.has(e)) got.set(e, it); }));
+      L = P.map(e => got.get(e) || stub(e)).sort(rankSort);
+      renderNList(L, L.length, title + (got.size < P.length ? ` <span class="sub">· 심평원 자료와 맞춘 곳 ${got.size.toLocaleString()} / ${P.length.toLocaleString()}</span>` : ""));
       drawList(L);
     }catch(e){ const f = $("nTlFill"); if(f) f.textContent = ""; }
   }
 }
-/* 명단에만 있는 행(stub) → 심평원 기관 찾기
-   느렸던 이유: ① 시도 전체에서 이름으로 검색(심평원 이름 검색은 범위가 넓을수록 느림) ② 누를 때마다 처음부터 다시 검색
-   ③ 찾은 뒤에야 평가 등급·질병·진료시간을 따로 부름 → 3단계를 줄줄이 기다림
-   고친 점: 기기 기억(7일) → 받아 둔 시군구 목록에서 바로 찾기 → 시군구로 좁혀 검색 → (없으면) 시도 전체, 행 위에 올리거나 누르는 순간 미리 시작 */
-const SR_KEY = "chronic_stubres", SR_FRESH = 7 * 864e5, SR_RUN = new Map();
-let SRC = store.get(SR_KEY, {});
-const srKey = (it, sd) => [sd, nsp(it._tl && it._tl.sggu), nsp(it.yadmNm)].join("|");
-const sgCodesOf = (sd, name) => { const n = nsp(name); if(!n) return []; const L = SGGU[sd] || [];
-  const ex = L.filter(([, nm]) => nsp(nm) === n); if(ex.length) return ex.map(x => x[0]);
-  return L.filter(([, nm]) => sgSame(nm, name)).map(x => x[0]).slice(0, 6); };   // '부천시' → 부천 3개 구 모두
-const sgCodeOf = (sd, name) => sgCodesOf(sd, name)[0] || "";
-function srPick(items, it){
-  const L = items || [], cand = L.filter(x => teleOf(x) === it._tl);
-  return cand[0] || L.find(x => nsp(x.yadmNm) === nsp(it.yadmNm) && (!it._tl.sggu || nsp(x.addr).includes(nsp(it._tl.sggu)))) || null;
-}
-function srSave(k, v){
-  SRC[k] = {at: Date.now(), v};
-  const ks = Object.keys(SRC); if(ks.length > 800) ks.sort((a, b) => SRC[a].at - SRC[b].at).slice(0, ks.length - 800).forEach(x => delete SRC[x]);
-  try{ store.set(SR_KEY, SRC); }catch(e){}
-}
-function resolveStub(it, step){
-  const sd = $("nSido").value, k = srKey(it, sd);
-  const c = SRC[k]; if(c && Date.now() - c.at < SR_FRESH && c.v && c.v.ykiho) return Promise.resolve(c.v);
-  if(SR_RUN.has(k)) return SR_RUN.get(k);
-  const p = (async () => {
-    const sgs = sgCodesOf(sd, it._tl && it._tl.sggu);   // 시 단위 명단(예: 부천시)이면 그 시의 구 전부
-    // ① 이미 받아 둔 시군구 목록(하루 저장본)이 있으면 API 없이 바로
-    for(const sg of sgs){ const rg = await rgGet(rgKey("basis", sd, sg)); const hit = rg && srPick(rg.items, it); if(hit) return hit; }
-    // ② 시군구로 좁혀서 이름 검색 (빠름) — 구가 여러 개면 동시에
-    if(sgs.length){ step && step(1);
-      const js = await Promise.all(sgs.map(sg => api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, sgguCd: sg, numOfRows: 20, pageNo: 1}).catch(() => ({items: []}))));
-      for(const j of js){ const hit = srPick(j.items, it); if(hit) return hit; } }
-    // ③ 그래도 없으면 시도 전체 (주소의 시군구가 바뀐 경우 등)
-    step && step(2); const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, numOfRows: 50, pageNo: 1});
-    return srPick(j.items, it);
-  })().then(v => { if(v && v.ykiho){ srSave(k, v); prefetchDet(v); } SR_RUN.delete(k); return v; }, e => { SR_RUN.delete(k); throw e; });
-  SR_RUN.set(k, p); return p;
-}
 async function stubOpen(it){   // 명단에만 있는 행을 누르면 심평원에서 찾아 상세 보기
-  const seq = ++D_SEQ, t0 = Date.now();
-  $("nOut").innerHTML = `<div class="nhead">🏥 <b style="font-size:16px">${esc(it.yadmNm)}</b> <span class="tlb">★ 비대면 진료 유력</span></div>
-    <div class="dinfo"><div><b>주소</b>${esc(it.addr || "")}</div></div>
-    <div class="dsec"><h4>심평원 기관 정보</h4><div class="sub dload"><span class="spin"></span> <span id="stubMsg">심평원 자료에서 찾는 중…</span></div></div>`;
-  $("nClear").style.display = ""; $("nOut").scrollIntoView({behavior: "smooth", block: "nearest"});
-  const msg = t => { const m = $("stubMsg"); if(m && seq === D_SEQ) m.textContent = t; };
-  const tick = setInterval(() => { const sec = Math.round((Date.now() - t0) / 1000); if(sec >= 2) msg(`심평원 자료에서 찾는 중… ${sec}초`); }, 1000);
+  const sd = $("nSido").value, e = it._e || {};
+  $("nOut").innerHTML = `<div class="pempty">${esc(it.yadmNm)} — 심평원 자료에서 찾는 중…</div>`; $("nOut").scrollIntoView({behavior: "smooth", block: "nearest"});
   try{
-    const real = await resolveStub(it, n => msg(n === 1 ? "같은 시군구에서 찾는 중…" : "시도 전체에서 다시 찾는 중…"));
-    clearInterval(tick); if(seq !== D_SEQ) return;
+    const j = await api({svc: "basis", yadmNm: it.yadmNm, sidoCd: sd, numOfRows: 50, pageNo: 1});
+    const items = j.items || [];
+    const real = items.find(x => { const t = tkOf(x); return t && ((e.night && t.night === e.night) || (e.hira && t.hira === e.hira) || (e.priv && t.priv === e.priv)); })
+      || items.find(x => nsp(x.yadmNm) === nsp(it.yadmNm) && (telKey(x.telno) && telKey(x.telno) === telKey(it.telno) || nsp(x.addr).includes(nsp((e.priv || e.hira || {}).sggu || ""))));
     if(!real){ $("nOut").innerHTML = `<div class="pempty">심평원 자료에서 '${esc(it.yadmNm)}'을(를) 찾지 못했습니다. 폐업했거나 이름이 바뀌었을 수 있어요.</div>`; return; }
     const i = NLIST.indexOf(it); if(i >= 0) NLIST[i] = real;
     showDetail(real);
-  }catch(e){ clearInterval(tick); if(seq !== D_SEQ) return; $("nOut").innerHTML = `<div class="pempty">찾지 못했습니다: ${esc(e.message)} <button type="button" class="q2" id="stubRetry">다시 시도</button></div>`; $("stubRetry").onclick = () => stubOpen(it); }
+  }catch(err){ $("nOut").innerHTML = `<div class="pempty">찾지 못했습니다: ${esc(err.message)} <button type="button" class="q2" id="stubRetry">다시 시도</button></div>`; $("stubRetry").onclick = () => stubOpen(it); }
 }
 
 /* ── 읍면동 목록: 시군구를 고르면 그 시군구 병의원(또는 약국) 목록에서 읍면동을 뽑아 바로 고르게 함 ── */
@@ -2454,7 +2465,6 @@ function rgPrefetch(){   // 시군구를 고르면 검색 누르기 전에 미�
 const nmHas = (name, q) => { const a = String(name || "").replace(/\s/g, ""), b = String(q || "").replace(/\s/g, ""); return !b || a.includes(b); };
 const PEND = "__pending__";
 function prefetchDet(it){   // 목록에서 행 위에 잠깐 머물면 평가 등급을 미리 받아 둠 (누르면 바로 보이게)
-  if(it && it._stub){ resolveStub(it).catch(() => {}); return; }   // 명단 행은 심평원 기관 찾기부터 미리
   if(!it || it._ph || !it.ykiho || detGet(it.ykiho, "asm") !== undefined) return;
   api({svc:"asm", ykiho: it.ykiho}).then(j => detSet(it.ykiho, "asm", j.items[0] || null), () => {});
 }
@@ -2514,24 +2524,23 @@ function nSync(){
 const NTITLE_ME = t => String(t).startsWith("📍");
 function renderNList(L, total, title){
   NLIST = L; NTITLE = title; NTOTAL = total;
-  let V = NFAVONLY ? L.filter(isFav) : L; if(NTELEONLY) V = V.filter(teleOf);
+  let V = NFAVONLY ? L.filter(isFav) : L; if(NTELEONLY) V = V.filter(it => tkHas(it, NTELEONLY));
   const hasD = L.some(it => it._d != null && NTITLE_ME(title));
   if(NSORT.k === "dist" && !hasD) NSORT = {k: "", d: 1};
   if(NSORT.k === "dist") V = [...V].sort((a,b) => (a._d - b._d) * NSORT.d);
-  else if(NSORT.k){ const f = {tele: it => teleOf(it) ? "1" : "", name: it => it.yadmNm || "", kind: it => it.clCdNm || "약국", addr: it => it.addr || "", estb: it => String(it.estbDd || "")}[NSORT.k], d = NSORT.d;
-    V = [...V].sort((a,b) => { const x = f(a), y = f(b); if(NSORT.k === "tele") return (x === y ? 0 : x ? -1 : 1) * d; if(!x && y) return 1; if(x && !y) return -1; return (NSORT.k === "estb" ? (x < y ? -1 : x > y ? 1 : 0) : x.localeCompare(y, "ko")) * d; }); }
+  else if(NSORT.k){ const f = {tele: it => String(tkRank(it) || ""), name: it => it.yadmNm || "", kind: it => it.clCdNm || "약국", addr: it => it.addr || "", estb: it => String(it.estbDd || "")}[NSORT.k], d = NSORT.d;
+    V = [...V].sort((a,b) => { const x = f(a), y = f(b); if(NSORT.k === "tele") return ((+y || 0) - (+x || 0)) * d; if(!x && y) return 1; if(x && !y) return -1; return (NSORT.k === "estb" ? (x < y ? -1 : x > y ? 1 : 0) : x.localeCompare(y, "ko")) * d; }); }
   const th = (k, t) => `<th class="srt${NSORT.k === k ? " on" : ""}" data-sk="${k}" title="눌러서 정렬">${t}<i>${NSORT.k === k ? (NSORT.d > 0 ? "▲" : "▼") : "↕"}</i></th>`;
   const by = {}; L.forEach(it => { const k = it.clCdNm || (it._ph ? "약국" : "기타"); by[k] = (by[k]||0) + 1; });
-  const fn = L.filter(isFav).length, tn = L.filter(teleOf).length;
+  const fn = L.filter(isFav).length, tn = L.filter(it => tkRank(it)).length, tc = tkCounts(L);
   $("nRes").innerHTML = !L.length ? `<div class="pempty">${title === "★ 즐겨찾기" ? "아직 저장한 곳이 없습니다. 검색 결과 맨 왼쪽 ☆을 누르면 이 기기에 저장됩니다." : "찾은 기관이 없습니다. 이름 일부만 넣거나 범위를 넓혀 보세요."}</div>` :
-    `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 즐겨찾기" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}${tn ? `<label class="nfilt" style="color:#e8701a"><input type="checkbox" id="nTeleOnly" ${NTELEONLY ? "checked" : ""}>비대면 유력만 보기 (${tn})</label>` : ""}</div>
+    `<div class="nhead">${title} <b>${L.length.toLocaleString()}</b>곳${total > L.length ? ` <span class="sub">(전체 ${total.toLocaleString()}곳 중 앞부분)</span>` : ""}${fn && title !== "★ 즐겨찾기" ? `<label class="nfilt"><input type="checkbox" id="nFavOnly" ${NFAVONLY ? "checked" : ""}>★만 보기 (${fn})</label>` : ""}${tn ? `<label class="nfilt" style="color:#e8701a">비대면 <select id="nTeleOnly" class="tksel"><option value="">전체 보기</option><option value="any" ${NTELEONLY === "any" ? "selected" : ""}>★ 비대면 모두 (${tn})</option>${tc.night ? `<option value="night" ${NTELEONLY === "night" ? "selected" : ""}>🔴 휴일·야간 (${tc.night})</option>` : ""}${tc.hira ? `<option value="hira" ${NTELEONLY === "hira" ? "selected" : ""}>🔵 비대면진료 등록 (${tc.hira})</option>` : ""}${tc.priv ? `<option value="priv" ${NTELEONLY === "priv" ? "selected" : ""}>🟠 비대면 사설 (${tc.priv})</option>` : ""}</select></label>` : ""}</div>
      <div class="nsub">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<span>${esc(k)} ${v.toLocaleString()}</span>`).join("")}</div>
      <div class="ntbl"><table><thead><tr><th class="st" title="즐겨찾기 (이 기기에만 저장)">★</th>${th("kind","종류")}${th("tele","비대면").replace('class="srt', 'class="tlc srt')}${th("name","기관명")}${hasD ? th("dist","거리") : ""}${th("addr","주소")}${th("estb","개설")}</tr></thead><tbody>${
        V.slice(0, 1500).map(it => { const i = L.indexOf(it); return `<tr data-i="${i}"><td class="st"><button type="button" class="star ${isFav(it) ? "on" : ""}" data-s="${i}" aria-label="즐겨찾기 저장">${isFav(it) ? "★" : "☆"}</button></td><td><span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span></td><td class="tlc">${teleCell(it)}</td><td><b>${esc(it.yadmNm)}</b>${evMarks(it)}${RAWY[it.ykiho]?.partner ? pBadge(RAWY[it.ykiho]) : ""}</td>${hasD ? `<td class="nd">${it._d < 1000 ? Math.round(it._d) + "m" : (it._d/1000).toFixed(1) + "km"}</td>` : ""}<td>${esc((it.addr||"").split(",")[0])}</td><td>${ymd(it.estbDd).slice(0,7)}</td></tr>`; }).join("")
-     }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${tlList().length ? " · <b style=\"color:#e8701a\">★유력</b> = 비대면 진료 유력 병원" : ""}${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
+     }</tbody></table></div><div class="note">행을 누르면 기관 정보와 주변 분석이 아래에 나옵니다 · ☆을 누르면 이 기기에만 저장됩니다${tkAny() ? TK_LEGEND : ""}${L.some(it => it.ykiho && EVC[it.ykiho]) ? " · 메달 숫자 = 심평원 평가 등급(1~2등급·양호만 표시)" : ""}</div>`;
   $("nRes").querySelectorAll("tr[data-i]").forEach(tr => { tr.onclick = e => { if(e.target.closest(".star")) return; showDetail(NLIST[+tr.dataset.i]); };
-    tr.onmouseenter = () => { clearTimeout(PF_T); PF_T = setTimeout(() => prefetchDet(NLIST[+tr.dataset.i]), 250); }; tr.onmouseleave = () => clearTimeout(PF_T);
-    tr.addEventListener("pointerdown", () => { const x = NLIST[+tr.dataset.i]; if(x && x._stub) resolveStub(x).catch(() => {}); }, {passive: true}); });   // 누르는 순간 먼저 출발
+    tr.onmouseenter = () => { clearTimeout(PF_T); PF_T = setTimeout(() => prefetchDet(NLIST[+tr.dataset.i]), 350); }; tr.onmouseleave = () => clearTimeout(PF_T); });
   { const ins = NLIST.filter(x => !x._ph).slice(0, 3); if(NLIST.length <= 5) ins.forEach(prefetchDet); }
   $("nRes").querySelectorAll(".star").forEach(b => b.onclick = e => { e.stopPropagation(); const on = favToggle(NLIST[+b.dataset.s]); b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
     if(on){ b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); try{ if(!matchMedia("(prefers-reduced-motion: reduce)").matches && navigator.vibrate) navigator.vibrate(12); }catch(e){} }
@@ -2539,7 +2548,7 @@ function renderNList(L, total, title){
     if(title === "★ 즐겨찾기" && !on){ const it = NLIST[+b.dataset.s]; renderNList(NLIST.filter(x => x !== it), 0, title); drawList(NLIST); } });
   $("nRes").querySelectorAll("th[data-sk]").forEach(h => h.onclick = () => { const k = h.dataset.sk;
     NSORT = NSORT.k !== k ? {k, d: k === "estb" ? -1 : 1} : {k, d: -NSORT.d}; renderNList(NLIST, NTOTAL, NTITLE); });
-  const to = $("nTeleOnly"); if(to) to.onchange = () => { NTELEONLY = to.checked; renderNList(NLIST, NTOTAL, NTITLE); };
+  const to = $("nTeleOnly"); if(to) to.onchange = () => { NTELEONLY = to.value; renderNList(NLIST, NTOTAL, NTITLE); };
   const fo = $("nFavOnly"); if(fo) fo.onchange = () => { NFAVONLY = fo.checked; renderNList(NLIST, NTOTAL, NTITLE); drawList(NFAVONLY ? NLIST.filter(isFav) : NLIST); };
   $("nClear").style.display = L.length || title === "★ 즐겨찾기" ? "" : "none";
 }
@@ -2670,9 +2679,10 @@ function L_layerOf(list, small){
   const g = L.layerGroup().addTo(map);
   list.forEach(it => { if(!it.XPos || !it.YPos) return; const ll = [+it.YPos, +it.XPos], k = kindCls(it);
     const mk = isFav(it) ? L.marker(ll, {icon:L.divIcon({className:"", html:'<div class="kstar' + (small ? ' sm' : '') + '" style="transform:translate(-4px,-6px)">★</div>', iconSize:[20,20]}), zIndexOffset:500})
+      : tkTop(it) && k !== "ph" ? L.marker(ll, {icon:L.divIcon({className:"", html:`<div class="kdot tk-${tkTop(it)}" style="border-radius:50%"></div>`, iconSize:[14,14]}), zIndexOffset: 200 + tkRank(it) * 10})
       : k === "hos" ? L.marker(ll, {icon:L.divIcon({className:"", html:'<div style="width:11px;height:11px;background:#8a4fd1;border:2px solid #fff;box-shadow:0 0 2px #0006"></div>', iconSize:[11,11]})})
       : L.circleMarker(ll, k === "ph" ? {radius:3.5, color:"#2f6fd1", fillColor:"#2f6fd1", fillOpacity:.9, weight:1} : {radius:small?3:4.5, color:"#1e5a3d", fillColor:"#2e7d55", fillOpacity:.75, weight:1});
-    mk.bindTooltip(`${k === "ph" ? "💊 " : ""}${it.yadmNm} · ${it.clCdNm||""}`);
+    mk.bindTooltip(`${k === "ph" ? "💊 " : ""}${it.yadmNm} · ${it.clCdNm||""}${tkTop(it) && k !== "ph" ? " · " + TK[tkTop(it)].name : ""}`);
     if(!small || isFav(it)) mk.on("click", () => showDetail(it));
     mk.addTo(g); });
   return g;
@@ -2712,7 +2722,7 @@ async function showDetail(it){
   const info = [["종류", it.clCdNm || (ph ? "약국" : "")], ["주소", it.addr], ["전화", it.telno], ["개설일", ymd(it.estbDd) ? `${ymd(it.estbDd)} (${yrsOf(it.estbDd)}년)` : ""]];
   if(!ph) info.push(["의사 수", it.drTotCnt != null ? `${it.drTotCnt}명 (전문의 ${it.mdeptSdrCnt ?? "-"}명)` : ""]);
   if(it.hospUrl) info.push(["홈페이지", `<a href="${esc(it.hospUrl)}" target="_blank" rel="noopener">${esc(it.hospUrl)}</a>`]);
-  let html = `<div class="nhead">${ph ? "💊" : "🏥"} <b style="font-size:16px">${esc(it.yadmNm)}</b> <span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span>${teleOf(it) ? `<span class="tlb">★ 비대면 진료 유력</span>` : ""}${r0 ? pBadge(r0) : ""}</div>
+  let html = `<div class="nhead">${ph ? "💊" : "🏥"} <b style="font-size:16px">${esc(it.yadmNm)}</b> <span class="kd ${kindCls(it)}">${esc(it.clCdNm || "약국")}</span>${tkBadges(it)}${r0 ? pBadge(r0) : ""}</div>
     <div class="dinfo">${info.filter(x => x[1]).map(([k,v]) => `<div><b>${k}</b>${k === "홈페이지" ? v : k === "전화" ? telA(v) : esc(String(v))}</div>`).join("")}</div>`;
   if(r0 && r0.looked) html += `<div class="dsec"><h4>이 앱의 평가 (불러온 지역 기준)</h4><div class="dasm"><span>등급 <b>${r0.grade === "N" ? "-" : r0.grade}</b></span><span>비대면 지수 <b>${r0.score}</b></span><span>상위 <b>${r0.pct}%</b></span><span>규모 <b>${r0.vol ?? "-"}</b>${r0.volT ? " (" + VT_NAME[r0.volT] + ")" : ""}</span></div></div>`;
   if(!ph){
@@ -2826,7 +2836,9 @@ $("qfClr").onclick = () => { if(!confirm("이 기기에 저장된 상세 정보�
 qfSave();
 $("nTele").onclick = tlOpen; $("tlX").onclick = tlClose; $("tlModal").onclick = e => { if(e.target.id === "tlModal") tlClose(); };
 $("tlFile").onchange = e => { tlUpload(e.target.files[0]); e.target.value = ""; };
-$("tlTeamFile").onchange = e => { teamUpload(e.target.files[0]); e.target.value = ""; };
+$("tlTeamFile").onchange = e => { teamUpload(e.target.files[0], "private"); e.target.value = ""; };
+$("tlHiraFile").onchange = e => { teamUpload(e.target.files[0], "hira"); e.target.value = ""; };
+$("tlNightFile").onchange = e => { teamUpload(e.target.files[0], "night"); e.target.value = ""; };
 teamLoad();
 $("tlTpl").onclick = tlTemplate; $("tlExp").onclick = tlExport;
 $("tlDel").onclick = () => { if(!confirm("이 기기에 올린 비대면 명단을 지울까요?\n(공용 파일 data/partners.xlsx가 있으면 그것으로 돌아갑니다)")) return; TL_LOCAL = null; try{ localStorage.removeItem("chronic_tele"); }catch(e){} tlChanged(); tlRender(); };
@@ -2914,11 +2926,12 @@ function kClear(){ KOV.forEach(o => o.setMap(null)); KOV = []; }
 function kDot(it, small){
   const el = document.createElement("div"), k = kindCls(it);
   const fav = isFav(it);
-  el.className = fav ? `kstar${small ? " sm" : ""}` : `kdot ${k === "hos" ? "hos" : k === "ph" ? "ph" : ""}${small ? " sm" : ""}`;
+  const tk = !fav && k !== "ph" ? tkTop(it) : "";
+  el.className = fav ? `kstar${small ? " sm" : ""}` : `kdot ${k === "hos" ? "hos" : k === "ph" ? "ph" : ""}${small ? " sm" : ""}${tk ? " tk-" + tk : ""}`;
   if(fav) el.textContent = "★";
-  el.title = `${k === "ph" ? "💊 " : ""}${it.yadmNm} · ${it.clCdNm || ""}`;
+  el.title = `${k === "ph" ? "💊 " : ""}${it.yadmNm} · ${it.clCdNm || ""}${tk ? " · " + TK[tk].name : ""}`;
   if(!small || fav) el.onclick = () => showDetail(it);
-  const o = new kakao.maps.CustomOverlay({ position: kLL(it.YPos, it.XPos), content: el, yAnchor: .5, xAnchor: .5, zIndex: fav ? 8 : k === "hos" ? 3 : 2 });
+  const o = new kakao.maps.CustomOverlay({ position: kLL(it.YPos, it.XPos), content: el, yAnchor: .5, xAnchor: .5, zIndex: fav ? 8 : tk ? 5 + TK[tk].rank / 10 : k === "hos" ? 3 : 2 });
   o.setMap(KMAP); KOV.push(o);
 }
 function kDrawList(L){
