@@ -525,6 +525,34 @@ a.att{text-decoration:none}
 .score-pill{margin-left:auto;align-self:center;font-size:12px;color:var(--muted);font-weight:700}
 .cmts h4{font-size:15px;margin:18px 2px 10px}
 .cmt{display:flex;gap:10px;padding:12px 2px;border-bottom:1px solid var(--border)}
+.talk-b{display:inline-block;vertical-align:2px;margin-right:6px;padding:2px 8px;border-radius:999px;background:#FFF1E6;color:#C2570C;font-size:11.5px;font-weight:800;white-space:nowrap}
+.w-talk{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:14px 16px;border:1.5px dashed var(--border);border-radius:16px;background:var(--surface);cursor:pointer;transition:.2s}
+.w-talk.on{border:1.5px solid #E8701A;background:linear-gradient(135deg,#FFF6EE,#F1FAF4)}
+.w-talk .wt-ic{font-size:24px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--surface2);flex:none}
+.w-talk.on .wt-ic{background:#fff;animation:tkpop .5s}
+.w-talk .wt-tx{flex:1;min-width:0}.w-talk .wt-tx b{display:block;font-size:15px}.w-talk .wt-tx small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.cmts.talk{background:linear-gradient(180deg,#F4F7F5,#FBF8F4);border:1px solid var(--border);border-radius:20px;padding:14px 12px 16px;margin:14px 0 12px}
+.talk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px;border-bottom:1px dashed var(--border);margin-bottom:6px}
+.talk-head b{font-size:15px}.talk-head>span{font-size:12px;color:var(--muted)}
+.talk-list{display:flex;flex-direction:column}
+.talk-empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:14px;line-height:1.7}
+.tk{display:flex;gap:8px;align-items:flex-start;margin-top:12px;--bg:#E7F4EC;--bd:#BFE3CC;--av:#1B5E3B}
+.tk.cont{margin-top:4px}
+.tk.tk-o{--bg:#FFEEDD;--bd:#FBD0A6;--av:#E8701A}.tk.tk-b{--bg:#E4EFFC;--bd:#B9D3F3;--av:#2F6FB5}.tk.tk-p{--bg:#F1E8FB;--bd:#D9C4F1;--av:#7C4DBA}
+.tk-av{width:32px;height:32px;border-radius:50%;background:var(--av);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.tk-av.sp{visibility:hidden;height:0}
+.tk-col{display:flex;flex-direction:column;align-items:flex-start;max-width:78%;min-width:0}
+.tk-nick{display:flex;align-items:center;gap:5px;font-size:12px;margin:0 0 3px 2px;flex-wrap:wrap}.tk-nick b{font-size:12.5px;color:var(--av)}
+.tk-bub{background:var(--bg);border:1px solid var(--bd);border-radius:4px 18px 18px 18px;padding:9px 13px;font-size:14.5px;line-height:1.55;word-break:break-word;color:#1f2a24}
+.tk.cont .tk-bub{border-radius:18px}
+.tk-bub .cmt-imgs{margin-top:6px}.tk-bub .cmt-imgs:first-child{margin-top:0}
+.tk-foot{display:flex;gap:8px;font-size:11px;color:var(--muted);margin:3px 4px 0}.tk-foot button{font-size:11px;color:var(--muted)}
+.tk.me{flex-direction:row-reverse}.tk.me .tk-col{align-items:flex-end}.tk.me .tk-nick{flex-direction:row-reverse;margin:0 2px 3px 0}
+.tk.me .tk-bub{border-radius:18px 4px 18px 18px}.tk.me.cont .tk-bub{border-radius:18px}
+.tk.me .tk-nick b::after{content:' (나)';font-weight:600;color:var(--muted)}
+.tk-new .tk-bub{animation:tkpop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tkpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
 .cmt:last-child{border-bottom:0}
 .cmt-body{flex:1;min-width:0}
 .cmt-meta{display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap}
@@ -2184,18 +2212,19 @@ const API = {
       if (b?.admin_only && !isAdminRole(u.role)) throw new Error('관리자 전용 게시판입니다');
       const org = d.org || orgOf(b) || this.room; if (!roomsOf(u).includes(org)) throw new Error('이 방에는 글을 쓸 수 없습니다');
       const elig = awardEligible(u), mk = curMonth(), ck = 'p' + org + mk; if (elig) db.counters[ck] = (db.counters[ck] || 0) + 1;
-      const p = { id: ++db.seq.post, org, user_id: u.id, board_id: d.board_id, title: d.title, body: d.body, link_url: d.link_url || null, link_title: d.link_title || null, link_image: d.link_image || null, images: d.images || [], pdf: d.pdf || null, pdf_text: d.pdf_text || null,
+      const p = { id: ++db.seq.post, org, user_id: u.id, board_id: d.board_id, title: d.title, body: d.body, link_url: d.link_url || null, link_title: d.link_title || null, link_image: d.link_image || null, images: d.images || [], pdf: d.pdf || null, talk: !!d.talk, pdf_text: d.pdf_text || null,
         is_pinned: isAdmin && !!d.is_pinned, month_key: mk, month_seq: elig ? db.counters[ck] : null, author_nickname: u.nickname, author_dept: u.org_branch || u.dept, author_role: isAdminRole(u.role) ? 'admin' : 'user',
         like_count: 0, dislike_count: 0, comment_count: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
       if (p.is_pinned && !keepPinned) db.posts.forEach(x => { if (orgOf(x) === org) x.is_pinned = false; });
       db.posts.push(p); Local.save(); return this._vis(p);
     }
     const ins = { user_id: this.uid, board_id: d.board_id, title: d.title, body: d.body, link_url: d.link_url || null, link_title: d.link_title || null, link_image: d.link_image || null,
-      images: d.images || [], pdf: d.pdf || null, pdf_text: d.pdf_text || null, is_pinned: isAdmin && !!d.is_pinned };
+      images: d.images || [], pdf: d.pdf || null, pdf_text: d.pdf_text || null, is_pinned: isAdmin && !!d.is_pinned, talk: !!d.talk };
     if (d.pdf_text !== undefined) ins.pdf_text = d.pdf_text;
     let res = await sb.from('posts').insert(ins).select('id,is_pinned').single();
     if (res.error && /pdf_text/.test(res.error.message || '')) { delete ins.pdf_text; res = await sb.from('posts').insert(ins).select('id,is_pinned').single(); }   // SQL 패치 전에도 글쓰기는 되도록
     if (res.error && /link_image/.test(res.error.message || '')) { delete ins.link_image; res = await sb.from('posts').insert(ins).select('id,is_pinned').single(); }   // SQL 패치 전에도 글쓰기는 되도록
+    if (res.error && /talk/.test(res.error.message || '')) { delete ins.talk; res = await sb.from('posts').insert(ins).select('id,is_pinned').single(); if (!res.error) toast('의견 나눔방은 서버 설정(SQL) 후에 켜져요 · 일반 글로 올렸어요'); }
     const row = must(res);
     if (row.is_pinned && !keepPinned) await sb.from('posts').update({ is_pinned: false }).eq('is_pinned', true).neq('id', row.id);
     return this.getPost(row.id);
@@ -2224,6 +2253,7 @@ const API = {
     let res = await sb.from('posts').update(patch).eq('id', id);
     if (res.error && /pdf_text/.test(res.error.message || '')) { patch = { ...patch }; delete patch.pdf_text; res = await sb.from('posts').update(patch).eq('id', id); }
     if (res.error && /link_image/.test(res.error.message || '')) { patch = { ...patch }; delete patch.link_image; res = await sb.from('posts').update(patch).eq('id', id); }
+    if (res.error && /talk/.test(res.error.message || '')) { patch = { ...patch }; delete patch.talk; res = await sb.from('posts').update(patch).eq('id', id); }
     must(res);
     return this.getPost(id);
   },
@@ -3669,7 +3699,7 @@ function cardHTML(p) {
       <div class="post-main">
         <div class="meta">${postNo(p) ? `<span class="no">${postNo(p)}</span>` : ''}<b class="nick">${esc(p.author_nickname || '탈퇴회원')}</b>${p.author_role === 'archive' ? '<span class="arch-b">📦 이전 VOY</span>' : ''}${deptHTML(p)}</div>
         <div class="card-row"><div class="card-txt">
-          <h3 class="title">${esc(p.title)}</h3>
+          <h3 class="title">${p.talk ? '<span class="talk-b">💬 의견 나눔</span>' : ''}${esc(p.title)}</h3>
           <p class="excerpt one">${esc(String(p.body || '').split(/\n/).find(x => x.trim()) || '')}</p>
           ${p.link_url ? `<div class="link-line">${I('link', 13)}<span>${esc(p.link_title || host)}</span></div>` : ''}
           ${p._pdfsnip ? `<div class="pdf-hit">${I('file', 13)}<span><b>PDF 본문</b> ${hlText(p._pdfsnip, S.feed && S.feed.q)}</span></div>` : ''}</div>
@@ -4242,11 +4272,15 @@ async function viewPost(id) {
       <div class="tags"><span class="tag" style="--c:${b.color}">${esc(b.name)}</span></div>
       <div class="react" id="react">${reactHTML(p)}</div>
     </article>
+    ${p.talk ? `<section class="cmts talk"><div class="talk-head"><b>💬 의견 나눔방</b><span><span id="ccount">${cmts.length}</span>개의 생각 · <span id="tkppl">${talkPeople(cmts)}</span>명 참여</span></div><div id="clist" class="talk-list">${commentsHTML(cmts, true)}</div></section>
     <div class="cbox-wrap"><div id="cprev" class="cprev"></div>
-    <form class="cbox" id="cform"><textarea id="ctext" rows="3" placeholder="${S.me.status === 'blocked' ? '댓글 작성이 제한된 계정입니다' : '따뜻한 댓글을 남겨주세요'}" maxlength="1000" ${S.me.status === 'blocked' ? 'disabled' : ''}></textarea>
+    <form class="cbox" id="cform"><textarea id="ctext" rows="3" placeholder="${S.me.status === 'blocked' ? '댓글 작성이 제한된 계정입니다' : (p.talk ? '여러분의 생각을 말풍선으로 들려주세요 💬' : '따뜻한 댓글을 남겨주세요')}" maxlength="1000" ${S.me.status === 'blocked' ? 'disabled' : ''}></textarea>
+      <div class="cbox-side"><button type="button" class="cimg-btn" id="cimgbtn" title="사진 첨부 (최대 2장)" aria-label="사진 첨부" ${S.me.status === 'blocked' ? 'disabled' : ''}>${I('image', 20)}</button><button class="btn primary csend" aria-label="댓글 등록" ${S.me.status === 'blocked' ? 'disabled' : ''}>${I('send', 17)}</button></div></form>
+    <input type="file" id="cfile" accept="image/*" multiple hidden></div>` : `    <div class="cbox-wrap"><div id="cprev" class="cprev"></div>
+    <form class="cbox" id="cform"><textarea id="ctext" rows="3" placeholder="${S.me.status === 'blocked' ? '댓글 작성이 제한된 계정입니다' : (p.talk ? '여러분의 생각을 말풍선으로 들려주세요 💬' : '따뜻한 댓글을 남겨주세요')}" maxlength="1000" ${S.me.status === 'blocked' ? 'disabled' : ''}></textarea>
       <div class="cbox-side"><button type="button" class="cimg-btn" id="cimgbtn" title="사진 첨부 (최대 2장)" aria-label="사진 첨부" ${S.me.status === 'blocked' ? 'disabled' : ''}>${I('image', 20)}</button><button class="btn primary csend" aria-label="댓글 등록" ${S.me.status === 'blocked' ? 'disabled' : ''}>${I('send', 17)}</button></div></form>
     <input type="file" id="cfile" accept="image/*" multiple hidden></div>
-    <section class="cmts"><h4>댓글 <span id="ccount">${cmts.length}</span></h4><div id="clist">${commentsHTML(cmts)}</div></section>
+    <section class="cmts"><h4>댓글 <span id="ccount">${cmts.length}</span></h4><div id="clist">${commentsHTML(cmts)}</div></section>`}
   </div>`;
   S._enter = false;
   let cimgs = [];
@@ -4288,7 +4322,25 @@ function reactHTML(p) {
   return `<button class="rbtn like ${r === 'like' ? 'on' : ''}" data-act="react" data-id="${p.id}" title="좋아요">${I('up', 17)} ${p.like_count}</button>
     <span class="rbtn">${I('msg', 17)} ${p.comment_count}</span><span class="score-pill">점수 ${scoreOf(p, w)}점</span>`;
 }
-function commentsHTML(list) {
+const TALK_C = ['tk-g', 'tk-o', 'tk-b', 'tk-p'];   // 💬 의견 나눔방 말풍선 4색 (같은 닉네임은 늘 같은 색)
+function talkPeople(list) { return new Set(list.map(c => c.author_nickname || '?')).size; }
+function talkHTML(list) {
+  if (!list.length) return `<div class="talk-empty">💭 아직 아무도 말하지 않았어요<br><b>첫 번째 생각</b>을 들려주세요</div>`;
+  const admin = isAdminRole(S.me.role), seen = new Map();
+  let prev = null;
+  return list.map(c => {
+    const nk = c.author_nickname || '탈퇴회원'; if (!seen.has(nk)) seen.set(nk, TALK_C[seen.size % TALK_C.length]);
+    const cont = prev === nk; prev = nk;
+    return `<div class="tk ${seen.get(nk)} ${c.mine ? 'me' : ''} ${cont ? 'cont' : ''}">
+      ${cont ? '<span class="tk-av sp"></span>' : `<span class="tk-av">${esc(nk[0])}</span>`}
+      <div class="tk-col">${cont ? '' : `<div class="tk-nick"><b>${esc(nk)}</b>${deptHTML(c)}</div>`}
+        <div class="tk-bub">${c.body ? `<div class="tk-text">${linkify(c.body)}</div>` : ''}${(c.images || []).length ? `<div class="cmt-imgs">${c.images.map(i => `<img src="${esc(i.url)}" alt="${esc(i.name || '댓글 사진')}" data-act="lightbox" data-src="${esc(i.url)}" data-orig="${esc(i.orig || i.url)}" data-name="${esc(i.name || 'voy_comment.jpg')}" loading="lazy">`).join('')}</div>` : ''}</div>
+        <div class="tk-foot"><span>${timeAgo(c.created_at)}</span>${c.mine ? `<button data-act="edit-cmt" data-id="${c.id}" data-post="${c.post_id}">수정</button>` : ''}${(c.mine || admin) ? `<button data-act="del-cmt" data-id="${c.id}" data-post="${c.post_id}">삭제</button>` : ''}</div>
+      </div></div>`;
+  }).join('');
+}
+function commentsHTML(list, talk) {
+  if (talk) return talkHTML(list);
   if (!list.length) return `<div class="empty" style="padding:22px">첫 댓글을 남겨주세요</div>`;
   const admin = isAdminRole(S.me.role);
   return list.map(c => `<div class="cmt"><div class="avatar xs" style="background:${avColor(c.author_nickname)}">${esc((c.author_nickname || '?')[0])}</div>
@@ -4300,8 +4352,10 @@ function commentsHTML(list) {
 }
 async function refreshComments(pid) {
   const [list, p] = await Promise.all([API.listComments(pid), API.getPost(pid)]);
-  document.getElementById('clist').innerHTML = commentsHTML(list);
+  const cl = document.getElementById('clist'), tk = cl.classList.contains('talk-list');
+  cl.innerHTML = commentsHTML(list, tk);
   document.getElementById('ccount').textContent = list.length;
+  if (tk) { const pp = document.getElementById('tkppl'); if (pp) pp.textContent = talkPeople(list); const last = cl.lastElementChild; if (last) { last.classList.add('tk-new'); last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   document.getElementById('react').innerHTML = reactHTML(p);
   S._cmts = list;
 }
@@ -4757,12 +4811,12 @@ function openLightbox(src, orig, name) {
 async function viewWrite(editId) {
   const admin = isAdminRole(S.me.role);
   if (S.me.status === 'blocked') { toast('글쓰기가 제한된 계정입니다', 'err'); return go('#/feed'); }
-  let W = { id: null, target: API.room, board: S.feed.board && (!boardOf(S.feed.board).admin_only || admin) ? S.feed.board : '', title: '', body: '', link: '', linkTitle: '', images: [], pdf: null, pin: true, keep: false, linkOpen: false };
+  let W = { id: null, target: API.room, board: S.feed.board && (!boardOf(S.feed.board).admin_only || admin) ? S.feed.board : '', title: '', body: '', link: '', linkTitle: '', images: [], pdf: null, pin: true, keep: false, linkOpen: false, talk: false };
   if (editId) {
     try {
       const p = await API.getPost(editId);
       if (!p.mine && S.me.role !== 'super' && !(admin && p.author_role === 'admin')) { toast('수정 권한이 없습니다', 'err'); return go('#/post/' + editId); }   // 관리자는 운영진(admin)이 쓴 글만 수정·공지 설정 (회원 글은 삭제만)
-      W = { id: p.id, board: p.board_id, title: p.title, body: p.body, link: p.link_url || '', linkTitle: p.link_title || '', images: (p.images || []).slice(), pdf: p.pdf, pin: p.is_pinned, keep: true, linkOpen: !!p.link_url, wasPinned: p.is_pinned };
+      W = { id: p.id, board: p.board_id, title: p.title, body: p.body, link: p.link_url || '', linkTitle: p.link_title || '', images: (p.images || []).slice(), pdf: p.pdf, pin: p.is_pinned, keep: true, linkOpen: !!p.link_url, wasPinned: p.is_pinned, talk: !!p.talk };
     } catch (e) { toast(friendly(e), 'err'); return go('#/feed'); }
   }
   S.write = W;
@@ -4782,6 +4836,7 @@ async function viewWrite(editId) {
     <div class="attach-extra thumbs" id="wthumbs"></div>
     <button class="attach" data-act="w-pdf"><div class="ai">${I('file', 20)}</div><div><b>PDF 첨부 (최대 ${pdfLimitMB()}MB)</b><small>용량이 크면 PowerPoint '내보내기 → PDF'에서 '최소 크기'로 저장해 주세요</small></div></button>
     <div class="attach-extra" id="wpdf"></div>
+    <label class="w-talk" id="wtalkbox"><span class="wt-ic">💬</span><span class="wt-tx"><b>의견 나눔방으로 올리기</b><small>"여러분 생각은 어때요?" 처럼 의견을 묻는 글이면 켜 주세요.<br class="qlf-br"> 댓글이 색색의 말풍선 대화창으로 바뀌어요</small></span><span class="switch"><input type="checkbox" id="wtalk" ${W.talk ? 'checked' : ''}><span></span></span></label>
     <button class="btn primary w-submit" data-act="submit-post" id="wsubmit">${W.id ? '수정 완료' : '등록'}</button>
     <input type="file" id="fimg" accept="image/*" multiple hidden><input type="file" id="fpdf" accept="application/pdf,.pdf" hidden>
   </div>`, 'feed', false);
@@ -4818,6 +4873,8 @@ async function viewWrite(editId) {
     if (f.size > pdfLimitMB() * 1048576) return toast(pdfTooBig(), 'err');
     W.pdf = { file: f, name: f.name, size: f.size }; renderWriteParts();
   };
+  const wtk = document.getElementById('wtalk'); wtk.onchange = () => { W.talk = wtk.checked; document.getElementById('wtalkbox').classList.toggle('on', W.talk); if (W.talk) toast('💬 의견 나눔방으로 올라가요'); };
+  document.getElementById('wtalkbox').classList.toggle('on', !!W.talk);
 }
 function renderWriteParts() {
   const W = S.write, admin = isAdminRole(S.me.role);
@@ -4869,10 +4926,10 @@ async function submitPost(btn) {
     const pinOn = admin && !!W.pin;
     let post;
     if (W.id) {
-      post = await API.updatePost(W.id, { board_id: W.board, title: W.title, body: W.body, link_url, link_title, link_image, images, pdf });
+      post = await API.updatePost(W.id, { board_id: W.board, title: W.title, body: W.body, link_url, link_title, link_image, images, pdf, talk: !!W.talk });
       if (admin && pinOn !== !!W.wasPinned) await API.adminSetPinned(W.id, pinOn, pinOn ? !!W.keep : true);
     } else {
-      const here = API.room, tg = S.me.role === 'super' ? (W.target || here) : here, d = { title: W.title, body: W.body, link_url, link_title, link_image, images, pdf, is_pinned: pinOn };
+      const here = API.room, tg = S.me.role === 'super' ? (W.target || here) : here, d = { title: W.title, body: W.body, link_url, link_title, link_image, images, pdf, is_pinned: pinOn, talk: !!W.talk };
       const orgs = tg === 'both' ? [here, here === 'etc' ? 'otc' : 'etc'] : [tg];
       for (const o of orgs) {   // admin: ETC·OTC 각 방에 따로 올림 (다른 방은 같은 이름 카테고리 → 없으면 공지 카테고리)
         let bid = W.board;
