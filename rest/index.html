@@ -754,7 +754,7 @@ emptyTray();renderHist();
    4. 랜덤 뽑기
 ========================================================= */
 let drawMode='win',drawK=store.get('dk',1),drawBusy=false,drawSrc=store.get('dsrc','name'),numTot=Math.min(99,Math.max(2,store.get('dnum',30)));
-$('#drawNames').value=store.get('dnames','유일한, 호미리, 유재라, 서재필, 유특한, 유명한');
+$('#drawNames').value=store.get('dnames','유일한, 세종대왕, 이순신, 유관순, 신사임당, 허준');
 const getNames=()=>drawSrc==='num'?Array.from({length:numTot},(_,i)=>`${i+1}번`):[...new Set($('#drawNames').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean))];
 function renderNumGrid(win){
   win=win||[];$('#numGrid').innerHTML=Array.from({length:numTot},(_,i)=>{const k=win.indexOf(`${i+1}번`);return `<span class="${k>=0?'hit':''}" ${k>=0?`style="--c:${PAL[k%PAL.length]}"`:''}>${i+1}</span>`}).join('');
